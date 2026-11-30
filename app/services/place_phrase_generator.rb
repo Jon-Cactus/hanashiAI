@@ -1,4 +1,4 @@
-# Asks the AI for ~20 phrases a traveller needs at a place, covering a full
+# Asks the AI for ~10 phrases a traveller needs at a place, covering a full
 # ordering conversation from walking in to leaving, and saves them as the place's
 # PlacePhrases. Run in the background by PlacePhrasesJob.
 #
@@ -7,10 +7,12 @@
 # The AI's answer is only saved if it covers every stage of the flow; otherwise it
 # asks once more, then gives up (nothing saved, so the next page view tries again).
 class PlacePhraseGenerator
-  TARGET_COUNT = 20
-  MIN_COUNT = 12
-  MAX_COUNT = 25
+  TARGET_COUNT = 10
+  MIN_COUNT = 8
+  MAX_COUNT = 14
   ATTEMPTS = 2
+  # Faster than the app's default model, with phrases just as good (compared on a café, ramen shop and konbini)
+  MODEL = "gpt-6.1-terra"
   AI_ERRORS = [RubyLLM::Error, Faraday::Error, JSON::ParserError].freeze
   # Without these the traveller can't get from "hello" to "goodbye"
   STAGES_NEEDING_CUSTOMER_LINE = %w[arriving ordering paying].freeze
@@ -29,10 +31,9 @@ class PlacePhraseGenerator
     - details: sizes, hot or iced, toppings, eat in or take away, heating, allergies
     - paying: the total, paying by cash or card, receipts, bags, point cards
     - leaving: thanks and goodbyes
-    Include every stage. Mostly write what the customer says (simple, polite Japanese a
-    beginner can manage), plus the key lines staff say, so the traveller can follow along.
-    Several phrases can be alternatives for the same moment. Give romaji in Hepburn and a
-    short, plain English meaning.
+    Include every stage, with at least 2 phrases for each. Mostly write what the customer
+    says (simple, polite Japanese a beginner can manage), plus the key lines staff say, so
+    the traveller can follow along. Give romaji in Hepburn and a short, plain English meaning.
   TEXT
 
   SCHEMA = {
@@ -75,7 +76,7 @@ class PlacePhraseGenerator
   private
 
   def fetch_phrases
-    response = RubyLLM.chat.with_instructions(INSTRUCTIONS).with_schema(SCHEMA).ask(prompt)
+    response = RubyLLM.chat(model: MODEL).with_instructions(INSTRUCTIONS).with_schema(SCHEMA).ask(prompt)
     phrases = clean(response.parsed)
     return phrases if complete_flow?(phrases)
 
