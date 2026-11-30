@@ -15,6 +15,8 @@
        <%= hidden_field_tag :user_lat, params[:user_lat], id: nil %>
        <%= hidden_field_tag :user_lng, params[:user_lng], id: nil %>
      <% end %>
+
+     <%= hidden_field_tag :category_filter, "1" %>
    </div>
  </div>
 
@@ -25,7 +27,7 @@
      ["combini", "Convenience store 🏪"]
    ].each do |value, label| %>
 
-     <% is_checked = params[:category].nil? ? true : params[:category].include?(value) %>
+     <% is_checked = params[:category].present? && params[:category].include?(value) %>
 
      <label class="filter-item">
        <%= check_box_tag "category[]", value, is_checked,
@@ -47,9 +49,12 @@
  </div>
 </div>
 
-<h2>Locations</h2>
-<div class="container">
- <div class="row">
-   <%= render partial: "places/place_box", collection: @places, as: :place %>
- </div>
-</div>
+<section class="container mt-4">
+  <% @places.group_by(&:category).each do |category, places| %>
+    <h2 class="category-title mb-3"><%= category.capitalize %></h2>
+    <div class="places-slider mb-4">
+      <!-- 🔑 CHÚ Ý: Sử dụng collection: places (mảng đã nhóm) và as: :place -->
+      <%= render partial: "places/place_box", collection: places, as: :place %>
+    </div>
+  <% end %>
+</section>

@@ -1,21 +1,26 @@
-<div class="map-popup place-card">
-  <div class="place-card-info">
-    <%= image_tag( place.image_url.presence || "placeholder.png", alt: place.name ) %>
-    <div class="place-details">
+<div class="place-card" data-controller="card-overlay" data-action="click->card-overlay#toggle">
+  <div class="place-image-container">
+    <%= image_tag(place.image_url.presence || "placeholder.png", alt: place.name, class: "place-bg-image") %>
+    <div class="place-name-badge">
       <h3><%= place.name %></h3>
-      <div class="place-badges">
-        <span class="badge level">
-          Minimum Level: <%= place.minimum_level %>
-        </span>
-      </div>
-      <%# <p class="mission">
-        Mission: ?
-      </p> %>
     </div>
   </div>
-  <%= link_to place_path(place) do %>
-    <button type="button" class="view-mission-btn">
-      View mission
-    </button>
-  <% end %>
+
+  <div class="place-details-overlay">
+    <div class="overlay-content">
+      <div>
+        <h4 class="overlay-title"><%= place.name %></h4>
+        <% if place.respond_to?(:address) && place.address.present? %>
+          <p class="overlay-address">📍 <%= place.address %></p>
+        <% end %>
+        <p class="overlay-description"><%= place.description %></p>
+      </div>
+
+      <%= link_to place_path(place) do %>
+        <button type="button" class="view-mission-btn">
+          View mission
+        </button>
+      <% end %>
+    </div>
+  </div>
 </div>
