@@ -90,14 +90,15 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".chat-bubble", text: /Prep chat message/, count: 0
   end
 
-  test "the review list scrolls and includes the place's key phrases, which can be ticked" do
+  test "the review list scrolls and includes the place's key phrases, which can be ticked for XP" do
     visit = visits(:cafe_ready)
     get review_visit_path(visit)
     assert_select ".phrase-choices input[name='visit[used_place_phrase_ids][]'][value='#{place_phrases(:cafe_greeting).id}']"
 
     patch visit_path(visit), params: { visit: { self_rating: 5, confidence: 5,
                                                 used_place_phrase_ids: [place_phrases(:cafe_greeting).id] } }
-    assert visit.phrases.find_by(japanese: "いらっしゃいませ").used?
+    assert_nil visit.phrases.find_by(japanese: "いらっしゃいませ") # counted for XP, not saved as a phrase
+    assert_equal 120, visit.reload.experience_awarded # 100 visit + 1 phrase x 20
   end
 
   test "phrase suggestions come from the AI with Add buttons" do

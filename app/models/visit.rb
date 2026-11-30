@@ -67,20 +67,14 @@ class Visit < ApplicationRecord
     Phrase.for_user_at(user, place).where.not(visit_id: id)
   end
 
-  # Ticked phrases from this visit are marked used. Ones from the user's earlier visits
-  # here or from the place's starter list are copied onto this visit first; anything
-  # else (other places, other users) is ignored. Returns how many were marked.
+  # The "Which phrases did you use?" ticks only count toward XP: nothing is copied.
+  # Ticked phrases from this visit are marked used. Ticked phrases from the user's earlier
+  # visits here and the place's starter phrases are just counted. Anything else (other
+  # places, other users) is ignored. Returns how many phrases count.
   def mark_phrases_used(phrase_ids, place_phrase_ids)
-    sources = earlier_phrases_here.where(id: phrase_ids).to_a + place.place_phrases.where(id: place_phrase_ids).to_a
-    ids = phrase_ids + sources.map { |source| copy_phrase(source).id }
-    phrases.where(id: ids).update_all(used: true)
-  end
-
-  # Reuses this visit's phrase with the same Japanese (exact match) if there is one
-  def copy_phrase(source)
-    attrs = { romaji: source.romaji, english: source.english, speaker: source.speaker, source: :prepped }
-    return phrases.create!(japanese: source.japanese, **attrs) if source.japanese.blank?
-
-    phrases.create_with(attrs).find_or_create_by!(japanese: source.japanese)
+    this_visit = phrases.where(id: phrase_ids).update_all(used: true)
+    earlier = earlier_phrases_here.where(id: phrase_ids).count
+    starter = place.place_phrases.where(id: place_phrase_ids).count
+    this_visit + earlier + starter
   end
 end

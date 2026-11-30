@@ -5,6 +5,10 @@ class Place < ApplicationRecord
 
   geocoded_by :name, latitude: :lat, longitude: :long
   reverse_geocoded_by :lat, :long
+
+  # Start generating starter phrases as soon as a place is created (e.g. in db:seed),
+  # so nobody waits on the place page. "commit" waits until the place is really saved.
+  after_create_commit :generate_phrases_later
   CATEGORIES = { "cafe" => "Café", "ramen" => "Ramen", "combini" => "Combini" }.freeze
 
   # A job that hasn't finished by then is assumed dead, and a new visitor may start another
