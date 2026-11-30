@@ -42,9 +42,7 @@
 
     img {
       width: 100%;          // as big as the circle
-      height: 100%;
-      border-radius: 50%;   // round, like the circle
-      object-fit: cover;    // fill the circle without stretching the logo
+      height: 100%;  // round, like the circle    // fill the circle without stretching the logo
     }
   }
 
@@ -103,6 +101,8 @@
   display: flex;
   justify-content: space-between;   // text left, ▶ right
   align-items: center;
+  margin-bottom: 12px;
+  margin-top: 5px;
 
   form {
     flex: 1;                         // the reply button fills the left side
