@@ -20,13 +20,13 @@
      .icon {
        position: absolute;
        left: 1rem;
-       fill: #9e9ea7;
+       fill: $light-gray;
        width: 1rem;
        height: 1rem;
        pointer-events: none;
        transition: fill 0.2s ease;
      }
-
+    // input box
      .input {
        width: 100%;
        height: 42px;
@@ -41,7 +41,7 @@
        transition: all 0.25s ease;
 
        &::placeholder {
-         color: #9e9ea7;
+         color: $light-gray;
        }
 
        &:focus {
@@ -51,7 +51,7 @@
        &:hover {
          outline: none;
          border-color: $navy;
-         background-color: #ffffff;
+         background-color: $white;
          box-shadow: 0 0 0 4px rgba($navy, 0.15);
        }
      }
@@ -121,149 +121,4 @@ h2 {
   text-align: center;
   margin: 1rem 0 0.5rem;
   color: $navy;
-}
-
-// For Place card section
-.places-slider {
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
-  gap: 16px;
-  padding-bottom: 12px;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: rgba($navy, 0.06);
-    border-radius: 10px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba($navy, 0.22);
-    border-radius: 10px;
-
-    &:hover {
-      background: rgba($navy, 0.4);
-    }
-  }
-
-  .place-card {
-    position: relative;
-    flex: 0 0 320px;
-    width: 320px;
-    height: 280px;
-    border-radius: 18px;
-    overflow: hidden;
-    cursor: pointer;
-    scroll-snap-align: start;
-    margin: 0;
-
-    .place-image-container {
-      width: 100%;
-      height: 100%;
-      position: relative;
-
-      .place-bg-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-
-      .place-name-badge {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 16px;
-        background: linear-gradient(to bottom, transparent, rgba($navy, 0.85));
-        color: $white;
-
-        h3 {
-          margin: 0;
-          font-size: 1.25rem;
-          font-weight: 700;
-          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-        }
-      }
-    }
-
-    .place-details-overlay {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 20px;
-      background: rgba($navy, 0.72);
-      color: $black;
-      transform: translateY(100%);
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-
-      .overlay-content {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%;
-
-        .overlay-title, .overlay-address, .overlay-description {
-          color: $white;
-        }
-
-        .overlay-title {
-          font-size: 1.2rem;
-          font-weight: 700;
-          margin-bottom: 6px;
-        }
-
-        .overlay-address {
-          font-size: 0.85rem;
-          opacity: 0.9;
-          margin-bottom: 8px;
-        }
-
-        .overlay-description {
-          font-size: 0.9rem;
-          line-height: 1.4;
-          opacity: 0.95;
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 3;
-          line-clamp: 3;
-          -webkit-box-orient: vertical;
-        }
-
-        .view-mission-btn {
-          width: 100%;
-          padding: 12px;
-          background: $white;
-          color: $navy;
-          transition: all 0.25s ease;
-          border: none;
-          border-radius: 12px;
-          font-size: 1.1rem;
-          font-weight: 700;
-          cursor: pointer;
-
-          &:hover {
-            background: $navy;
-            color: $white;
-          }
-        }
-      }
-    }
-
-    &.active .place-details-overlay {
-      transform: translateY(0);
-    }
-
-    @media (hover: hover) {
-      &:hover .place-details-overlay {
-        transform: translateY(0);
-      }
-    }
-  }
 }
