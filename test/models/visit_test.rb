@@ -75,14 +75,14 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
     assert_equal 1, choices.count { |phrase| phrase.japanese == "ラテをください" }
   end
 
-  test "ticked key phrases and earlier phrases are copied onto the visit as used, and earn XP" do
-    @visit.complete_review!(self_rating: 5, confidence: 5,
-                            used_phrase_ids: [phrases(:earlier_cafe_phrase).id],
-                            used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
+  test "ticked key phrases and earlier phrases earn XP but aren't copied onto the visit" do
+    assert_no_difference("Phrase.count") do
+      @visit.complete_review!(self_rating: 5, confidence: 5,
+                              used_phrase_ids: [phrases(:earlier_cafe_phrase).id],
+                              used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
+    end
 
-    used = @visit.phrases.where(used: true)
-    assert_equal %w[いらっしゃいませ レシートをください].sort, used.pluck(:japanese).sort
-    assert used.find_by(japanese: "いらっしゃいませ").staff?
+    assert_equal 0, @visit.phrases.where(used: true).count
     assert_not phrases(:earlier_cafe_phrase).reload.used? # the original stays as it was
     assert_equal 140, @visit.reload.experience_awarded # 100 visit + 2 phrases x 20
   end
@@ -90,15 +90,6 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
   test "a heard phrase on this visit can be marked used" do
     @visit.complete_review!(self_rating: 5, confidence: 5, used_phrase_ids: [phrases(:heard_phrase).id])
     assert phrases(:heard_phrase).reload.used?
-  end
-
-  test "a key phrase already on the visit is marked used, not duplicated" do
-    @visit.phrases.create!(japanese: "いらっしゃいませ", romaji: "Irasshaimase", english: "Welcome")
-
-    assert_difference("Phrase.count", 0) do
-      @visit.complete_review!(self_rating: 5, confidence: 5, used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
-    end
-    assert @visit.phrases.find_by(japanese: "いらっしゃいませ").used?
   end
 
   test "other users' phrases and other places' key phrases are ignored" do

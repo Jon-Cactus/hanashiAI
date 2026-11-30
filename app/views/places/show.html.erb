@@ -8,27 +8,6 @@
   </div>
 </div>
 <div class="container">
-  <div class="key-phrase">
-    <%# prepped only: phrases users heard after a visit are private to them %>
-    <% @place.phrases.prepped.each do |phrase|%>
-      <div class="phrase-card">
-        <div class="phrase-text">
-          <div class="japanese"> <%= phrase.japanese %></div>
-          <div class="romaji"><%= phrase.romaji %></div>
-          <div class="english"><%= phrase.english %></div>
-        </div>
-        <div
-          class="play-btn"
-          data-controller="tts"
-          data-tts-text-value="<%= phrase.japanese %>"
-          data-tts-url-value="<%= speak_place_path(@place) %>"
-          data-action="click->tts#play"
-          style="cursor: pointer;">
-          <i class="fa-regular fa-circle-play"></i>
-        </div>
-      </div>
-    <% end %>
-  </div>
   <div class="d-flex justify-content-center">
     <%= button_to "Let's go!", place_visits_path(@place), class:"btn start-btn" %>
   </div>
