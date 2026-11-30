@@ -4,7 +4,7 @@
   <div class="practice">
     <%= turbo_stream_from @visit, :practice_chat %>
     <%# Orange chat area %>
-    <div class="practice-chat" id="practice-messages">
+    <div class="practice-chat overflow-y-auto" id="practice-messages" data-controller="chat-scroll">
       <%# The staff greeting: always the first bubble %>
       <%# No messages yet: the AI is writing the first line %>
       <% if @messages.empty? %>
