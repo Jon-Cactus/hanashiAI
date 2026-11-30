@@ -1,10 +1,17 @@
 <% if message.role == "assistant" %>
   <%# Staff (AI) message: left, white %>
   <div class="bubble-row staff">
-    <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+    <div class="avatar"><%= image_tag "Hana-logo.png", alt: "hana" %></div>
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
+      <%# Small speaker inside the bubble: listen to the staff's line %>
+      <div class="play-btn" data-controller="tts"
+        data-tts-text-value="<%= message.content %>"
+        data-tts-url-value="<%= speak_place_path(message.visit.place) %>"
+        data-action="click->tts#play">
+        <i class="fa-solid fa-volume-high"></i>
+      </div>
     </div>
   </div>
 <% else %>

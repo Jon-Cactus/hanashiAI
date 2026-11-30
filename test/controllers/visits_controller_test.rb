@@ -53,7 +53,7 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     get review_visit_path(@visit)
     assert_select "form#review-form[action='#{visit_path(@visit)}']"
     assert_select "form#review-form button[type=submit]", 0
-    assert_select "#chat ~ #review-actions button[type=submit][form='review-form']", text: "Save my visit"
+    assert_select "#chat ~ #review-actions button[type=submit][form='review-form']", text: "Done"
   end
 
   test "submitting with Turbo swaps only the form and the save button" do

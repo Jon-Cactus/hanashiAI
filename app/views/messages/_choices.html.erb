@@ -1,7 +1,15 @@
 <% choices.each do |choice| %>
-  <%= button_to visit_messages_path(visit), params: { content: choice["japanese"], translation: choice["english"] }, class: "choice" do %>
-    <p class="japanese"><%= choice["japanese"] %></p>
-    <p class="romaji"><%= choice["romaji"] %></p>
-    <p class="english"><%= choice["english"] %></p>
-  <% end %>
+  <div class="choice-row">
+    <%= button_to visit_messages_path(visit), params: { content: choice["japanese"], translation: choice["english"] }, class: "choice" do %>
+      <p class="japanese"><%= choice["japanese"] %></p>
+      <p class="romaji"><%= choice["romaji"] %></p>
+      <p class="english"><%= choice["english"] %></p>
+    <% end %>
+    <div class="play-btn" data-controller="tts"
+      data-tts-text-value="<%= choice["japanese"] %>"
+      data-tts-url-value="<%= speak_place_path(visit.place) %>"
+      data-action="click->tts#play">
+      <i class="fa-regular fa-circle-play"></i>
+    </div>
+  </div>
 <% end %>
