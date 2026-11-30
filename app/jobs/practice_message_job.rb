@@ -35,6 +35,7 @@ class PracticeMessageJob < ApplicationJob
 
     assistant_message = save_answer(answer)
     broadcast_answer(assistant_message, answer["choices"])
+    prepare_audio(answer)
   rescue JSON::ParserError, RubyLLM::Error
     broadcast_error
   end
@@ -73,6 +74,13 @@ class PracticeMessageJob < ApplicationJob
       [@visit, :practice_chat], target: "practice-choices",
                                 partial: "messages/choices", locals: { visit: @visit, choices: choices }
     )
+  end
+
+  def prepare_audio(answer)
+    TtsCacheJob.perform_later(answer["staff_japanese"])
+    answer["choices"].each do |choice|
+      TtsCacheJob.perform_later(choice["japanese"])
+    end
   end
 
   def broadcast_error

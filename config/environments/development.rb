@@ -27,7 +27,8 @@ Rails.application.configure do
   end
 
   # Change to :null_store to avoid any caching.
-  config.cache_store = :memory_store
+  # A file cache, so the job worker and the web server share it (audio saved by TtsCacheJob)
+  config.cache_store = :file_store, Rails.root.join("tmp/cache_store")
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local

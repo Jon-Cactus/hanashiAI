@@ -45,6 +45,17 @@ class GeminiTtsService
     generate_wav_header(fade_out(raw_pcm))
   end
 
+  def self.cached_audio(text)
+    key = "tts-v1-#{Digest::SHA256.hexdigest(text)}"
+    saved_audio = Rails.cache.read(key)
+
+    return saved_audio if saved_audio
+
+    new_audio = synthesize(text)
+    Rails.cache.write(key, new_audio, expires_in: 30.days)
+    return new_audio
+  end
+
   private
 
   def self.generate_wav_header(pcm_data)
@@ -87,4 +98,9 @@ class GeminiTtsService
     end
     (samples + Array.new(2_000, 0)).pack("s<*")
   end
+
+  # Audio for this text: from the cache if we made it before, otherwise from Gemini (then saved).
+  # Gemini takes 3-4s per request, so reuse audio we already generated for the same text.
+  # Bump "v1" if the voice or the audio processing changes, so old audio isn't reused.
+  # Used by PlacesController#speak and TtsCacheJob, so both share the same saved audio.
 end
