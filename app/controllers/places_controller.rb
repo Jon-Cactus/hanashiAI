@@ -23,7 +23,8 @@ class PlacesController < ApplicationController
 
   def show
     @place = Place.find(params[:id])
-    # First view: phrases are generated in the background and pushed to the page when ready
+    # Fallback: phrases normally start generating when the place is created, but if that
+    # failed (or never ran), start again here. Does nothing if the place already has phrases.
     @place.generate_phrases_later
     @generating_phrases = @place.phrases_generating?
     @my_phrases = my_phrases_here
