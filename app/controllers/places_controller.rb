@@ -2,7 +2,8 @@ class PlacesController < ApplicationController
   def index
     @selected_categories = Array(params[:category]).map(&:to_s) & Place::CATEGORIES.keys
     @places = Place.where.not(lat: nil, long: nil)
-    @places = @places.where(category: @selected_categories) if @selected_categories.any?
+    @places = @places.where(category: @selected_categories) if params[:category_filter].present?
+    # @places = @places.where(category: @selected_categories) if @selected_categories.any?
 
     coords = search_coordinates
     if coords

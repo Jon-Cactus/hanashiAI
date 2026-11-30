@@ -28,10 +28,11 @@ body {
 
   .bubble {
     position: relative;
-    background: #fff;
-    border-radius: 18px;
+    background: $white;
     padding: 1.4rem 1.8rem;
-    box-shadow: 0 8px 24px rgba($navy, 0.14);
+    border: 1px solid rgba($navy, 0.08);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba($navy, 0.12);
 
     h3 {
       font-size: 1.6rem;
@@ -101,18 +102,22 @@ body {
   }
 
   .grid-section {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) 75px;
+    align-items: center;
+    justify-items: stretch;
+    text-align: left;
+    gap: 0.75rem;
 
     .bubble {
+      width: 100%;
       max-width: 100%;
+      padding: 1rem;
     }
 
     img {
       width: 75px;
       max-width: 75px;
+      justify-self: center;
     }
   }
 }
