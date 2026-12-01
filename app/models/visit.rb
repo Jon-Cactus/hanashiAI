@@ -14,11 +14,8 @@ class Visit < ApplicationRecord
 
   scope :reviewed, -> { where.not(reviewed_at: nil) }
 
-  NOTES_MAX_LENGTH = 1000
-
   # Only checked when the user submits the post-visit review
   validates :rating, presence: true, on: :review
-  validates :notes, length: { maximum: NOTES_MAX_LENGTH }
 
   def reviewed?
     reviewed_at.present?
@@ -48,15 +45,14 @@ class Visit < ApplicationRecord
     candidates.select { |phrase| phrase.japanese.blank? || seen.add?(phrase.japanese) }
   end
 
-  # Saves the rating, notes and the phrases used, all or nothing; puts the visit in the user's
+  # Saves the rating and the phrases used, all or nothing; puts the visit in the user's
   # history. Returns false if this visit was already reviewed.
-  def complete_review!(rating:, notes: nil, used_phrase_ids: [], used_place_phrase_ids: [])
+  def complete_review!(rating:, used_phrase_ids: [], used_place_phrase_ids: [])
     with_lock do
       return false if reviewed?
 
       self.rating = rating.presence
-      self.notes = notes.to_s.strip.presence
-      validate!(:review) # check the rating and notes before saving any phrases
+      validate!(:review) # check the rating before saving any phrases
 
       record_used_phrases(used_phrase_ids, used_place_phrase_ids)
       self.reviewed_at = Time.current

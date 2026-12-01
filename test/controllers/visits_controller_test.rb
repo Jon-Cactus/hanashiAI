@@ -42,21 +42,6 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#chat-form"
   end
 
-  test "the review form has an optional notes box, saved with the review" do
-    get review_visit_path(@visit)
-    assert_select "textarea[name='visit[notes]'][maxlength='1000']"
-
-    patch visit_path(@visit), params: { visit: { rating: "great", notes: "  Staff were very patient  " } }
-    assert_equal "Staff were very patient", @visit.reload.notes
-  end
-
-  test "notes over 1000 characters re-render the form" do
-    patch visit_path(@visit), params: { visit: { rating: "great", notes: "a" * 1001 } }
-    assert_response :unprocessable_entity
-    assert_not @visit.reload.reviewed?
-    assert_select ".invalid-feedback, .text-danger", text: /too long/
-  end
-
   test "a review without a rating re-renders the form, keeping the ticks" do
     ticked = phrases(:konbini_phrase_0).id
     patch visit_path(@visit), params: { visit: { used_phrase_ids: [ticked] } }
@@ -151,13 +136,6 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".added-phrase form[action='#{phrase_path(phrases(:heard_phrase))}'][data-turbo-confirm]"
   end
 
-  test "the visit details show the notes" do
-    visit = visits(:cafe_ready)
-    visit.complete_review!(rating: "great", notes: "Staff were very patient")
-    get visit_path(visit)
-    assert_select ".visit-notes p", text: "Staff were very patient"
-  end
-
   test "the visit history groups visits by place, the latest place first, each linking to its details" do
     visits(:konbini_ready).complete_review!(rating: "rough")
     get visits_path
@@ -171,17 +149,15 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.history-card[href='#{visit_path(visits(:cafe_ready))}']", 0 # not reviewed yet
   end
 
-  test "history cards show how many phrases were used and added, and the notes" do
+  test "history cards show how many phrases were used and added" do
     visit = visits(:cafe_ready)
-    visit.complete_review!(rating: "okay", notes: "They asked about a point card. " * 5,
+    visit.complete_review!(rating: "okay",
                            used_phrase_ids: [phrases(:cafe_hot).id, phrases(:manual_phrase).id])
     get visits_path
 
     assert_select "a.history-card[href='#{visit_path(visit)}'] .history-summary", text: /2 used · 1 added/
-    assert_select "a.history-card[href='#{visit_path(visit)}'] .history-notes", text: /\AThey asked.*\.\.\.\z/
     assert_select "a.history-card[href='#{visit_path(visits(:cafe_earlier))}'] .history-summary",
                   text: /0 used · 1 added/
-    assert_select "a.history-card[href='#{visit_path(visits(:cafe_earlier))}'] .history-notes", 0
   end
 
   test "the visit history is linked from the profile menu" do

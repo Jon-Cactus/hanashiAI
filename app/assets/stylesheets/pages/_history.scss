@@ -31,17 +31,12 @@
     .history-text {
       display: flex;
       flex-direction: column;
-      min-width: 0; // lets long notes wrap inside the card
+      min-width: 0; // lets long text wrap inside the card
     }
 
-    .history-summary,
-    .history-notes {
+    .history-summary {
       font-size: 13px;
       color: grey;
-    }
-
-    .history-notes {
-      font-style: italic;
     }
 
     .fa-chevron-right {

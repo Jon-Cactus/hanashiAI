@@ -17,9 +17,6 @@
               <span class="history-summary">
                 <%= @used_counts.fetch(visit.id, 0) %> used · <%= @added_counts.fetch(visit.id, 0) %> added
               </span>
-              <% if visit.notes.present? %>
-                <span class="history-notes"><%= truncate(visit.notes, length: 80) %></span>
-              <% end %>
             </span>
             <i class="fa-solid fa-chevron-right ms-auto"></i>
           <% end %>
