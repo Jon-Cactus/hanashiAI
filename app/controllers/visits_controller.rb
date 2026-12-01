@@ -45,6 +45,17 @@ class VisitsController < ApplicationController
     @messages = @visit.messages.review.order(:id)
   end
 
+  # The input on the practice page: the user typed what they want (in English),
+  # so the AI rewrites the 3 choices in Japanese. Stays on the same page (Turbo Stream).
+  def wish
+    text = params[:wish].to_s.first(100)
+    PracticeMessageJob.perform_later(@visit, text)
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to visit_path(@visit) }
+    end
+  end
+
   def update
     @visit.complete_review!(rating: review_params[:rating], notes: review_params[:notes],
                             used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids)

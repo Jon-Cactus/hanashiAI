@@ -17,7 +17,11 @@
     </div>
     <%# White area: input, choices, ready button %>
     <div class="practice-bottom">
-      <input type="text" class="form-control" placeholder="What do you want? e.g. iced matcha latte, less ice">
+      <%= form_with url: wish_visit_path(@visit), class: "d-flex gap-2" do |f| %>
+        <%= f.text_field :wish, class: "form-control", maxlength: 100, required: true,
+                                placeholder: "what do you want? e.g. iced matcha latte,less ice"%>
+        <%= f.submit "Send", class: "btn ready-btn" %>
+      <% end %>
       <div id="practice-choices">
         <%= render "messages/choices", visit: @visit, choices: @choices %>
       </div>
