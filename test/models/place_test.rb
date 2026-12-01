@@ -25,7 +25,7 @@ class PlaceTest < ActiveSupport::TestCase
 
   test "creating a place enqueues its phrase generation" do
     assert_enqueued_jobs(1, only: PlacePhrasesJob) do
-      Place.create!(name: "New Ramen", description: "A ramen shop", lat: 35.6, long: 139.7, minimum_level: 1)
+      Place.create!(name: "New Ramen", description: "A ramen shop", lat: 35.6, long: 139.7)
     end
   end
 end

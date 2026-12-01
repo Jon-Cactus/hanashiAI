@@ -1,0 +1,20 @@
+<% content_for :title, "Edit phrase" %>
+<div class="container phrase-edit my-4">
+  <%= link_to back_path, class: "back-link" do %>
+    <i class="fa-solid fa-arrow-left"></i> Back
+  <% end %>
+  <h2 class="mt-2 mb-1">Edit phrase</h2>
+  <p class="small text-muted mb-4">From your visit to <%= @phrase.place.name %>.</p>
+
+  <%= simple_form_for @phrase, url: phrase_path(@phrase, from: params[:from]), method: :patch do |f| %>
+    <%= f.error :base, class: "text-danger small mb-2" %>
+    <%= f.input :japanese %>
+    <%= f.input :romaji %>
+    <%= f.input :english %>
+    <%= f.button :submit, "Save", class: "btn btn-warning w-100" %>
+  <% end %>
+
+  <%= button_to "Remove from study list", phrase_path(@phrase, from: params[:from]), method: :delete,
+                class: "btn btn-outline-danger w-100 mt-3",
+                form: { data: { turbo_confirm: "Remove this phrase? It will also leave this visit's added phrases." } } %>
+</div>

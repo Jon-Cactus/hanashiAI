@@ -7,10 +7,6 @@
     <% if phrase.english.present? %><div class="english"><%= phrase.english %></div><% end %>
   </div>
   <% if phrase.japanese.present? %>
-    <div class="play-btn" data-controller="tts" data-tts-text-value="<%= phrase.japanese %>"
-         data-tts-url-value="<%= speak_place_path(place) %>" data-action="click->tts#play"
-         style="cursor: pointer;">
-      <i class="fa-regular fa-circle-play"></i>
-    </div>
+    <%= render "shared/play_button", text: phrase.japanese, place: place %>
   <% end %>
 </div>

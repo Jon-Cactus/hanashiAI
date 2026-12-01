@@ -1,5 +1,5 @@
 class VisitsController < ApplicationController
-  before_action :set_visit, except: :create
+  before_action :set_visit, except: %i[index create]
 
   def create
     place = Place.find(params[:place_id])
@@ -8,7 +8,17 @@ class VisitsController < ApplicationController
     redirect_to visit_path(visit)
   end
 
-  # Post-visit summary: XP earned, level progress, phrases used and added.
+  # The visit history: reviewed visits grouped by place, most recent place first
+  def index
+    @history = current_user.visit_history
+    visit_ids = @history.values.flatten.map(&:id)
+    # Counted per visit in two queries, for the "2 used · 1 added" line on each card
+    @used_counts = UsedPhrase.where(visit_id: visit_ids).group(:visit_id).count
+    @added_counts = Phrase.heard.where(visit_id: visit_ids).group(:visit_id).count
+  end
+
+  # Before the visit: the practice chat. Out at the place: the listening page.
+  # After: the visit's details (rating, phrases used and added).
   def show
     # Out at the place: show the listening page instead of the practice chat
     return render :listening if @visit.ready?
@@ -29,7 +39,7 @@ class VisitsController < ApplicationController
     redirect_to review_visit_path(@visit)
   end
 
-  # The post-visit page: rating form (or the XP card once submitted),
+  # The post-visit page: rating form (or the saved rating once submitted),
   # suggested staff phrases, and the "what did you hear?" chat.
   def review
     @messages = @visit.messages.review.order(:id)
@@ -47,12 +57,9 @@ class VisitsController < ApplicationController
   end
 
   def update
-    levels_gained = @visit.complete_review!(
-      self_rating: review_params[:self_rating].to_i,
-      confidence: review_params[:confidence].to_i,
-      used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids
-    )
-    review_saved(levels_gained)
+    @visit.complete_review!(rating: review_params[:rating], notes: review_params[:notes],
+                            used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids)
+    review_saved
   rescue ActiveRecord::RecordInvalid
     review_invalid
   end
@@ -68,16 +75,10 @@ class VisitsController < ApplicationController
 
   # Turbo: swap only the form and the save button (update.turbo_stream.erb), so the
   # suggestions don't load again. Without Turbo: back to the review page.
-  def review_saved(levels_gained)
+  def review_saved
     respond_to do |format|
-      format.turbo_stream do
-        flash.now[:levels_gained] = levels_gained if levels_gained.positive?
-        render :update
-      end
-      format.html do
-        flash[:levels_gained] = levels_gained if levels_gained.positive?
-        redirect_to review_visit_path(@visit)
-      end
+      format.turbo_stream { render :update }
+      format.html { redirect_to review_visit_path(@visit) }
     end
   end
 
@@ -98,7 +99,7 @@ class VisitsController < ApplicationController
 
   # fetch, not require: an empty submission should re-show the form, not 400
   def review_params
-    params.fetch(:visit, {}).permit(:self_rating, :confidence, used_phrase_ids: [], used_place_phrase_ids: [])
+    params.fetch(:visit, {}).permit(:rating, :notes, used_phrase_ids: [], used_place_phrase_ids: [])
   end
 
   def used_phrase_ids

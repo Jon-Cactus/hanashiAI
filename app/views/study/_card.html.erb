@@ -1,0 +1,30 @@
+<%# A flashcard that flips on tap. Locals: card (Phrase), mode ("read" or "listen")
+    read:   front = Japanese, romaji, place; back = English
+    listen: front = audio, place; back = Japanese, romaji, English
+    A card without Japanese has nothing to play, so it's always shown as a read card. %>
+<% listen = mode == "listen" && card.japanese.present? %>
+<div class="flashcard <%= "flashcard-listen" if listen %>" role="button" tabindex="0" aria-label="Flip card"
+     data-flashcard-target="card"
+     data-action="click->flashcard#flip keydown.enter->flashcard#flip keydown.space->flashcard#flip">
+  <div class="flashcard-face flashcard-front">
+    <% if listen %>
+      <%= render "shared/play_button", text: card.japanese, place: card.place %>
+      <div class="flashcard-hint">Listen, then tap to see the phrase</div>
+    <% else %>
+      <% if card.japanese.present? %><div class="japanese"><%= card.japanese %></div><% end %>
+      <% if card.romaji.present? %><div class="romaji"><%= card.romaji %></div><% end %>
+      <% if card.japanese.present? %>
+        <%= render "shared/play_button", text: card.japanese, place: card.place %>
+      <% end %>
+      <div class="flashcard-hint">Tap to see the meaning</div>
+    <% end %>
+    <div class="flashcard-place"><i class="fa-solid fa-location-dot"></i> <%= card.place.name %></div>
+  </div>
+  <div class="flashcard-face flashcard-back">
+    <% if listen %>
+      <div class="japanese"><%= card.japanese %></div>
+      <% if card.romaji.present? %><div class="romaji"><%= card.romaji %></div><% end %>
+    <% end %>
+    <div class="english"><%= card.english.presence || "(no English saved)" %></div>
+  </div>
+</div>

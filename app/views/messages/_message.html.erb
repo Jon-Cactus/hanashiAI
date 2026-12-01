@@ -6,12 +6,8 @@
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
       <%# Small speaker inside the bubble: listen to the staff's line %>
-      <div class="play-btn" data-controller="tts"
-        data-tts-text-value="<%= message.content %>"
-        data-tts-url-value="<%= speak_place_path(message.visit.place) %>"
-        data-action="click->tts#play">
-        <i class="fa-solid fa-volume-high"></i>
-      </div>
+      <%= render "shared/play_button", text: message.content, place: message.visit.place,
+                                       icon: "fa-solid fa-volume-high" %>
     </div>
   </div>
 <% else %>

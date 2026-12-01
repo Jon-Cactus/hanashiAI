@@ -11,6 +11,11 @@
   <div class="d-flex justify-content-center">
     <%= button_to "Let's go!", place_visits_path(@place), class:"btn start-btn" %>
   </div>
+  <% if @study_count.positive? %>
+    <%= link_to study_place_path(@place), class: "btn btn-outline-warning w-100 mt-3 practise-btn" do %>
+      <i class="fa-solid fa-layer-group"></i> Practise these (<%= pluralize(@study_count, "card") %>)
+    <% end %>
+  <% end %>
   <% if @my_phrases.any? %>
     <h2 class="mt-4">Your phrases</h2>
     <p class="text-muted">Phrases you added on your visits here. Only you can see these.</p>

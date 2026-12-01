@@ -1,63 +1,54 @@
 require "test_helper"
 
 class VisitTest < ActiveSupport::TestCase
-  setup do
-    @cafe_visit = visits(:cafe_ready)       # place minimum_level 10 -> base 100 XP
-    @konbini_visit = visits(:konbini_ready) # place minimum_level 2  -> base 20 XP
-  end
+  setup { @konbini_visit = visits(:konbini_ready) }
 
-  test "a great, confident visit earns the full base XP" do
-    @cafe_visit.assign_attributes(self_rating: 5, confidence: 5)
-    assert_equal 100, @cafe_visit.visit_experience
-  end
+  test "complete_review! saves the rating, the phrases used and puts the visit in the history" do
+    used = phrases(:konbini_phrase_0)
+    freeze_time do
+      assert @konbini_visit.complete_review!(rating: "great", used_phrase_ids: [used.id])
 
-  test "a bad, unconfident visit still earns 40% of base XP" do
-    @cafe_visit.assign_attributes(self_rating: 1, confidence: 1)
-    assert_equal 40, @cafe_visit.visit_experience
-  end
-
-  test "middle ratings scale in between" do
-    @cafe_visit.assign_attributes(self_rating: 3, confidence: 3)
-    assert_equal 68, @cafe_visit.visit_experience # 100 * 0.75 * 0.9 = 67.5
-  end
-
-  test "each used phrase earns 2 x minimum_level, counting at most 5" do
-    assert_equal 4, @konbini_visit.phrase_experience(1)
-    assert_equal 20, @konbini_visit.phrase_experience(5)
-    assert_equal 20, @konbini_visit.phrase_experience(6)
-  end
-
-  test "complete_review! saves the review, marks phrases used and awards XP" do
-    phrase_ids = (0..5).map { |i| phrases(:"konbini_phrase_#{i}").id }
-
-    levels = @konbini_visit.complete_review!(self_rating: 5, confidence: 5, used_phrase_ids: phrase_ids)
-
-    @konbini_visit.reload
-    assert @konbini_visit.completed?
-    assert_equal 40, @konbini_visit.experience_awarded # 20 visit + 20 phrases (capped at 5)
-    assert_equal 40, @konbini_visit.user.experience
-    assert_equal 1, levels
-    assert phrases(:konbini_phrase_0).reload.used?
-  end
-
-  test "reviewing the same visit twice awards nothing the second time" do
-    @konbini_visit.complete_review!(self_rating: 5, confidence: 5)
-    assert_equal 0, @konbini_visit.complete_review!(self_rating: 5, confidence: 5)
-    assert_equal 20, @konbini_visit.user.reload.experience
-  end
-
-  test "ratings must be 1-5" do
-    assert_raises(ActiveRecord::RecordInvalid) do
-      @konbini_visit.complete_review!(self_rating: 0, confidence: 5)
+      @konbini_visit.reload
+      assert @konbini_visit.great?
+      assert @konbini_visit.completed?
+      assert_equal Time.current, @konbini_visit.reviewed_at
+      assert_equal "😆", @konbini_visit.rating_emoji
     end
-    assert_equal 0, @konbini_visit.user.reload.experience
-    assert_not @konbini_visit.reload.completed?
+    assert_equal [used.japanese], @konbini_visit.used_phrases.pluck(:japanese)
+  end
+
+  test "a visit can only be reviewed once" do
+    @konbini_visit.complete_review!(rating: "great")
+    assert_equal false, @konbini_visit.complete_review!(rating: "rough")
+    assert @konbini_visit.reload.great?
+  end
+
+  test "a review needs a valid rating, and saves nothing without one" do
+    [nil, "", "amazing"].each do |rating|
+      assert_raises(ActiveRecord::RecordInvalid) do
+        @konbini_visit.complete_review!(rating: rating, used_phrase_ids: [phrases(:konbini_phrase_0).id])
+      end
+    end
+    assert_not @konbini_visit.reload.reviewed?
+    assert_empty @konbini_visit.used_phrases
+  end
+
+  test "deleting a visit deletes its phrases, used phrases and messages" do
+    @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:konbini_phrase_0).id])
+    @konbini_visit.messages.create!(purpose: :review, role: "user", content: "Hi")
+
+    assert_difference -> { Phrase.count } => -7, -> { UsedPhrase.count } => -1, -> { Message.count } => -1 do
+      @konbini_visit.destroy!
+    end
+  end
+
+  test "deleting a user with visits and phrases works" do
+    assert_difference("Visit.count", -3) { users(:traveller).destroy! }
   end
 
   test "phrases from another visit can't be marked used" do
-    @konbini_visit.complete_review!(self_rating: 5, confidence: 5, used_phrase_ids: [phrases(:cafe_hot).id])
-    assert_not phrases(:cafe_hot).reload.used?
-    assert_equal 20, @konbini_visit.reload.experience_awarded
+    @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:cafe_hot).id])
+    assert_empty @konbini_visit.used_phrases
   end
 end
 
@@ -75,21 +66,22 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
     assert_equal 1, choices.count { |phrase| phrase.japanese == "ラテをください" }
   end
 
-  test "ticked key phrases and earlier phrases earn XP but aren't copied onto the visit" do
+  test "ticked key phrases and earlier phrases are recorded as used, without new phrases" do
     assert_no_difference("Phrase.count") do
-      @visit.complete_review!(self_rating: 5, confidence: 5,
+      @visit.complete_review!(rating: "great",
                               used_phrase_ids: [phrases(:earlier_cafe_phrase).id],
                               used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
     end
 
-    assert_equal 0, @visit.phrases.where(used: true).count
-    assert_not phrases(:earlier_cafe_phrase).reload.used? # the original stays as it was
-    assert_equal 140, @visit.reload.experience_awarded # 100 visit + 2 phrases x 20
+    used = @visit.used_phrases.order(:id)
+    assert_equal %w[レシートをください いらっしゃいませ], used.pluck(:japanese) # in the list's order
+    assert used.all?(&:staff?)
   end
 
-  test "a heard phrase on this visit can be marked used" do
-    @visit.complete_review!(self_rating: 5, confidence: 5, used_phrase_ids: [phrases(:heard_phrase).id])
-    assert phrases(:heard_phrase).reload.used?
+  test "used phrases survive the place's starter phrases being regenerated" do
+    @visit.complete_review!(rating: "okay", used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
+    @visit.place.place_phrases.delete_all
+    assert_equal ["Welcome"], @visit.used_phrases.reload.pluck(:english)
   end
 
   test "other users' phrases and other places' key phrases are ignored" do
@@ -97,10 +89,7 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
     konbini_line = places(:konbini).place_phrases.create!(position: 1, stage: :ordering, japanese: "これ",
                                                           romaji: "Kore", english: "This")
 
-    assert_no_difference("Phrase.count") do
-      @visit.complete_review!(self_rating: 5, confidence: 5, used_phrase_ids: [other.id],
-                              used_place_phrase_ids: [konbini_line.id])
-    end
-    assert_equal 100, @visit.reload.experience_awarded
+    @visit.complete_review!(rating: "great", used_phrase_ids: [other.id], used_place_phrase_ids: [konbini_line.id])
+    assert_empty @visit.used_phrases
   end
 end

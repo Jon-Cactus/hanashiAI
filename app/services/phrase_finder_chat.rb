@@ -45,7 +45,7 @@ class PhraseFinderChat
   def instructions
     <<~TEXT
       You help an English-speaking traveller in Japan work out a phrase staff said to them that
-      they didn't understand. Their Japanese level is #{@visit.user.level} out of 100 (1 = beginner).
+      they didn't understand.
 
       Where they were: #{@visit.place.name}. #{@visit.place.description}
       Already on their study list from this visit: #{saved_phrases}

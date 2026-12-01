@@ -1,6 +1,7 @@
 puts "Cleaning database..."
 # Children first, so foreign keys never block a delete
 Message.destroy_all
+UsedPhrase.destroy_all
 Phrase.destroy_all
 Visit.destroy_all
 Place.destroy_all
@@ -11,30 +12,22 @@ puts "Creating users..."
 
 user_annie = User.create!(
   email: "annie@rails.com",
-  password: "123123",
-  level: 12,
-  experience: User.experience_for_level(12)
+  password: "123123"
 )
 
 user_paul = User.create!(
   email: "paul@rails.com",
-  password: "123123",
-  level: 6,
-  experience: User.experience_for_level(6)
+  password: "123123"
 )
 
 user_jon = User.create!(
   email: "jon@rails.com",
-  password: "123123",
-  level: 8,
-  experience: User.experience_for_level(8)
+  password: "123123"
 )
 
 user_yoshi = User.create!(
   email: "yoshi@rails.com",
-  password: "123123",
-  level: 15,
-  experience: User.experience_for_level(15)
+  password: "123123"
 )
 
 puts "Created #{User.count} user(s)."
@@ -121,7 +114,6 @@ AREAS.each do |area|
         long: result.dig("location", "longitude"),
         address: result["formattedAddress"],
         category: category,
-        minimum_level: place.minimum_level || rand(1..5),
         image_url: place.image_url || photo_url_for(result)
       )
 
@@ -143,7 +135,7 @@ puts "Creating visits..."
 visit_glitch = Visit.create!(
   user: user_annie,
   place: Place.where(category:"cafe").sample,
-  self_rating: 5,
+  rating: :great,
   status: "completed",
   prep: { goal: "Practiced ordering pour-over coffee in Japanese" }
 )
@@ -151,7 +143,7 @@ visit_glitch = Visit.create!(
 visit_blue_bottle = Visit.create!(
   user: user_paul,
   place: Place.where(category:"cafe").sample,
-  self_rating: 4,
+  rating: :great,
   status: "completed",
   prep: { goal: "Learned how to order a matcha latte and an iced coffee" }
 )
@@ -159,7 +151,6 @@ visit_blue_bottle = Visit.create!(
 visit_fuglen = Visit.create!(
   user: user_jon,
   place: Place.where(category:"cafe").sample,
-  self_rating: nil, # not finished yet
   status: "ready",
   prep: { goal: "Studied coffee-related vocabulary" }
 )
@@ -168,7 +159,7 @@ visit_fuglen = Visit.create!(
 visit_ichiran = Visit.create!(
   user: user_yoshi,
   place: Place.where(category:"ramen").sample,
-  self_rating: 5,
+  rating: :great,
   status: "completed",
   prep: { goal: "Practiced ordering ramen and customizing toppings" }
 )
@@ -176,7 +167,6 @@ visit_ichiran = Visit.create!(
 visit_afuri = Visit.create!(
   user: user_annie,
   place: Place.where(category:"ramen").sample,
-  self_rating: nil, # hasn't happened yet
   status: "active",
   prep: { goal: "Need to learn how to order yuzu ramen" }
 )
@@ -185,7 +175,7 @@ visit_afuri = Visit.create!(
 visit_familymart = Visit.create!(
   user: user_paul,
   place: Place.where(category:"combini").sample,
-  self_rating: 3,
+  rating: :okay,
   status: "completed",
   prep: { goal: "Practiced paying in cash and simple checkout phrases" }
 )
@@ -193,7 +183,7 @@ visit_familymart = Visit.create!(
 visit_lawson = Visit.create!(
   user: user_jon,
   place: Place.where(category:"combini").sample,
-  self_rating: 4,
+  rating: :great,
   status: "completed",
   prep: { goal: "Learned how to ask for the total and pay by card" }
 )
@@ -315,18 +305,25 @@ Phrase.create!(
   romaji: "Arigatou gozaimashita"
 )
 
+# Phrases Jon heard staff say at Lawson and added on the review: his study list
+[
+  { english: "Would you like a bag?", japanese: "袋はご利用ですか？", romaji: "Fukuro wa goriyou desu ka?" },
+  { english: "Shall I heat it up?", japanese: "温めますか？", romaji: "Atatamemasu ka?" },
+  { english: "Do you have a point card?", japanese: "ポイントカードはお持ちですか？", romaji: "Pointo kaado wa omochi desu ka?" }
+].each { |attrs| Phrase.create!(visit: visit_lawson, source: :heard, speaker: :staff, **attrs) }
+
 puts "Created #{Phrase.count} phrase(s)."
 
 # ===== Reviews =====
-# Completed visits were already reviewed: mark their phrases used and record
-# the XP they granted, so they can't be reviewed (and rewarded) again.
-# Users' experience was set above, so no XP is added here.
+# Completed visits were already reviewed: put them in the history (reviewed_at, a few days apart)
+# and record their prepped phrases as used.
 puts "Adding review data to completed visits..."
-Visit.completed.find_each do |visit|
-  visit.phrases.update_all(used: true)
-  visit.confidence = 4
-  visit.experience_awarded = visit.visit_experience + visit.phrase_experience(visit.phrases.count)
-  visit.save!
+Visit.completed.order(:id).each_with_index do |visit, index|
+  visit.phrases.prepped.each do |phrase|
+    visit.used_phrases.create!(phrase.slice(:japanese, :romaji, :english, :speaker))
+  end
+  visit.update!(reviewed_at: (index + 1).days.ago)
 end
+visit_lawson.update!(notes: "The cashier asked if I had a point card. I said no and it was fine!")
 
 puts "Done!"

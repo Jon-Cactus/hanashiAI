@@ -1,4 +1,4 @@
-// Post-visit review form and summary (visits#review, visits#show)
+// Post-visit review form (visits#review) and visit details (visits#show)
 
 .review {
   // Tappable phrase cards: the hidden checkbox sits right before its label
@@ -47,20 +47,60 @@
   }
 }
 
-// XP card: on both the review page and the visit summary
-.review,
-.visit-summary {
-  .xp-card {
-    border: 3px solid $orange;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+// "How did it go?": three big emoji buttons (hidden radios right before their labels)
+.review .rating-options {
+  display: flex;
+  gap: 12px;
+
+  .rating-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 4px;
+    border: 3px solid $light-gray;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.1s ease;
   }
 
-  .xp-earned {
-    font-size: 40px;
-    font-weight: bold;
-    color: $orange;
+  .rating-emoji {
+    font-size: 44px;
+    line-height: 1.1;
+  }
+
+  .rating-label {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .btn-check:checked + .rating-option {
+    border-color: $orange;
+    background-color: $cream;
+    transform: scale(1.05);
+  }
+
+  .btn-check:focus-visible + .rating-option {
+    outline: 3px solid $blue;
+  }
+}
+
+// The chosen emoji once saved: on the review page and the visit details
+.review,
+.visit-details {
+  .rating-saved {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 3px solid $orange;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+    .rating-emoji {
+      font-size: 48px;
+      line-height: 1;
+    }
   }
 }
 

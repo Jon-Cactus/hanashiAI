@@ -29,26 +29,60 @@
     </div>
   </div>
 <% else %>
-  <%# ===== TEAMMATE'S SUMMARY (after the visit): unchanged ===== %>
-  <div class="container visit-summary my-4">
-    <h2 class="mb-3"><%= @visit.place.name %></h2>
+  <%# ===== VISIT DETAILS (after the visit; opened from the visit history) ===== %>
+  <div class="container visit-details my-4">
+    <%= link_to visits_path, class: "back-link" do %>
+      <i class="fa-solid fa-arrow-left"></i> Visit history
+    <% end %>
+    <h2 class="mt-2 mb-1"><%= link_to @visit.place.name, place_path(@visit.place) %></h2>
     <% if @visit.reviewed? %>
-      <%= render "xp_card", visit: @visit, user: current_user %>
-      <% used = @visit.phrases.where(used: true).order(:created_at) %>
-      <% if used.any? %>
-        <h4>Phrases you used</h4>
-        <%= render partial: "phrases/phrase", collection: used, as: :phrase %>
+      <div class="rating-saved mb-4">
+        <span class="rating-emoji" aria-hidden="true"><%= @visit.rating_emoji %></span>
+        <div>
+          <div class="fs-5"><%= @visit.rating_label %></div>
+          <div class="small text-muted"><%= l @visit.reviewed_at.to_date, format: :long %></div>
+        </div>
+      </div>
+      <% if @visit.notes.present? %>
+        <div class="visit-notes mb-4">
+          <h4>Notes</h4>
+          <%= simple_format @visit.notes %>
+        </div>
       <% end %>
-      <% heard = @visit.phrases.where(source: %i[heard manual], used: false).order(:created_at) %>
-      <% if heard.any? %>
-        <h4 class="mt-4">Phrases you heard</h4>
-        <%= render partial: "phrases/phrase", collection: heard, as: :phrase %>
+
+      <h4>Phrases you used</h4>
+      <% used = @visit.used_phrases.order(:id) %>
+      <% if used.any? %>
+        <%= render partial: "phrases/phrase", collection: used, as: :phrase %>
+      <% else %>
+        <p class="text-muted">You didn't tick any phrases.</p>
+      <% end %>
+
+      <h4 class="mt-4">Phrases you added</h4>
+      <% added = @visit.added_phrases %>
+      <% if added.any? %>
+        <p class="small text-muted">These are on your <%= link_to "study list", study_path %>.</p>
+        <% added.each do |phrase| %>
+          <div class="added-phrase">
+            <%= render "phrases/phrase", phrase: phrase %>
+            <div class="added-phrase-actions">
+              <%= link_to edit_phrase_path(phrase), class: "btn btn-sm btn-outline-secondary" do %>
+                <i class="fa-solid fa-pen"></i> Edit
+              <% end %>
+              <%= button_to phrase_path(phrase), method: :delete, class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Remove this phrase from your study list?" } } do %>
+                <i class="fa-solid fa-trash"></i> Remove
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-muted">No phrases added.</p>
       <% end %>
       <%= link_to "Add phrases you heard", review_visit_path(@visit, anchor: "suggestions"),
                   class: "btn btn-outline-warning w-100 mt-3" %>
-      <%= link_to "Find another place", places_path, class: "btn btn-warning w-100 my-3" %>
     <% else %>
-      <p>Been there already? Tell us how it went to earn XP.</p>
+      <p>Been there already? Tell us how it went.</p>
       <%= link_to "Review my visit", review_visit_path(@visit), class: "btn btn-warning btn-lg w-100" %>
     <% end %>
   </div>

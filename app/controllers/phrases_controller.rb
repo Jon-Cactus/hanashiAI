@@ -1,8 +1,9 @@
 class PhrasesController < ApplicationController
-  before_action :set_visit
+  before_action :set_visit, only: :create
+  before_action :set_phrase, except: :create
 
   # "Add" on a suggested staff phrase: saves it as a private "heard" phrase on
-  # the visit, which puts it on the user's study list. Earns no XP.
+  # the visit, which puts it on the user's study list.
   def create
     @phrase = build_phrase
     saved = @phrase.save
@@ -16,11 +17,41 @@ class PhrasesController < ApplicationController
     end
   end
 
+  # Fixing a phrase the AI (or the user) got wrong
+  def edit
+  end
+
+  def update
+    if @phrase.update(edit_params)
+      redirect_to back_path, notice: "Phrase updated.", status: :see_other
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  # Removing a phrase from the study list deletes it (it also leaves the visit's added phrases)
+  def destroy
+    @phrase.destroy!
+    redirect_to back_path, notice: "Phrase removed from your study list.", status: :see_other
+  end
+
   private
 
   def set_visit
     @visit = current_user.visits.find(params[:visit_id])
   end
+
+  # Scoped to the signed-in user's visits, so other people's phrases are a 404
+  def set_phrase
+    @phrase = Phrase.joins(:visit).where(visits: { user_id: current_user.id }).find(params[:id])
+  end
+
+  # Back to the flashcards when the edit started there, otherwise to the visit details.
+  # Only these two fixed places: never a URL from params.
+  def back_path
+    params[:from] == "study" ? study_path : visit_path(@phrase.visit)
+  end
+  helper_method :back_path
 
   # Adding a phrase already on this visit is a no-op (exact Japanese match)
   def build_phrase
@@ -34,5 +65,9 @@ class PhrasesController < ApplicationController
 
   def phrase_params
     params.expect(phrase: %i[japanese romaji english])
+  end
+
+  def edit_params
+    phrase_params.to_h.transform_values { |value| value.to_s.strip }
   end
 end

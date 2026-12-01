@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,11 +32,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
     t.bigint "visit_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "used", default: false, null: false
     t.integer "source", default: 0, null: false
-    t.integer "status", default: 0, null: false
-    t.datetime "memorized_at"
     t.integer "speaker", default: 0, null: false
+    t.datetime "due_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.integer "interval_days", default: 0, null: false
+    t.float "ease", default: 2.5, null: false
+    t.index ["due_at"], name: "index_phrases_on_due_at"
     t.index ["visit_id"], name: "index_phrases_on_visit_id"
   end
 
@@ -59,7 +60,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
     t.text "description"
     t.float "lat"
     t.float "long"
-    t.integer "minimum_level"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "image_url"
@@ -228,6 +228,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "used_phrases", force: :cascade do |t|
+    t.bigint "visit_id", null: false
+    t.string "japanese"
+    t.string "romaji"
+    t.string "english"
+    t.integer "speaker", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["visit_id"], name: "index_used_phrases_on_visit_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -236,23 +247,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
     t.datetime "remember_created_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "level", default: 1, null: false
-    t.integer "experience", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
   create_table "visits", force: :cascade do |t|
-    t.integer "self_rating", default: 0
     t.integer "status", default: 0
     t.jsonb "prep", default: {}
     t.bigint "user_id", null: false
     t.bigint "place_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "confidence"
-    t.integer "experience_awarded"
+    t.integer "rating"
+    t.datetime "reviewed_at"
+    t.text "notes"
     t.index ["place_id"], name: "index_visits_on_place_id"
+    t.index ["user_id", "reviewed_at"], name: "index_visits_on_user_id_and_reviewed_at"
     t.index ["user_id"], name: "index_visits_on_user_id"
   end
 
@@ -267,6 +277,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_050642) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "used_phrases", "visits"
   add_foreign_key "visits", "places"
   add_foreign_key "visits", "users"
 end

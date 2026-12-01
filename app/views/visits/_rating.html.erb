@@ -1,7 +1,12 @@
-<%# The rating form, or the XP card once the visit is reviewed. Locals: visit, user %>
+<%# The rating form, or how it went once the visit is reviewed. Locals: visit %>
 <% if visit.reviewed? %>
-  <%= render "xp_card", visit: visit, user: user %>
+  <div class="rating-saved mb-4">
+    <span class="rating-emoji" aria-hidden="true"><%= visit.rating_emoji %></span>
+    <div>
+      <div class="fs-5"><%= visit.rating_label %></div>
+      <div class="small text-muted">Saved to your <%= link_to "visit history", visits_path %>.</div>
+    </div>
+  </div>
 <% else %>
-  <p class="text-muted mb-4">Every real visit earns XP.</p>
   <%= render "review_form", visit: visit %>
 <% end %>

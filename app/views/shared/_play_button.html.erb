@@ -1,0 +1,8 @@
+<%# Speaker button: reads `text` aloud through the tts Stimulus controller (places#speak).
+    Locals: text, place, icon (optional Font Awesome classes).
+    :stop keeps the tap from also reaching a parent, e.g. flipping a flashcard. %>
+<div class="play-btn" role="button" tabindex="0" aria-label="Listen"
+     data-controller="tts" data-tts-text-value="<%= text %>" data-tts-url-value="<%= speak_place_path(place) %>"
+     data-action="click->tts#play:stop keydown.enter->tts#play:stop">
+  <i class="<%= local_assigns.fetch(:icon, "fa-regular fa-circle-play") %>"></i>
+</div>

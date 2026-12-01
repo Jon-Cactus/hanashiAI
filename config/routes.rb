@@ -5,11 +5,12 @@ Rails.application.routes.draw do
   resources :places, only: [:index, :show] do
     member do
       post :speak
+      get :study, to: "study#place" # "Practise these": a warm-up drill of the place's study cards
     end
     resources :visits, only: [:create]
   end
 
-  resources :visits, only: [:show, :update] do
+  resources :visits, only: [:index, :show, :update] do # index: the visit history
     resources :messages, only: [:create]
     resources :phrases, only: [:create]         # "Add" on a suggested staff phrase
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
@@ -22,6 +23,10 @@ Rails.application.routes.draw do
     end
   end
 
+  # Fixing or removing a phrase on the study list (from the visit details or a flashcard)
+  resources :phrases, only: [:edit, :update, :destroy]
 
-
+  # Spaced-repetition flashcards of the phrases added on reviews
+  get "study", to: "study#show", as: :study
+  patch "study/:id", to: "study#update", as: :study_card
 end

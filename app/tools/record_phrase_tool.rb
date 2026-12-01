@@ -1,6 +1,6 @@
 # Called by the AI in PhraseFinderChat once it's confident which phrase the
 # traveller heard. Saves it as a private "heard" phrase on the visit, which
-# puts it on the traveller's study list (status: learning).
+# puts it on the traveller's study list (see Phrase.study_list_for).
 class RecordPhraseTool < RubyLLM::Tool
   description "Saves a Japanese phrase the traveller heard to their study list. " \
               "Only call this once you are confident which phrase they heard. Call it once per phrase."

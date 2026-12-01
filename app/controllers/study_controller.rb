@@ -1,0 +1,43 @@
+# The study list as flashcards, in two modes: "read" (Japanese, romaji and place on the front,
+# English on the back) or "listen" (audio and place on the front, everything on the back).
+# Both modes share one spaced-repetition schedule.
+class StudyController < ApplicationController
+  MODES = %w[read listen].freeze
+
+  before_action :set_mode
+
+  # The next due card, graded again / hard / good / easy
+  def show
+    phrases = current_user.study_phrases
+    due = phrases.due
+    @due_count = due.count
+    @total_count = phrases.count
+    @card = due.includes(visit: :place).order(:due_at, :id).first
+    @next_due_at = phrases.minimum(:due_at) unless @card
+  end
+
+  def update
+    phrase = current_user.study_phrases.find(params[:id])
+    grade = params[:grade].to_s
+    return head :unprocessable_entity unless Phrase::GRADES.include?(grade)
+
+    phrase.study!(grade)
+    redirect_to study_path(mode: @mode.presence_in(%w[listen])), status: :see_other # read is the default
+  end
+
+  # Warm-up before going to a place: every study card from the user's visits there, due or not,
+  # one at a time with a Next button. Doesn't touch the schedule.
+  def place
+    @place = Place.find(params[:id])
+    cards = current_user.study_phrases_at(@place).includes(visit: :place).to_a
+    @total_count = cards.size
+    @index = Integer(params[:card], exception: false).to_i.clamp(0, [@total_count - 1, 0].max)
+    @card = cards[@index]
+  end
+
+  private
+
+  def set_mode
+    @mode = MODES.include?(params[:mode]) ? params[:mode] : "read"
+  end
+end

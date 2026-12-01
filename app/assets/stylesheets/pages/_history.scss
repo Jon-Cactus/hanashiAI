@@ -1,0 +1,77 @@
+// Visit history (visits#index) and the visit details' back link (visits#show)
+
+.visit-history {
+  .history-place {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .history-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border: 3px solid $orange;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    color: $black;
+    text-decoration: none;
+
+    &:hover {
+      background-color: $cream;
+    }
+
+    .rating-emoji {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .history-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0; // lets long notes wrap inside the card
+    }
+
+    .history-summary,
+    .history-notes {
+      font-size: 13px;
+      color: grey;
+    }
+
+    .history-notes {
+      font-style: italic;
+    }
+
+    .fa-chevron-right {
+      color: $orange;
+    }
+  }
+}
+
+.visit-details .back-link {
+  color: $orange;
+  text-decoration: none;
+}
+
+.visit-details {
+  .added-phrase {
+    margin-bottom: 16px;
+
+    .phrase-card {
+      margin-bottom: 6px;
+    }
+  }
+
+  .added-phrase-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.phrase-edit .back-link {
+  color: $orange;
+  text-decoration: none;
+}

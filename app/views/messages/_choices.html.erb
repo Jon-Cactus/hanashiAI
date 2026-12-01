@@ -5,11 +5,6 @@
       <p class="romaji"><%= choice["romaji"] %></p>
       <p class="english"><%= choice["english"] %></p>
     <% end %>
-    <div class="play-btn" data-controller="tts"
-      data-tts-text-value="<%= choice["japanese"] %>"
-      data-tts-url-value="<%= speak_place_path(visit.place) %>"
-      data-action="click->tts#play">
-      <i class="fa-regular fa-circle-play"></i>
-    </div>
+    <%= render "shared/play_button", text: choice["japanese"], place: visit.place %>
   </div>
 <% end %>
