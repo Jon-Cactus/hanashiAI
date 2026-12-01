@@ -1,0 +1,10 @@
+<%# Read / Listen toggle. Locals: mode, urls ({ "read" => url, "listen" => url }) %>
+<nav class="study-modes nav nav-pills mb-3" aria-label="Study mode">
+  <% { "read" => ["fa-solid fa-book-open", "Read"], "listen" => ["fa-solid fa-headphones", "Listen"] }
+       .each do |key, (icon, label)| %>
+    <%= link_to urls[key], class: "nav-link #{"active" if mode == key}",
+                           aria: { current: (mode == key ? "page" : nil) } do %>
+      <i class="<%= icon %>"></i> <%= label %>
+    <% end %>
+  <% end %>
+</nav>

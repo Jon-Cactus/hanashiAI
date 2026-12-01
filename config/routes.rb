@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   resources :places, only: [:index, :show] do
     member do
       post :speak
+      get :study, to: "study#place" # "Practise these": a warm-up drill of the place's study cards
     end
     resources :visits, only: [:create]
   end
@@ -20,6 +21,9 @@ Rails.application.routes.draw do
       patch :complete         # "Interaction over": listening page -> review
     end
   end
+
+  # Fixing or removing a phrase on the study list (from the visit details or a flashcard)
+  resources :phrases, only: [:edit, :update, :destroy]
 
   # Spaced-repetition flashcards of the phrases added on reviews
   get "study", to: "study#show", as: :study

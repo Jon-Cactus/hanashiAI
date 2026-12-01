@@ -1,0 +1,34 @@
+<% content_for :title, "Practise: #{@place.name}" %>
+<div class="container study my-4">
+  <%= link_to place_path(@place), class: "back-link" do %>
+    <i class="fa-solid fa-arrow-left"></i> <%= @place.name %>
+  <% end %>
+  <h2 class="mt-2 mb-1">Practise before you go</h2>
+  <p class="small text-muted mb-3">
+    Your phrases from <%= @place.name %>. This warm-up doesn't change your study schedule.
+  </p>
+  <%= render "mode_switch", mode: @mode,
+                            urls: { "read" => study_place_path(@place, card: @index),
+                                    "listen" => study_place_path(@place, card: @index, mode: "listen") } %>
+
+  <% if @card %>
+    <p class="small text-muted text-center mb-2">Card <%= @index + 1 %> of <%= @total_count %></p>
+    <div data-controller="flashcard">
+      <%= render "card", card: @card, mode: @mode %>
+
+      <%# Hidden until the card is flipped %>
+      <div class="card-actions" data-flashcard-target="actions" hidden>
+        <% if @index + 1 < @total_count %>
+          <%= link_to "Next", study_place_path(@place, card: @index + 1, mode: @mode),
+                      class: "btn btn-warning btn-lg w-100" %>
+        <% else %>
+          <%= link_to "Finish", place_path(@place), class: "btn btn-warning btn-lg w-100" %>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <p class="text-muted">
+      No study phrases from here yet. After a visit, add the phrases you heard on the review page.
+    </p>
+  <% end %>
+</div>

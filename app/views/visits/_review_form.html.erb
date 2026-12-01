@@ -1,4 +1,4 @@
-<%# How did it go (one of three emojis) / phrases used. Locals: visit %>
+<%# How did it go (one of three emojis) / notes / phrases used. Locals: visit %>
 <%# Submitted by the "Done" button at the bottom of the page (_review_actions) %>
 <%= simple_form_for visit, url: visit_path(visit), method: :patch, html: { id: "review-form" } do |f| %>
   <fieldset class="rating-choice mb-4">
@@ -16,6 +16,10 @@
       <div class="text-danger small mt-1">Please choose how it went.</div>
     <% end %>
   </fieldset>
+  <%= f.input :notes, as: :text, required: false, label: "Notes (optional)",
+                      placeholder: "Anything to remember? e.g. they asked about a point card",
+                      input_html: { rows: 3, maxlength: Visit::NOTES_MAX_LENGTH },
+                      wrapper_html: { class: "mb-4" } %>
   <fieldset class="mb-4">
     <legend class="fs-5">Which phrases did you use?</legend>
     <%# Empty values so the keys are always sent, even with nothing ticked %>

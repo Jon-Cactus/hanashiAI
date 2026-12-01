@@ -31,6 +31,11 @@
 
 }
 
+// Every speaker button (shared/_play_button) is tappable; size and colour depend on where it sits
+.play-btn {
+  cursor: pointer;
+}
+
 .backdrop{
  background-color: $orange;
  padding: 20px;

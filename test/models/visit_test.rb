@@ -33,6 +33,19 @@ class VisitTest < ActiveSupport::TestCase
     assert_empty @konbini_visit.used_phrases
   end
 
+  test "deleting a visit deletes its phrases, used phrases and messages" do
+    @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:konbini_phrase_0).id])
+    @konbini_visit.messages.create!(purpose: :review, role: "user", content: "Hi")
+
+    assert_difference -> { Phrase.count } => -7, -> { UsedPhrase.count } => -1, -> { Message.count } => -1 do
+      @konbini_visit.destroy!
+    end
+  end
+
+  test "deleting a user with visits and phrases works" do
+    assert_difference("Visit.count", -3) { users(:traveller).destroy! }
+  end
+
   test "phrases from another visit can't be marked used" do
     @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:cafe_hot).id])
     assert_empty @konbini_visit.used_phrases

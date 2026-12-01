@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Study page: tapping the card flips it to the English side and reveals the grade buttons
+// Study pages: tapping the card (or Enter / Space) flips it and reveals the actions under it
 export default class extends Controller {
-  static targets = ["card", "grades"]
+  static targets = ["card", "actions"]
 
-  flip() {
+  flip(event) {
+    if (event.type === "keydown") event.preventDefault() // Space would scroll the page
     const flipped = this.cardTarget.classList.toggle("flipped")
-    if (flipped) this.gradesTarget.hidden = false
+    if (flipped) this.actionsTarget.hidden = false
   }
 }

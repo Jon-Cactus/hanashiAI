@@ -16,4 +16,9 @@ class User < ApplicationRecord
   def study_phrases
     Phrase.study_list_for(self)
   end
+
+  # Study cards from the user's visits to one place, oldest first (the place page's "Practise these")
+  def study_phrases_at(place)
+    study_phrases.joins(:visit).where(visits: { place_id: place.id }).order(:created_at, :id)
+  end
 end

@@ -1,15 +1,18 @@
-// Study page (study#show): a flip card and the grade buttons
+// Study pages (study#show, study#place): a flip card, the Read / Listen switch and the actions under it
 
 .study {
   .flashcard {
     display: grid; // both faces share one cell, so the card is as tall as the taller face
     width: 100%;
     min-height: 260px;
-    padding: 0;
-    border: none;
-    background: none;
     perspective: 1000px;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid $blue;
+      outline-offset: 4px;
+      border-radius: 16px;
+    }
   }
 
   .flashcard-face {
@@ -63,20 +66,52 @@
     margin-top: 12px;
   }
 
+  // Same speaker as the place page's phrase cards (_card.scss)
   .play-btn {
     color: $orange;
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  // Listen mode: the speaker is the whole front of the card
+  .flashcard-listen .flashcard-front .play-btn {
+    font-size: 96px;
+  }
+
+  .study-modes .nav-link {
+    color: $orange;
+
+    &.active {
+      background-color: $orange;
+      color: white;
+    }
+  }
+
+  .back-link {
+    color: $orange;
     text-decoration: none;
+  }
+
+  .card-actions {
+    margin-top: 16px;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .grade-buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-top: 16px;
+  }
 
-    &[hidden] {
-      display: none;
-    }
+  .edit-card-link {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    color: grey;
   }
 
   .grade-btn {

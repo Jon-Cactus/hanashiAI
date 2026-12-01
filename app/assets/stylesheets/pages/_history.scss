@@ -28,6 +28,22 @@
       line-height: 1;
     }
 
+    .history-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0; // lets long notes wrap inside the card
+    }
+
+    .history-summary,
+    .history-notes {
+      font-size: 13px;
+      color: grey;
+    }
+
+    .history-notes {
+      font-style: italic;
+    }
+
     .fa-chevron-right {
       color: $orange;
     }
@@ -35,6 +51,27 @@
 }
 
 .visit-details .back-link {
+  color: $orange;
+  text-decoration: none;
+}
+
+.visit-details {
+  .added-phrase {
+    margin-bottom: 16px;
+
+    .phrase-card {
+      margin-bottom: 6px;
+    }
+  }
+
+  .added-phrase-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.phrase-edit .back-link {
   color: $orange;
   text-decoration: none;
 }

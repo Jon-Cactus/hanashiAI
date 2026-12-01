@@ -324,5 +324,6 @@ Visit.completed.order(:id).each_with_index do |visit, index|
   end
   visit.update!(reviewed_at: (index + 1).days.ago)
 end
+visit_lawson.update!(notes: "The cashier asked if I had a point card. I said no and it was fine!")
 
 puts "Done!"

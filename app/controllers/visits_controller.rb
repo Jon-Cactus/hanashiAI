@@ -11,6 +11,10 @@ class VisitsController < ApplicationController
   # The visit history: reviewed visits grouped by place, most recent place first
   def index
     @history = current_user.visit_history
+    visit_ids = @history.values.flatten.map(&:id)
+    # Counted per visit in two queries, for the "2 used · 1 added" line on each card
+    @used_counts = UsedPhrase.where(visit_id: visit_ids).group(:visit_id).count
+    @added_counts = Phrase.heard.where(visit_id: visit_ids).group(:visit_id).count
   end
 
   # Before the visit: the practice chat. Out at the place: the listening page.
@@ -42,7 +46,7 @@ class VisitsController < ApplicationController
   end
 
   def update
-    @visit.complete_review!(rating: review_params[:rating],
+    @visit.complete_review!(rating: review_params[:rating], notes: review_params[:notes],
                             used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids)
     review_saved
   rescue ActiveRecord::RecordInvalid
@@ -84,7 +88,7 @@ class VisitsController < ApplicationController
 
   # fetch, not require: an empty submission should re-show the form, not 400
   def review_params
-    params.fetch(:visit, {}).permit(:rating, used_phrase_ids: [], used_place_phrase_ids: [])
+    params.fetch(:visit, {}).permit(:rating, :notes, used_phrase_ids: [], used_place_phrase_ids: [])
   end
 
   def used_phrase_ids

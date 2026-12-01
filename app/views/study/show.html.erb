@@ -1,48 +1,32 @@
 <% content_for :title, "Study" %>
 <div class="container study my-4">
   <h2 class="mb-1">Study</h2>
-  <p class="small text-muted mb-4">
+  <p class="small text-muted mb-3">
     <%= pluralize(@due_count, "card") %> due · <%= pluralize(@total_count, "phrase") %> on your study list
   </p>
+  <%= render "mode_switch", mode: @mode,
+                            urls: { "read" => study_path, "listen" => study_path(mode: "listen") } %>
 
   <% if @card %>
     <div data-controller="flashcard">
-      <%# The whole card flips: Japanese, romaji and place on the front, English on the back %>
-      <button type="button" class="flashcard" data-flashcard-target="card" data-action="flashcard#flip"
-              aria-label="Flip card">
-        <div class="flashcard-face flashcard-front">
-          <% if @card.japanese.present? %><div class="japanese"><%= @card.japanese %></div><% end %>
-          <% if @card.romaji.present? %><div class="romaji"><%= @card.romaji %></div><% end %>
-          <div class="flashcard-place"><i class="fa-solid fa-location-dot"></i> <%= @card.place.name %></div>
-          <div class="flashcard-hint">Tap to see the meaning</div>
-        </div>
-        <div class="flashcard-face flashcard-back">
-          <div class="english"><%= @card.english.presence || "(no English saved)" %></div>
-        </div>
-      </button>
-
-      <% if @card.japanese.present? %>
-        <div class="text-center mt-2">
-          <button type="button" class="btn btn-link play-btn" data-controller="tts"
-                  data-tts-text-value="<%= @card.japanese %>" data-tts-url-value="<%= speak_place_path(@card.place) %>"
-                  data-action="tts#play" aria-label="Listen">
-            <i class="fa-regular fa-circle-play"></i> Listen
-          </button>
-        </div>
-      <% end %>
+      <%= render "card", card: @card, mode: @mode %>
 
       <%# Hidden until the card is flipped %>
-      <div class="grade-buttons" data-flashcard-target="grades" hidden>
-        <% Phrase::GRADES.each do |grade| %>
-          <% interval, = @card.schedule_for(grade) %>
-          <%= button_to study_card_path(@card), method: :patch, params: { grade: grade },
-                        class: "btn grade-btn grade-#{grade}", form_class: "grade-form" do %>
-            <span class="grade-name"><%= grade.capitalize %></span>
-            <span class="grade-interval">
-              <%= interval.zero? ? "#{Phrase::RELEARN_DELAY.in_minutes.to_i} min" : pluralize(interval, "day") %>
-            </span>
+      <div class="card-actions" data-flashcard-target="actions" hidden>
+        <div class="grade-buttons">
+          <% Phrase::GRADES.each do |grade| %>
+            <% interval, = @card.schedule_for(grade) %>
+            <%= button_to study_card_path(@card), method: :patch, params: { grade: grade, mode: @mode },
+                          class: "btn grade-btn grade-#{grade}", form_class: "grade-form" do %>
+              <span class="grade-name"><%= grade.capitalize %></span>
+              <span class="grade-interval">
+                <%= interval.zero? ? "#{Phrase::RELEARN_DELAY.in_minutes.to_i} min" : pluralize(interval, "day") %>
+              </span>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
+        <%= link_to "Edit or remove this phrase", edit_phrase_path(@card, from: "study"),
+                    class: "edit-card-link" %>
       </div>
     </div>
   <% elsif @total_count.positive? %>

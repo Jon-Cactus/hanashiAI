@@ -51,4 +51,59 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     post visit_phrases_path(visits(:other_users_visit)), params: add_params
     assert_response :not_found
   end
+
+  test "editing a phrase fixes its text and returns to the visit" do
+    phrase = phrases(:heard_phrase)
+    get edit_phrase_path(phrase)
+    assert_response :success
+    assert_select "form[action='#{phrase_path(phrase)}'] input[name='phrase[english]'][value='Would you like a bag?']"
+
+    patch phrase_path(phrase), params: { phrase: { japanese: "袋は要りますか？", romaji: " Fukuro wa irimasu ka? ",
+                                                   english: "Do you need a bag?" } }
+    assert_redirected_to visit_path(phrase.visit)
+    phrase.reload
+    assert_equal "袋は要りますか？", phrase.japanese
+    assert_equal "Fukuro wa irimasu ka?", phrase.romaji
+  end
+
+  test "editing from a flashcard returns to the study page" do
+    phrase = phrases(:heard_phrase)
+    get edit_phrase_path(phrase, from: "study")
+    assert_select "form[action='#{phrase_path(phrase, from: 'study')}']"
+    patch phrase_path(phrase, from: "study"), params: { phrase: { japanese: "袋？", romaji: "", english: "" } }
+    assert_redirected_to study_path
+  end
+
+  test "the return path ignores anything but study" do
+    patch phrase_path(phrases(:heard_phrase), from: "https://evil.example"), params: { phrase: { english: "Bag?" } }
+    assert_redirected_to visit_path(visits(:cafe_ready))
+  end
+
+  test "an edit that empties every field shows the form again" do
+    phrase = phrases(:heard_phrase)
+    patch phrase_path(phrase), params: { phrase: { japanese: "", romaji: " ", english: "" } }
+    assert_response :unprocessable_entity
+    assert_select ".text-danger", text: /Please enter the phrase/
+    assert_equal "袋はご利用ですか？", phrase.reload.japanese
+  end
+
+  test "removing a phrase deletes it, taking it off the study list" do
+    phrase = phrases(:heard_phrase)
+    assert_difference("@user.study_phrases.count", -1) { delete phrase_path(phrase) }
+    assert_redirected_to visit_path(phrase.visit)
+    assert_not Phrase.exists?(phrase.id)
+  end
+
+  test "other users' phrases can't be edited" do
+    other = visits(:other_users_visit).phrases.create!(source: :heard, japanese: "他人")
+    get edit_phrase_path(other)
+    assert_response :not_found
+  end
+
+  test "other users' phrases can't be removed" do
+    other = visits(:other_users_visit).phrases.create!(source: :heard, japanese: "他人")
+    delete phrase_path(other)
+    assert_response :not_found
+    assert Phrase.exists?(other.id)
+  end
 end
