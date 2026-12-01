@@ -57,7 +57,7 @@ class VisitsController < ApplicationController
   end
 
   def update
-    @visit.complete_review!(rating: review_params[:rating], notes: review_params[:notes],
+    @visit.complete_review!(rating: review_params[:rating],
                             used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids)
     review_saved
   rescue ActiveRecord::RecordInvalid
@@ -95,7 +95,7 @@ class VisitsController < ApplicationController
 
   # fetch, not require: an empty submission should re-show the form, not 400
   def review_params
-    params.fetch(:visit, {}).permit(:rating, :notes, used_phrase_ids: [], used_place_phrase_ids: [])
+    params.fetch(:visit, {}).permit(:rating, used_phrase_ids: [], used_place_phrase_ids: [])
   end
 
   def used_phrase_ids

@@ -1,21 +1,21 @@
 <% content_for :title, "Review: #{@visit.place.name}" %>
-<div class="container review mt-4">
-  <h2 class="review-title mb-3">You went to <%= @visit.place.name %>!</h2>
-  <%# 1. How it went: the form, or the saved rating once submitted %>
+<div class="app-container review">
+  <h2 class="page-title">You went to <%= @visit.place.name %>!</h2>
+  <%# 1. How it went: the form, or the XP it earned once submitted %>
   <%# Replaced by update.turbo_stream.erb on submit, so the rest of the page stays as it is %>
-  <section id="rating" class="mb-4">
-    <%= render "rating", visit: @visit %>
+  <section id="rating" class="review-card">
+    <%= render "rating", visit: @visit, user: current_user %>
   </section>
   <%# 2. Staff phrases they may have heard (AI, loaded after the page) %>
-  <section id="suggestions" class="mb-4">
-    <h3 class="fs-5 fw-normal">Hear any? Add to your study list.</h3>
-    <%= turbo_frame_tag "phrase-suggestions", src: phrase_suggestions_visit_path(@visit), loading: :lazy,
-                                              class: "phrase-scroll" do %>
-      <p class="text-muted"><i class="fa-solid fa-spinner fa-spin"></i> Finding common phrases…</p>
+  <!--<section id="suggestions" class="review-card">
+    <h4><i class="fa-solid fa-ear-listen" aria-hidden="true"></i> Hear any of these? Add to your study list</h4>
+    <%= turbo_frame_tag "phrase-suggestions", src: phrase_suggestions_visit_path(@visit), loading: :lazy do %>
+      <p class="text-muted loading-card"><i class="fa-solid fa-spinner fa-spin"></i> Finding common phrases…</p>
     <% end %>
-  </section>
+  </section>-->
   <%# 3. Chat to work out anything else they heard %>
-  <section id="chat" class="mb-4">
+  <section id="chat" class="review-card">
+    <h4> Heard something else you didn't understand?</h4>
     <%# AI replies arrive here from AiMessageJob %>
     <%= turbo_stream_from @visit, :review_chat %>
     <div id="chat-messages" class="chat-messages">
@@ -23,6 +23,6 @@
     </div>
     <%= render "review_messages/form", visit: @visit %>
   </section>
-  <%# 4. "Done" (sticky; submits the rating form above, then goes to the map) %>
+  <%# 4. "Save my visit" (submits the rating form above), then a way back to the place %>
   <%= render "review_actions", visit: @visit %>
 </div>

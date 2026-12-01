@@ -9,9 +9,10 @@
     <span class="added text-success flex-shrink-0"><i class="fa-solid fa-check"></i> Added</span>
   <% else %>
     <%# data-turbo-frame="_top": the response is a Turbo Stream, not frame content %>
-    <%= button_to visit_phrases_path(visit), class: "btn btn-sm btn-warning flex-shrink-0",
+    <%# The <form> is the flex item, so it (not the button) must not shrink; text-nowrap keeps "+ Add" on one line %>
+    <%= button_to visit_phrases_path(visit), class: "btn btn-sm btn-warning text-nowrap",
                   params: { suggestion: index, phrase: suggestion.slice(:japanese, :romaji, :english) },
-                  form: { data: { turbo_frame: "_top" } } do %>
+                  form: { class: "flex-shrink-0 ms-2", data: { turbo_frame: "_top" } } do %>
       <i class="fa-solid fa-plus"></i> Add
     <% end %>
   <% end %>
