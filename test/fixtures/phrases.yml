@@ -12,13 +12,12 @@ cafe_hot:
   japanese: ホットでお願いします
   romaji: Hotto de onegaishimasu
 
-# Same Japanese as cafe_hot, on a different visit (duplicate check)
+# Same Japanese as cafe_hot, on a different visit
 konbini_hot:
   visit: konbini_ready
   english: Hot, please
   japanese: ホットでお願いします
   romaji: Hotto de onegaishimasu
-  used: true
 
 heard_phrase:
   visit: cafe_ready

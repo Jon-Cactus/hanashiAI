@@ -3,7 +3,6 @@ konbini:
   description: A 24-hour convenience store
   lat: 35.66
   long: 139.70
-  minimum_level: 2
   image_url: https://example.com/place.jpg
 
 cafe:
@@ -11,5 +10,4 @@ cafe:
   description: A specialty coffee shop
   lat: 35.67
   long: 139.71
-  minimum_level: 10
   image_url: https://example.com/place.jpg

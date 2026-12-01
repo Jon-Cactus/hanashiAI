@@ -19,6 +19,5 @@ cafe_earlier:
   user: traveller
   place: cafe
   status: completed
-  self_rating: 4
-  confidence: 4
-  experience_awarded: 80
+  rating: great
+  reviewed_at: <%= 3.days.ago.to_fs(:db) %>

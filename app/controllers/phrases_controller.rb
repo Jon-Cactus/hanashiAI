@@ -2,7 +2,7 @@ class PhrasesController < ApplicationController
   before_action :set_visit
 
   # "Add" on a suggested staff phrase: saves it as a private "heard" phrase on
-  # the visit, which puts it on the user's study list. Earns no XP.
+  # the visit, which puts it on the user's study list.
   def create
     @phrase = build_phrase
     saved = @phrase.save

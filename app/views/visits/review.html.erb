@@ -1,10 +1,10 @@
 <% content_for :title, "Review: #{@visit.place.name}" %>
 <div class="container review my-4">
   <h2 class="mb-1">You went to <%= @visit.place.name %>!</h2>
-  <%# 1. How it went: the form, or the XP it earned once submitted %>
+  <%# 1. How it went: the form, or the saved rating once submitted %>
   <%# Replaced by update.turbo_stream.erb on submit, so the rest of the page stays as it is %>
   <section id="rating" class="mb-5">
-    <%= render "rating", visit: @visit, user: current_user %>
+    <%= render "rating", visit: @visit %>
   </section>
   <%# 2. Staff phrases they may have heard (AI, loaded after the page) %>
   <section id="suggestions" class="mb-5">
@@ -22,6 +22,6 @@
     </div>
     <%= render "review_messages/form", visit: @visit %>
   </section>
-  <%# 4. "Save my visit" (submits the rating form above), then a way back to the place %>
+  <%# 4. "Done" (submits the rating form above), then a way back to the place %>
   <%= render "review_actions", visit: @visit %>
 </div>

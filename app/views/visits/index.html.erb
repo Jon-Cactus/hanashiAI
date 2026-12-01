@@ -1,0 +1,25 @@
+<% content_for :title, "Visit history" %>
+<div class="container visit-history my-4">
+  <h2 class="mb-4">Visit history</h2>
+  <% if @history.any? %>
+    <%# One group per place, the most recently visited place first %>
+    <% @history.each do |place, visits| %>
+      <section class="history-group mb-4">
+        <h4 class="history-place">
+          <%= place.name %>
+          <span class="small text-muted"><%= pluralize(visits.size, "visit") %></span>
+        </h4>
+        <% visits.each do |visit| %>
+          <%= link_to visit_path(visit), class: "history-card" do %>
+            <span class="rating-emoji" title="<%= visit.rating_label %>"><%= visit.rating_emoji %></span>
+            <span class="history-date"><%= l visit.reviewed_at.to_date, format: :long %></span>
+            <i class="fa-solid fa-chevron-right ms-auto"></i>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  <% else %>
+    <p class="text-muted">No visits yet. Once you review a visit, it shows up here.</p>
+    <%= link_to "Find a place", places_path, class: "btn btn-warning w-100" %>
+  <% end %>
+</div>

@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     resources :visits, only: [:create]
   end
 
-  resources :visits, only: [:show, :update] do
+  resources :visits, only: [:index, :show, :update] do # index: the visit history
     resources :messages, only: [:create]
     resources :phrases, only: [:create]         # "Add" on a suggested staff phrase
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     end
   end
 
-
-
+  # Spaced-repetition flashcards of the phrases added on reviews
+  get "study", to: "study#show", as: :study
+  patch "study/:id", to: "study#update", as: :study_card
 end

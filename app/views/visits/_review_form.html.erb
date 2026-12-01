@@ -1,12 +1,23 @@
-<%# How did it go / confidence / phrases used. Locals: visit %>
-<%# Submitted by the "Save my visit" button at the bottom of the page (_review_actions) %>
+<%# How did it go (one of three emojis) / phrases used. Locals: visit %>
+<%# Submitted by the "Done" button at the bottom of the page (_review_actions) %>
 <%= simple_form_for visit, url: visit_path(visit), method: :patch, html: { id: "review-form" } do |f| %>
-  <%= render "rating_scale", f: f, field: :self_rating, question: "How did it go?",
-                             low: "Rough", high: "Great" %>
-  <%= render "rating_scale", f: f, field: :confidence, question: "How confident did you feel?",
-                             low: "Very nervous", high: "Very confident" %>
+  <fieldset class="rating-choice mb-4">
+    <legend class="fs-5">How did it go?</legend>
+    <div class="rating-options">
+      <% Visit.ratings.each_key do |rating| %>
+        <%= f.radio_button :rating, rating, class: "btn-check", id: "rating_#{rating}" %>
+        <label for="rating_<%= rating %>" class="rating-option">
+          <span class="rating-emoji" aria-hidden="true"><%= Visit::RATING_EMOJIS[rating] %></span>
+          <span class="rating-label"><%= Visit::RATING_LABELS[rating] %></span>
+        </label>
+      <% end %>
+    </div>
+    <% if visit.errors[:rating].any? %>
+      <div class="text-danger small mt-1">Please choose how it went.</div>
+    <% end %>
+  </fieldset>
   <fieldset class="mb-4">
-    <p class="small text-muted">Tick any used for XP</p>
+    <legend class="fs-5">Which phrases did you use?</legend>
     <%# Empty values so the keys are always sent, even with nothing ticked %>
     <%= hidden_field_tag "visit[used_phrase_ids][]", "" %>
     <%= hidden_field_tag "visit[used_place_phrase_ids][]", "" %>
@@ -16,13 +27,12 @@
         <% choices.each do |phrase| %>
           <%# Phrase (the user's own) or PlacePhrase (the place's starter list): separate id lists %>
           <% if phrase.is_a?(PlacePhrase) %>
-            <% field, dom_id, checked = "used_place_phrase_ids", "place_phrase_#{phrase.id}",
-                                        Array(@used_place_phrase_ids).include?(phrase.id) %>
+            <% field, dom_id, ticked = "used_place_phrase_ids", "place_phrase_#{phrase.id}", @used_place_phrase_ids %>
           <% else %>
-            <% field, dom_id = "used_phrase_ids", "phrase_#{phrase.id}" %>
-            <% checked = Array(@used_phrase_ids).include?(phrase.id) || (phrase.visit_id == visit.id && phrase.used?) %>
+            <% field, dom_id, ticked = "used_phrase_ids", "phrase_#{phrase.id}", @used_phrase_ids %>
           <% end %>
-          <%= check_box_tag "visit[#{field}][]", phrase.id, checked, id: dom_id, class: "btn-check" %>
+          <%= check_box_tag "visit[#{field}][]", phrase.id, Array(ticked).include?(phrase.id),
+                            id: dom_id, class: "btn-check" %>
           <label for="<%= dom_id %>" class="phrase-card phrase-choice">
             <div class="phrase-text">
               <div class="speaker"><%= phrase.staff? ? "Staff line" : "Your line" %></div>

@@ -18,7 +18,7 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     assert_difference "@visit.phrases.heard.count", 1 do
       post visit_phrases_path(@visit), params: add_params
     end
-    assert @visit.phrases.last.learning?
+    assert_includes @user.study_phrases, @visit.phrases.last
     assert @visit.phrases.last.staff? # suggestions are things staff say
     assert_redirected_to review_visit_path(@visit)
   end
@@ -45,10 +45,6 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
       post visit_phrases_path(@visit), params: add_params(japanese: "", romaji: "", english: ""), as: :turbo_stream
     end
     assert_response :unprocessable_entity
-  end
-
-  test "adding phrases awards no XP" do
-    assert_no_difference("@user.reload.experience") { post visit_phrases_path(@visit), params: add_params }
   end
 
   test "phrases can't be added to another user's visit" do

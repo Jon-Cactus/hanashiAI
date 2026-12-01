@@ -2,9 +2,10 @@
 <section id="review-actions" class="mb-5">
   <% if visit.reviewed? %>
     <p class="text-center fs-5 mb-3">
-      <i class="fa-solid fa-circle-check text-warning"></i> Visit saved: +<%= visit.experience_awarded %> XP
+      <i class="fa-solid fa-circle-check text-warning"></i> Visit saved
     </p>
-    <%= link_to "Back to #{visit.place.name}", place_path(visit.place), class: "btn btn-warning btn-lg w-100" %>
+    <%= link_to "See this visit", visit_path(visit), class: "btn btn-warning btn-lg w-100 mb-2" %>
+    <%= link_to "Back to #{visit.place.name}", place_path(visit.place), class: "btn btn-outline-warning w-100" %>
   <% else %>
     <%# Outside the rating form (the chat form sits in between), so it points at it by id %>
     <%= button_tag "Done", type: :submit, form: "review-form", class: "btn btn-warning btn-lg w-100",
