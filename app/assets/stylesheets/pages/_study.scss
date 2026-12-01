@@ -5,6 +5,7 @@
     display: grid; // both faces share one cell, so the card is as tall as the taller face
     width: 100%;
     min-height: 260px;
+    position: relative; // anchors the ⋮ menu
     perspective: 1000px;
     cursor: pointer;
 
@@ -34,6 +35,71 @@
   .flashcard-back {
     transform: rotateY(180deg);
     background-color: $cream;
+  }
+
+  // The back's text stays centred while the ✗ / ✓ buttons sit at the bottom of the card
+  .flashcard-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  // ⋮ at the top right, on both faces (it sits over the card rather than on a face, so it doesn't flip)
+  .card-menu {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+  }
+
+  .card-menu-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: grey;
+    font-size: 18px;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded="true"] {
+      background-color: $light-gray;
+      color: $black;
+    }
+  }
+
+  // Keeps the strip under the ⋮ (and its menu) clear of the card's text
+  .flashcard-with-menu .flashcard-face {
+    padding-top: 56px;
+  }
+
+  // "Edit or remove this card": a navy pill beside the ⋮, so it stands out on the white or cream face
+  .card-menu .dropdown-menu {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: $navy;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  .card-menu .dropdown-item {
+    padding: 0 16px;
+    line-height: 36px;
+    font-size: 14px;
+    white-space: nowrap;
+    color: white;
+
+    &:hover,
+    &:focus {
+      background-color: $light-navy;
+      color: white;
+    }
   }
 
   .flashcard.flipped {
@@ -101,37 +167,32 @@
   }
 
   .grade-buttons {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-
-  .edit-card-link {
-    display: block;
-    margin-top: 12px;
-    text-align: center;
-    font-size: 14px;
-    color: grey;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    width: 100%;
+    margin-top: 16px;
   }
 
   .grade-btn {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 8px 4px;
+    width: 64px;
+    height: 64px;
+    border: none;
+    border-radius: 50%;
     color: white;
-    font-weight: bold;
+    font-size: 28px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.1s ease;
 
-    .grade-interval {
-      font-size: 12px;
-      font-weight: normal;
-    }
+    &:active { transform: scale(0.92); }
   }
 
-  .grade-again { background-color: $red; }
-  .grade-hard { background-color: $orange; }
-  .grade-good { background-color: $navy; }
-  .grade-easy { background-color: $green; color: $black; }
+  .grade-forgot { background-color: $red; }
+  .grade-knew { background-color: $green; color: $black; }
+
+  .extra-practice-note {
+    color: $orange;
+  }
 
   .study-done .rating-emoji {
     font-size: 64px;

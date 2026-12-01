@@ -8,14 +8,22 @@ class Phrase < ApplicationRecord
   # A user's own phrases from all their visits to a place: private to them
   scope :for_user_at, ->(user, place) { joins(:visit).where(visits: { user_id: user.id, place_id: place.id }) }
   scope :due, -> { where(due_at: ..Time.current) }
+  # Cards answered ✗ last time (new cards are due straight away, so once nothing is due these are the misses)
+  scope :missed, -> { where(interval_days: 0) }
+  # "Keep studying" after the due cards: the cards just missed first, then the ones with the lowest
+  # ease (missed most over time), then the soonest due
+  scope :extra_practice_order, lambda {
+    order(Arel.sql("phrases.interval_days = 0 DESC"), :ease, :due_at, :id)
+  }
 
   validate :requires_some_text
   validates :japanese, :romaji, :english, length: { maximum: 200 }
 
-  # Answers to a flashcard, worst to best
-  GRADES = %w[again hard good easy].freeze
+  # Answers to a flashcard: ✗ (didn't know it) or ✓ (knew it)
+  GRADES = %w[forgot knew].freeze
   MIN_EASE = 1.3
-  RELEARN_DELAY = 10.minutes # "again" shows the card later in the same session
+  MAX_EASE = 3.0
+  RELEARN_DELAY = 10.minutes # ✗ shows the card again later in the same session
 
   # The study list: phrases the user added on their reviews (suggestions and the chat both save
   # "heard" phrases). The same Japanese added on several visits is one card: the first one added.
@@ -27,20 +35,22 @@ class Phrase < ApplicationRecord
     where(id: firsts)
   end
 
-  # Records a flashcard answer and schedules the next showing (simplified SM-2)
+  # Records a flashcard answer, counts it and schedules the next showing (simplified SM-2)
   def study!(grade)
     interval, new_ease = schedule_for(grade)
-    update!(interval_days: interval, ease: new_ease,
+    counter = grade.to_s == "knew" ? :knew_count : :forgot_count
+    update!(interval_days: interval, ease: new_ease, counter => self[counter] + 1,
             due_at: interval.zero? ? RELEARN_DELAY.from_now : interval.days.from_now)
   end
 
-  # [interval in days, ease] after answering with grade; interval 0 means "again soon"
+  # [interval in days, ease] after answering with grade; interval 0 means "again soon".
+  # Ease carries the card's history: every ✓ raises it (each gap grows faster, so the card comes
+  # round less often), every ✗ lowers it more (the card comes back in 10 minutes, then climbs
+  # back from 1 day, more slowly).
   def schedule_for(grade)
     case grade.to_s
-    when "again" then [0, [ease - 0.2, MIN_EASE].max]
-    when "hard"  then [grow(1.2, first: 1), [ease - 0.15, MIN_EASE].max]
-    when "good"  then [grow(ease, first: 1), ease]
-    when "easy"  then [grow(ease * 1.3, first: 4), ease + 0.15]
+    when "forgot" then [0, [ease - 0.2, MIN_EASE].max]
+    when "knew"   then [grow(ease, first: 1), [ease + 0.1, MAX_EASE].min]
     else raise ArgumentError, "unknown grade: #{grade.inspect}"
     end
   end

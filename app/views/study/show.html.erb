@@ -5,35 +5,43 @@
     <%= pluralize(@due_count, "card") %> due · <%= pluralize(@total_count, "phrase") %> on your study list
   </p>
   <%= render "mode_switch", mode: @mode,
-                            urls: { "read" => study_path, "listen" => study_path(mode: "listen") } %>
-
+                            urls: { "read" => study_path(more: (1 if @more)),
+                                    "listen" => study_path(mode: "listen", more: (1 if @more)) } %>
   <% if @card %>
-    <div data-controller="flashcard">
-      <%= render "card", card: @card, mode: @mode %>
-
-      <%# Hidden until the card is flipped %>
-      <div class="card-actions" data-flashcard-target="actions" hidden>
-        <div class="grade-buttons">
-          <% Phrase::GRADES.each do |grade| %>
-            <% interval, = @card.schedule_for(grade) %>
-            <%= button_to study_card_path(@card), method: :patch, params: { grade: grade, mode: @mode },
-                          class: "btn grade-btn grade-#{grade}", form_class: "grade-form" do %>
-              <span class="grade-name"><%= grade.capitalize %></span>
-              <span class="grade-interval">
-                <%= interval.zero? ? "#{Phrase::RELEARN_DELAY.in_minutes.to_i} min" : pluralize(interval, "day") %>
-              </span>
-            <% end %>
+    <% if @more && @due_count.zero? %>
+      <p class="extra-practice-note small text-center mb-2">
+        <i class="fa-solid fa-rotate-right"></i> Extra practice: cards you missed come first
+      </p>
+    <% end %>
+    <% grade_buttons = capture do %>
+      <div class="grade-buttons">
+        <% { "forgot" => ["fa-xmark", "I didn't know it"], "knew" => ["fa-check", "I knew it"] }
+             .each do |grade, (icon, label)| %>
+          <%= button_to study_card_path(@card), method: :patch,
+                        params: { grade: grade, mode: @mode, more: (1 if @more) }.compact,
+                        class: "grade-btn grade-#{grade}", form_class: "grade-form",
+                        aria: { label: label }, title: label do %>
+            <i class="fa-solid <%= icon %>"></i>
           <% end %>
-        </div>
-        <%= link_to "Edit or remove this phrase", edit_phrase_path(@card, from: "study"),
-                    class: "edit-card-link" %>
+        <% end %>
       </div>
+    <% end %>
+    <div data-controller="flashcard">
+      <%= render "card", card: @card, mode: @mode,
+                         edit_path: edit_phrase_path(@card, from: "study"), actions: grade_buttons %>
     </div>
   <% elsif @total_count.positive? %>
     <div class="study-done text-center">
       <div class="rating-emoji" aria-hidden="true">🎉</div>
       <p class="fs-5">All done for now!</p>
       <p class="text-muted">Next card due <%= time_ago_in_words(@next_due_at) %> from now.</p>
+      <% if @missed_count.positive? %>
+        <p class="text-muted"><%= pluralize(@missed_count, "card") %> you missed will come back soon.</p>
+      <% end %>
+      <%= link_to study_path(mode: @mode.presence_in(%w[listen]), more: 1),
+                  class: "btn btn-warning btn-lg w-100 keep-studying-btn" do %>
+        Keep studying<%= "" if @missed_count.positive? %>
+      <% end %>
     </div>
   <% else %>
     <p class="text-muted">
