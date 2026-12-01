@@ -10,7 +10,7 @@ class Visit < ApplicationRecord
   enum :rating, { rough: 0, okay: 1, great: 2 }, validate: { allow_nil: true }
 
   RATING_EMOJIS = { "rough" => "😬", "okay" => "😐", "great" => "😆" }.freeze
-  RATING_LABELS = { "rough" => "Not good", "okay" => "Okay", "great" => "Great" }.freeze
+  RATING_LABELS = { "rough" => "Nervous", "okay" => "Fine", "great" => "Great" }.freeze
 
   scope :reviewed, -> { where.not(reviewed_at: nil) }
 

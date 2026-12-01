@@ -16,9 +16,9 @@
       <div class="text-danger small mt-1">Please choose how it went.</div>
     <% end %>
   </fieldset>
-  <%= f.input :notes, as: :text, required: false, label: "Notes (optional)",
-                      placeholder: "Anything to remember? e.g. they asked about a point card",
-                      input_html: { rows: 3, maxlength: Visit::NOTES_MAX_LENGTH },
+  <%= f.input :notes, as: :text, required: false, label: "Notes",
+                      placeholder: "Anything to note for future reference?",
+                      input_html: { rows: 2, maxlength: Visit::NOTES_MAX_LENGTH },
                       wrapper_html: { class: "mb-4" } %>
   <fieldset class="mb-4">
     <legend class="fs-5">Which phrases did you use?</legend>
@@ -27,7 +27,7 @@
     <%= hidden_field_tag "visit[used_place_phrase_ids][]", "" %>
     <% choices = visit.review_phrase_choices %>
     <% if choices.any? %>
-      <div class="phrase-choices">
+      <div class="phrase-choices phrase-scroll" data-controller="phrase-choices" data-action="click->phrase-choices#toggle">
         <% choices.each do |phrase| %>
           <%# Phrase (the user's own) or PlacePhrase (the place's starter list): separate id lists %>
           <% if phrase.is_a?(PlacePhrase) %>
