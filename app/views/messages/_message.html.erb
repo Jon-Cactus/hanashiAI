@@ -1,7 +1,7 @@
 <% if message.role == "assistant" %>
   <%# Staff (AI) message: left, white %>
   <div class="bubble-row staff" data-chat-scroll-target="message">
-    <div class="avatar"><%= image_tag "Hana-logo.png", alt: "hana" %></div>
+    <div class="avatar"><%= image_tag "Hana-talking.png", alt: "hana" %></div>
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
