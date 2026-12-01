@@ -108,7 +108,7 @@ class PracticeMessageJob < ApplicationJob
     return "" if phrases.empty?
 
     lines = phrases.map do |phrase|
-      "-#{phrase.speaker} (#{phrase.stage}: #{phrase.japanese} | #{phrase.romaji} | #{phrase.english}"
+      "- #{phrase.speaker} (#{phrase.stage}): #{phrase.japanese} | #{phrase.romaji} | #{phrase.english}"
     end
     "#{PHRASES_RULES}\n#{lines.join("\n")}"
   end
