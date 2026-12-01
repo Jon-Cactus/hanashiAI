@@ -1,6 +1,12 @@
 // Post-visit review form (visits#review) and visit details (visits#show)
 
 .review {
+  .review-title {
+    color: $navy;
+    text-align: center;
+    font-weight: 700;
+  }
+
   // Tappable phrase cards: the hidden checkbox sits right before its label
   .phrase-choice {
     cursor: pointer;
@@ -26,17 +32,60 @@
     outline-offset: -3px; // stays visible inside the scroll box
   }
 
-  // Every phrase for the place can be a long list: scroll it instead of the page
-  .phrase-choices {
+  // Long phrase lists (phrases used, suggested staff phrases): scroll them instead of the page
+  .phrase-scroll {
+    display: block; // the suggestions list is a <turbo-frame>, inline by default
     // Bootstrap hides .btn-check with position: absolute; without this its containing block is
     // outside the scroll box, so the checkbox doesn't scroll with its card and focusing it
     // (clicking the card) scrolls the page to where it really is
     position: relative;
-    max-height: 55vh;
+    max-height: 38vh; // shows two or three cards; the rest scroll
     overflow-y: auto;
-    padding: 4px;
-    border: 1px solid $light-gray;
-    border-radius: 12px;
+    padding: 12px;
+    // A recessed "well" so the box stands out from the cream page; white cards sit on top of it
+    background-color: darken($cream, 7%);
+    border: 2px solid darken($cream, 18%);
+    border-radius: 16px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+
+    // Tighter than the place page's cards so more fit in the box
+    .phrase-card {
+      background-color: white;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  // "Done" stays on screen while scrolling the rest of the page: just the pill, floating
+  // over the content (no strip behind it), clear of the screen edge and any home bar
+  .review-actions-sticky {
+    position: sticky;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 10;
+    margin-bottom: 16px;
+
+    .done-button {
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+
+      &:active {
+        transform: scale(0.98);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      }
+    }
+  }
+
+  // Section headings: less space under them than Bootstrap's default legend margin
+  legend {
+    margin-bottom: 0.25rem;
   }
 
   .phrase-choice .speaker {
@@ -57,7 +106,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 4px;
+    padding: 8px 4px;
     border: 3px solid $light-gray;
     border-radius: 16px;
     cursor: pointer;
@@ -65,7 +114,7 @@
   }
 
   .rating-emoji {
-    font-size: 44px;
+    font-size: 36px;
     line-height: 1.1;
   }
 

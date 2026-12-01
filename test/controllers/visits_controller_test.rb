@@ -23,10 +23,10 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#chat-form[action='#{visit_review_messages_path(@visit)}']"
   end
 
-  test "submitting the review saves the rating and used phrases and returns to the review page" do
+  test "submitting the review saves the rating and used phrases and goes on to the places map" do
     patch visit_path(@visit), params: { visit: { rating: "great", used_phrase_ids: [phrases(:konbini_phrase_0).id] } }
 
-    assert_redirected_to review_visit_path(@visit)
+    assert_redirected_to places_path
     assert @visit.reload.completed?
     assert @visit.great?
     assert_equal ["フレーズ0"], @visit.used_phrases.pluck(:japanese)
@@ -34,7 +34,7 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
 
   test "after reviewing, the chosen emoji replaces the form and the chat stays" do
     patch visit_path(@visit), params: { visit: { rating: "rough" } }
-    follow_redirect!
+    get review_visit_path(@visit)
 
     assert_select "#rating .rating-saved .rating-emoji", text: "😬"
     assert_select "#rating a[href='#{visits_path}']"
@@ -74,15 +74,12 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#chat ~ #review-actions button[type=submit][form='review-form']", text: "Done"
   end
 
-  test "submitting with Turbo swaps only the form and the save button" do
+  test "saving with Turbo also goes on to the places map" do
     patch visit_path(@visit), params: { visit: { rating: "okay" } }, as: :turbo_stream
 
-    assert_response :success
+    assert_redirected_to places_path
+    assert_response :see_other
     assert @visit.reload.completed?
-    assert_select "turbo-stream[action='update'][target='rating'] .rating-emoji", text: "😐"
-    assert_select "turbo-stream[action='replace'][target='review-actions'] a[href='#{place_path(@visit.place)}']"
-    assert_select "turbo-stream[action='replace'][target='review-actions'] a[href='#{visit_path(@visit)}']"
-    assert_select "turbo-stream[target='phrase-suggestions']", 0
   end
 
   test "an incomplete Turbo submission shows the form again with its errors" do

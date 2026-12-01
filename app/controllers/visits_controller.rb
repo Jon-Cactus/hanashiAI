@@ -73,13 +73,9 @@ class VisitsController < ApplicationController
 
   private
 
-  # Turbo: swap only the form and the save button (update.turbo_stream.erb), so the
-  # suggestions don't load again. Without Turbo: back to the review page.
+  # Saved: on to the map of nearby places
   def review_saved
-    respond_to do |format|
-      format.turbo_stream { render :update }
-      format.html { redirect_to review_visit_path(@visit) }
-    end
+    redirect_to places_path, notice: "Visit saved", status: :see_other
   end
 
   def review_invalid

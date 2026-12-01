@@ -1,4 +1,4 @@
-<%# Submitting the review: swap the form for the saved rating (or the form with its errors) %>
-<%# and the save button for the way on, leaving the suggestions and chat untouched. %>
+<%# An incomplete review: show the form again with its errors (and the save button), %>
+<%# leaving the suggestions and chat untouched. A saved review redirects to places#index. %>
 <%= turbo_stream.update "rating", partial: "visits/rating", locals: { visit: @visit } %>
 <%= turbo_stream.replace "review-actions", partial: "visits/review_actions", locals: { visit: @visit } %>
