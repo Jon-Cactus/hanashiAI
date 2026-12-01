@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,6 +37,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
     t.datetime "due_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.integer "interval_days", default: 0, null: false
     t.float "ease", default: 2.5, null: false
+    t.integer "knew_count", default: 0, null: false
+    t.integer "forgot_count", default: 0, null: false
     t.index ["due_at"], name: "index_phrases_on_due_at"
     t.index ["visit_id"], name: "index_phrases_on_visit_id"
   end

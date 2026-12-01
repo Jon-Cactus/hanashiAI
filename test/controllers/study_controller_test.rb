@@ -18,11 +18,11 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_select ".flashcard-front .romaji", text: card.romaji
     assert_select ".flashcard-front .flashcard-place", text: /Test Cafe/
     assert_select ".flashcard-back .english", text: card.english
-    assert_select ".card-actions[hidden] .grade-buttons form[action='#{study_card_path(card)}']", 4
+    assert_select ".flashcard-back[inert] .grade-buttons form[action='#{study_card_path(card)}']", 2
+    assert_select ".grade-forgot[aria-label=?] .fa-xmark", "I didn't know it"
+    assert_select ".grade-knew[aria-label=?] .fa-check", "I knew it"
     assert_select ".flashcard-front .play-btn[data-tts-text-value='#{card.japanese}']" \
                   "[data-action='click->tts#play:stop keydown.enter->tts#play:stop']"
-    assert_select ".grade-again .grade-interval", text: "10 min"
-    assert_select ".grade-easy .grade-interval", text: "4 days"
   end
 
   test "the navbar links to the study page with the number of cards due" do
@@ -30,12 +30,13 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.study-link[href='#{study_path}'] .badge", text: "2"
   end
 
-  test "grading a card schedules it and shows the next one" do
+  test "a ✓ schedules the card, counts it and shows the next one" do
     card = phrases(:heard_phrase)
-    patch study_card_path(card), params: { grade: "good" }
+    patch study_card_path(card), params: { grade: "knew" }
 
     assert_redirected_to study_path
     assert_equal 1, card.reload.interval_days
+    assert_equal 1, card.knew_count
     follow_redirect!
     assert_select ".flashcard-front .japanese", text: phrases(:earlier_cafe_phrase).japanese
   end
@@ -46,6 +47,43 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_select ".study-done", text: /All done/
     assert_select ".flashcard", 0
     assert_select ".study-link .badge", 0
+  end
+
+  test "with nothing due, offers to keep studying, missed cards first" do
+    missed = phrases(:heard_phrase)
+    missed.study!("forgot")
+    phrases(:earlier_cafe_phrase).update!(due_at: 2.days.from_now, interval_days: 2)
+    get study_path(mode: "listen")
+
+    assert_select ".study-done", text: /1 card you missed will come back soon/
+    assert_select "a.keep-studying-btn[href='#{study_path(mode: 'listen', more: 1)}']", text: /missed cards first/
+
+    get study_path(more: 1)
+    assert_select ".extra-practice-note"
+    assert_select ".flashcard-front .japanese", text: missed.japanese
+    assert_select ".grade-form input[name=more][value='1']", 2
+  end
+
+  test "extra practice carries on without repeating the card just answered" do
+    missed = phrases(:heard_phrase)
+    other = phrases(:earlier_cafe_phrase)
+    missed.study!("forgot")
+    other.update!(due_at: 2.days.from_now, interval_days: 2)
+
+    patch study_card_path(missed), params: { grade: "forgot", more: 1 }
+    assert_redirected_to study_path(more: 1, last: missed.id)
+    follow_redirect!
+    assert_select ".flashcard-front .japanese", text: other.japanese
+
+    patch study_card_path(other), params: { grade: "knew", more: 1 }
+    follow_redirect!
+    assert_select ".flashcard-front .japanese", text: missed.japanese
+  end
+
+  test "extra practice still shows due cards first" do
+    get study_path(more: 1)
+    assert_select ".extra-practice-note", 0
+    assert_select ".flashcard"
   end
 
   test "an empty study list explains how to add phrases" do
@@ -60,13 +98,13 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "phrases that aren't heard can't be graded" do
-    patch study_card_path(phrases(:manual_phrase)), params: { grade: "good" }
+    patch study_card_path(phrases(:manual_phrase)), params: { grade: "knew" }
     assert_response :not_found
   end
 
   test "other users' phrases can't be graded" do
     other = visits(:other_users_visit).phrases.create!(source: :heard, japanese: "他人")
-    patch study_card_path(other), params: { grade: "good" }
+    patch study_card_path(other), params: { grade: "knew" }
     assert_response :not_found
   end
 
@@ -83,14 +121,15 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_select ".flashcard-back .romaji", text: card.romaji
     assert_select ".flashcard-back .english", text: card.english
     assert_select ".study-modes a.active[href='#{study_path(mode: 'listen')}']"
-    assert_select ".grade-form input[name=mode][value=listen]", 4
+    assert_select ".grade-form input[name=mode][value=listen]", 2
   end
 
   test "grading in listen mode stays in listen mode, sharing the one schedule" do
     card = phrases(:heard_phrase)
-    patch study_card_path(card), params: { grade: "easy", mode: "listen" }
+    patch study_card_path(card), params: { grade: "forgot", mode: "listen" }
     assert_redirected_to study_path(mode: "listen")
-    assert_equal 4, card.reload.interval_days
+    assert_equal 0, card.reload.interval_days
+    assert_equal 1, card.forgot_count
   end
 
   test "a card without Japanese has nothing to play, so listen mode shows it as a read card" do
@@ -106,10 +145,12 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_select ".study-modes a.active[href='#{study_path}']"
   end
 
-  test "the flipped card links to editing the phrase, returning to study" do
+  test "the card's ⋮ menu links to editing the phrase, returning to study" do
     phrases(:earlier_cafe_phrase).update!(due_at: 1.day.ago)
     get study_path
-    assert_select ".card-actions a[href='#{edit_phrase_path(phrases(:earlier_cafe_phrase), from: 'study')}']"
+    assert_select ".flashcard > .card-menu button[data-bs-toggle=dropdown][aria-label='Card options'] .fa-ellipsis-vertical"
+    assert_select ".card-menu .dropdown-menu a[href='#{edit_phrase_path(phrases(:earlier_cafe_phrase), from: 'study')}']",
+                  text: "Edit or remove this card"
   end
 end
 
@@ -142,6 +183,7 @@ class PlaceStudyTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Card 1 of 2"
     assert_select ".card-actions[hidden] a[href='#{study_place_path(@place, card: 1, mode: 'read')}']", text: "Next"
     assert_select ".grade-buttons", 0
+    assert_select ".card-menu", 0
 
     get study_place_path(@place, card: 1, mode: "listen")
     assert_select ".flashcard-listen .play-btn[data-tts-text-value='#{phrases(:heard_phrase).japanese}']"

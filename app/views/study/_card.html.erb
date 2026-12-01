@@ -1,12 +1,27 @@
 <%# A flashcard that flips on tap. Locals: card (Phrase), mode ("read" or "listen")
     read:   front = Japanese, romaji, place; back = English
     listen: front = audio, place; back = Japanese, romaji, English
-    A card without Japanese has nothing to play, so it's always shown as a read card. %>
+    A card without Japanese has nothing to play, so it's always shown as a read card.
+    Optional locals: edit_path (a ⋮ menu at the top right linking to it),
+                     actions (HTML shown at the bottom of the back, e.g. the ✗ / ✓ buttons) %>
 <% listen = mode == "listen" && card.japanese.present? %>
-<div class="flashcard <%= "flashcard-listen" if listen %>" role="button" tabindex="0" aria-label="Flip card"
+<div class="flashcard <%= "flashcard-listen" if listen %> <%= "flashcard-with-menu" if local_assigns[:edit_path] %>" role="button" tabindex="0" aria-label="Flip card"
      data-flashcard-target="card"
      data-action="click->flashcard#flip keydown.enter->flashcard#flip keydown.space->flashcard#flip">
-  <div class="flashcard-face flashcard-front">
+  <% if local_assigns[:edit_path] %>
+    <%# Opens to the left of the dots, in the strip the faces keep clear at the top %>
+    <div class="dropstart card-menu">
+      <button type="button" class="card-menu-btn" data-bs-toggle="dropdown" data-bs-offset="0,6"
+              aria-expanded="false"
+              aria-label="Card options">
+        <i class="fa-solid fa-ellipsis-vertical"></i>
+      </button>
+      <ul class="dropdown-menu">
+        <li><%= link_to "Edit or remove this card", edit_path, class: "dropdown-item" %></li>
+      </ul>
+    </div>
+  <% end %>
+  <div class="flashcard-face flashcard-front" data-flashcard-target="front">
     <% if listen %>
       <%= render "shared/play_button", text: card.japanese, place: card.place %>
       <div class="flashcard-hint">Listen, then tap to see the phrase</div>
@@ -20,11 +35,15 @@
     <% end %>
     <div class="flashcard-place"><i class="fa-solid fa-location-dot"></i> <%= card.place.name %></div>
   </div>
-  <div class="flashcard-face flashcard-back">
-    <% if listen %>
-      <div class="japanese"><%= card.japanese %></div>
-      <% if card.romaji.present? %><div class="romaji"><%= card.romaji %></div><% end %>
-    <% end %>
-    <div class="english"><%= card.english.presence || "(no English saved)" %></div>
+  <%# inert until flipped, so its buttons can't be tapped or tabbed to through the front %>
+  <div class="flashcard-face flashcard-back" data-flashcard-target="back" inert>
+    <div class="flashcard-content">
+      <% if listen %>
+        <div class="japanese"><%= card.japanese %></div>
+        <% if card.romaji.present? %><div class="romaji"><%= card.romaji %></div><% end %>
+      <% end %>
+      <div class="english"><%= card.english.presence || "(no English saved)" %></div>
+    </div>
+    <%= local_assigns[:actions] %>
   </div>
 </div>
