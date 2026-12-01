@@ -20,23 +20,41 @@
    </div>
  </div>
 
- <div class="category-filter">
-   <% [
-     ["cafe", "Café ☕"],
-     ["ramen", "Ramen 🍜"],
-     ["combini", "Convenience store 🏪"]
-   ].each do |value, label| %>
 
-     <% is_checked = params[:category].present? && params[:category].include?(value) %>
+  <div class="category-filter" data-controller="category-filter">
+    <%
+      selected = Array(params[:category]).reject(&:blank?)
+      is_all_checked = selected.empty? || selected.include?("all")
+    %>
 
-     <label class="filter-item">
-       <%= check_box_tag "category[]", value, is_checked,
-           class: "filter-checkbox",
-           onchange: "this.form.requestSubmit()" %>
-       <span class="label"><%= label %></span>
-     </label>
-   <% end %>
- </div>
+    <% [
+      ["all", "All", "categories/selectall.png"],
+      ["cafe", "Café", "categories/cafe.png"],
+      ["ramen", "Ramen", "categories/ramen.png"],
+      ["combini", "Convenience store", "categories/combini.png"]
+    ].each do |value, label, image| %>
+
+      <% is_checked = (value == "all") ? is_all_checked : (!is_all_checked && selected.include?(value)) %>
+
+      <label class="filter-item">
+        <%= check_box_tag "category[]", value, is_checked,
+            class: "filter-checkbox",
+            data: {
+              category_filter_target: (value == "all" ? "all" : "item"),
+              action: "change->category-filter#" + (value == "all" ? "selectAll" : "selectItem")
+            } %>
+
+        <span class="category-card">
+          <%= image_tag image, class: "category-image", alt: label %>
+          <span class="category-name"><%= label %></span>
+          <span class="category-check">
+            <i class="fa-solid fa-check"></i>
+          </span>
+        </span>
+      </label>
+    <% end %>
+  </div>
+
  <% end %>
 
  <div class="places-container">
