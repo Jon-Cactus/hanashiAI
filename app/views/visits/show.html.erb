@@ -17,14 +17,17 @@
     </div>
     <%# White area: input, choices, ready button %>
     <div class="practice-bottom">
-      <%= form_with url: wish_visit_path(@visit), class: "d-flex gap-2" do |f| %>
-        <%= f.text_field :wish, class: "form-control", maxlength: 100, required: true,
-                                placeholder: "what do you want? e.g. iced matcha latte,less ice"%>
-        <%= f.submit "Send", class: "btn ready-btn" %>
-      <% end %>
       <div id="practice-choices">
         <%= render "messages/choices", visit: @visit, choices: @choices %>
       </div>
+      <%# A 4th "choice": type what you want in English, the AI turns it into Japanese choices %>
+      <%= form_with url: wish_visit_path(@visit), class: "choice-row wish-row" do |f| %>
+        <%= f.text_field :wish, class: "wish-input", maxlength: 100, required: true,
+                                placeholder: "Something else?" %>
+        <%= f.button type: "submit", class: "play-btn wish-send" do %>
+          <i class="fa-solid fa-paper-plane"></i>
+        <% end %>
+      <% end %>
       <%= button_to "I'm ready!", ready_visit_path(@visit), method: :patch, class: "btn ready-btn w-100" %>
     </div>
   </div>
@@ -43,7 +46,6 @@
           <div class="small text-muted"><%= l @visit.reviewed_at.to_date, format: :long %></div>
         </div>
       </div>
-
       <h4>Phrases you used</h4>
       <% used = @visit.used_phrases.order(:id) %>
       <% if used.any? %>
@@ -51,7 +53,6 @@
       <% else %>
         <p class="text-muted">You didn't tick any phrases.</p>
       <% end %>
-
       <h4 class="mt-4">Phrases you added</h4>
       <% added = @visit.added_phrases %>
       <% if added.any? %>
