@@ -1,9 +1,15 @@
 class PlacesController < ApplicationController
   def index
-    @selected_categories = Array(params[:category]).map(&:to_s) & Place::CATEGORIES.keys
+    selected = Array(params[:category]).map(&:to_s).reject(&:blank?)
+
+    @selected_categories = if selected.empty? || selected.include?("all")
+                             Place::CATEGORIES.keys
+                           else
+                             selected & Place::CATEGORIES.keys
+                           end
+
     @places = Place.where.not(lat: nil, long: nil)
-    @places = @places.where(category: @selected_categories) if params[:category_filter].present?
-    # @places = @places.where(category: @selected_categories) if @selected_categories.any?
+    @places = @places.where(category: @selected_categories) if selected.any? && !selected.include?("all")
 
     coords = search_coordinates
     if coords
