@@ -25,6 +25,17 @@ class PracticeMessageJob < ApplicationJob
     The 3 choices are short, simple replies the traveller could say next.
   PROMPT
 
+  PHRASES_RULES = <<~RULES
+    Phrases for this place (the same ones the traveller studied on the place page):
+    Use them first. When one fits, say a "staff" line from this list,
+    and make the 3 choices from the "customer" lines (same japanese, romaji and english).
+    If none fit what is happening now, write your own.
+    The 3 choices must all be different. If fewer than 3 phrases fit, write your own for the rest.
+    Follow a real visit in order: arriving, ordering, details, paying, leaving.
+    After the customer orders, ask if they want anything else before moving on to paying.
+    During the visit, try to use as many different phrases from this list as you can.
+  RULES
+
   def perform(visit)
     @visit = visit
 
@@ -44,7 +55,8 @@ class PracticeMessageJob < ApplicationJob
 
   def instructions
     category = Place::CATEGORIES[@visit.place.category] || @visit.place.category
-    "#{SYSTEM_PROMPT}\nThe shop: #{@visit.place.name} (#{category}). #{@visit.place.description}"
+    shop = "The shop: #{@visit.place.name} (#{category}). #{@visit.place.description}"
+    "#{SYSTEM_PROMPT}\n#{shop}\n#{place_phrases_text}"
   end
 
   def build_conversation_history
@@ -89,5 +101,15 @@ class PracticeMessageJob < ApplicationJob
       [@visit, :practice_chat], target: "practice-choices",
                                 html: "<p>The AI couldn't answer. Please reload the page and try again.</p>"
     )
+  end
+
+  def place_phrases_text
+    phrases = @visit.place.place_phrases
+    return "" if phrases.empty?
+
+    lines = phrases.map do |phrase|
+      "- #{phrase.speaker} (#{phrase.stage}): #{phrase.japanese} | #{phrase.romaji} | #{phrase.english}"
+    end
+    "#{PHRASES_RULES}\n#{lines.join("\n")}"
   end
 end
