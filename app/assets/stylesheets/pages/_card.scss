@@ -44,25 +44,6 @@
  align-items: center;
 }
 
-.place-image {
- height: 200px;
- width: 100%;
- object-fit: cover;
- border-radius: 15px;
- margin-bottom: 15px;
-}
-
-.info {
- background-color: white;
- padding: 8px;
- border-radius: 25px;
-
-  h5{
-    background-color: $orange;
-    border-radius: 50;
-  }
-}
-
 // Starter conversation on the place page (places/_phrases)
 .place-phrases {
  .phrase-stage {
