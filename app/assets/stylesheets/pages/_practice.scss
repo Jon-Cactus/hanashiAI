@@ -103,6 +103,7 @@
   align-items: center;
   margin-bottom: 12px;
   margin-top: 5px;
+  color: black;
 
   form {
     flex: 1;                         // the reply button fills the left side
@@ -114,6 +115,32 @@
     font-size: 40px;
     flex-shrink: 0;
     cursor: pointer;
+  }
+}
+
+// The 4th card: the user types what they want (the card look comes from .choice-row)
+.wish-row {
+  border-style: dashed;
+  margin-top: 0;
+  .wish-input {
+    flex: 1;                         // the text field fills the left side
+    min-width: 0;
+    border: none;                    // no box inside the card
+    background-color: transparent;
+    outline: none;                   // no blue box on focus: the card border changes instead (below)
+    color: black;
+    font-size: 16px;                 // 16px or more: iPhone doesn't zoom in when you tap it
+  }
+
+  .wish-send {
+    background-color: transparent;   // a <button> has a grey background by default
+    border: none;
+    padding: 0;
+    font-size: 24px;
+  }
+
+  &:focus-within {
+    border-color: $navy;             // while typing, the card turns navy so you see where you are
   }
 }
 
