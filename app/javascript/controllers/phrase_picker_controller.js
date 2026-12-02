@@ -5,12 +5,14 @@ import { Controller } from "@hotwired/stimulus"
 // is disabled and the hints say why (the server checks too).
 // The phrase list is replaced by PlacePhrasesJob once it's generated, so each checkbox is enabled
 // as it connects (they're rendered disabled for pages where nobody is choosing).
+// On the mission's own place page, `kept` holds the phrases the mission already has: they come ticked.
 export default class extends Controller {
   static targets = ["checkbox", "submit", "count"]
-  static values = { min: Number }
+  static values = { min: Number, kept: Array }
 
   checkboxTargetConnected(checkbox) {
     checkbox.disabled = false
+    if (this.keptValue.includes(Number(checkbox.value))) checkbox.checked = true
     this.update()
   }
 

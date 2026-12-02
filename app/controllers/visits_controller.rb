@@ -1,15 +1,18 @@
 class VisitsController < ApplicationController
+  include PlacePhraseChoice
+
   before_action :set_visit, except: %i[index create]
 
   # "Choose this place" on the place page: starts the mission with the phrases chosen there
   # (at least Visit::MISSION_PHRASE_COUNT, or none for the default picks) and stays on the
-  # place page, with the mission now in the mission bar. One mission at a time.
+  # place page, with the mission now in the mission bar. One mission at a time: "Swap to this
+  # place" (swap=1) replaces a mission that's still getting ready somewhere else.
   def create
     place = Place.find(params[:place_id])
-    ids = Array(params[:place_phrase_ids]).compact_blank.map(&:to_i)
-    return too_few_phrases(place) if ids.size.between?(1, Visit::MISSION_PHRASE_COUNT - 1)
+    ids = chosen_place_phrase_ids
+    return too_few_phrases(place) if too_few_place_phrases?(ids)
 
-    visit = current_user.start_mission!(place, ids)
+    visit = current_user.start_mission!(place, ids, swap: params[:swap] == "1")
     if visit
       MissionTitleJob.perform_later(visit)
       PracticeMessageJob.perform_later(visit) # so "Practice with AI" opens on the staff's first line
@@ -95,13 +98,6 @@ class VisitsController < ApplicationController
   end
 
   private
-
-  # The phrase-picker controller stops this on the page; this is for anything that gets past it
-  def too_few_phrases(place)
-    redirect_to place_path(place), status: :see_other,
-                                   alert: "Choose at least #{Visit::MISSION_PHRASE_COUNT} phrases, " \
-                                          "or none and we'll choose for you."
-  end
 
   # Saved: on to the map of nearby places
   def review_saved

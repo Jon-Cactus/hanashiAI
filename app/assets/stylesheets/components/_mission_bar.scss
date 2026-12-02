@@ -42,6 +42,20 @@ body.has-mission-bar {
   }
 }
 
+// The handle and the steps. Tappable (opens the mission) everywhere but the review page; reaches up
+// over the bar's top padding so the tap area starts at the bar's edge.
+.mission-bar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -8px;
+  padding-top: 8px;
+
+  &.opens-mission {
+    cursor: pointer;
+  }
+}
+
 .mission-bar-row {
   display: flex;
   align-items: center;

@@ -8,30 +8,46 @@
   </div>
 </div>
 <%# No mission yet: choose phrases below, then "Choose this place" (the phrase-picker controller). %>
-<%# Already on a mission: it's in the mission bar, so no button (one mission at a time). %>
+<%# A mission still getting ready elsewhere: the same, but "Swap to this place" replaces it. %>
+<%# The mission's own place, still getting ready: its phrases come ticked, and "Update my phrases" %>
+<%# saves a new choice to the mission. %>
+<%# Any other mission: it's in the mission bar, so no button (one mission at a time). %>
 <% mission = current_mission %>
-<% choosing = mission.nil? %>
+<% swapping = mission.present? && mission.swappable_for?(@place) %>
+<% changing = mission.present? && mission.phrases_changeable_at?(@place) %>
+<% choosing = mission.nil? || swapping || changing %>
 <%= tag.div class: "container",
             data: (choosing ? { controller: "phrase-picker", action: "change->phrase-picker#update",
-                                phrase_picker_min_value: Visit::MISSION_PHRASE_COUNT } : {}) do %>
+                                phrase_picker_min_value: Visit::MISSION_PHRASE_COUNT,
+                                phrase_picker_kept_value: (changing ? mission.kept_place_phrase_ids : []) } : {}) do %>
   <div class="d-flex flex-column align-items-center text-center">
     <% if choosing %>
-      <%# The phrase checkboxes below belong to this form (form="choose-place") %>
-      <%= form_with url: place_visits_path(@place), id: "choose-place" do |f| %>
-        <%= f.button "Choose this place", type: :submit, class: "navy-btn mt-3",
-                                          data: { phrase_picker_target: "submit" } %>
+      <% if swapping %>
+        <p class="mission-elsewhere mt-3 mb-0">
+          You're already on a mission at <%= link_to mission.place.name, place_path(mission.place) %>.
+        </p>
+      <% elsif changing %>
+        <p class="mission-elsewhere mt-3 mb-0">
+          Your mission is here. You can change its phrases until you start listening.
+        </p>
       <% end %>
-      <p class="choose-hint" data-phrase-picker-target="count">
-        Choose <%= Visit::MISSION_PHRASE_COUNT %> or more phrases to keep, or none and we'll choose for you.
-      </p>
+      <%# The phrase checkboxes below belong to this form (form="choose-place") %>
+      <%= form_with url: (changing ? visit_mission_phrases_path(mission) : place_visits_path(@place)),
+                    method: (changing ? :patch : :post), id: "choose-place",
+                    data: (swapping ? { turbo_confirm: "Swap to #{@place.name}? Your mission at " \
+                                                       "#{mission.place.name} and its phrases will be cleared." } : {}) do |f| %>
+        <%= hidden_field_tag :swap, "1", id: nil if swapping %>
+        <% label = if changing then "Update my phrases" elsif swapping then "Swap to this place" else "Choose this place" end %>
+        <%= f.button label, type: :submit, class: "navy-btn mt-3", data: { phrase_picker_target: "submit" } %>
+      <% end %>
     <% elsif mission.place_id != @place.id %>
+      <%# Out at the mission's place, or giving feedback: too late to swap %>
       <p class="mission-elsewhere mt-3">
         You're already on a mission at <%= link_to mission.place.name, place_path(mission.place) %>.
-        <%= mission.active? ? "Open it and tap Swap place to choose this place instead." : "Finish it to choose this place." %>
+        Finish it to choose this place.
       </p>
     <% end %>
   </div>
-
   <% if @study_count.positive? %>
     <%= link_to study_place_path(@place), class: "btn btn-outline-warning w-100 mt-3 practise-btn" do %>
       <i class="fa-solid fa-layer-group"></i> Practise these (<%= pluralize(@study_count, "card") %>)
@@ -45,10 +61,7 @@
     </div>
   <% end %>
   <% if choosing %>
-    <h2 class="mt-4">Choose <%= Visit::MISSION_PHRASE_COUNT %> phrases to keep</h2>
-    <p class="choose-hint" data-phrase-picker-target="count">
-      Choose <%= Visit::MISSION_PHRASE_COUNT %> or more phrases to keep, or none and we'll choose for you.
-    </p>
+    <h2 class="mt-4">Choose <%= Visit::MISSION_PHRASE_COUNT %> phrases to take with you</h2>
   <% end %>
   <%# Phrases generated in the background arrive here from PlacePhrasesJob %>
   <%= turbo_stream_from @place, :phrases %>

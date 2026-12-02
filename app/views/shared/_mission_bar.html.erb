@@ -1,19 +1,25 @@
 <%# The mission bar: fixed to the bottom of every page for signed-in users (MissionHelper#mission_bar?).
     Empty until a place is chosen, then the mission's step and a button to open the step's page.
     Locals: visit (the current mission, or nil) %>
-<%# mission-bar controller: on the review page, ticks Feedback once "Finish" has saved, before the next page %>
+<%# mission-bar controller: keeps room for the bar under the page, opens the mission from the bar's top,
+    and on the review page ticks Feedback once "Finish" has saved, before the next page %>
 <aside class="mission-bar" id="mission-bar" aria-label="Your mission"
        data-controller="mission-bar"
        data-action="turbo:submit-end@document->mission-bar#finished
                     turbo:before-render@document->mission-bar#holdRender">
   <div class="mission-bar-inner">
     <% if visit %>
-      <span class="mission-handle" aria-hidden="true"></span>
-      <%= render "shared/mission_steps", visit: visit %>
+      <%# On the mission's review page "Finish" saves the review (the page's own "Done" isn't shown) %>
+      <% finishing = content_for?(:mission_bar_form) %>
+      <%# Tapping the handle or the steps does what Open does (not on the review page: it's already open) %>
+      <%= tag.div class: ["mission-bar-top", ("opens-mission" unless finishing)],
+                  data: { action: ("click->mission-bar#open" unless finishing) } do %>
+        <span class="mission-handle" aria-hidden="true"></span>
+        <%= render "shared/mission_steps", visit: visit %>
+      <% end %>
       <div class="mission-bar-row">
         <%= render "shared/mission_summary", visit: visit, kicker: "#{visit.place.name} · #{visit.mission_step}" %>
-        <% if content_for?(:mission_bar_form) %>
-          <%# On the mission's review page: saves the review (the page's own "Done" isn't shown) %>
+        <% if finishing %>
           <%= button_tag type: :submit, form: content_for(:mission_bar_form), class: "mission-bar-btn",
                          data: { turbo_submits_with: "Saving…", mission_bar_target: "finish" } do %>
             Finish <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
@@ -22,7 +28,7 @@
           <%= link_to mission_page_path(visit), class: "mission-bar-expand", tabindex: -1, aria: { hidden: true } do %>
             <i class="fa-solid fa-chevron-up"></i>
           <% end %>
-          <%= link_to mission_page_path(visit), class: "mission-bar-btn" do %>
+          <%= link_to mission_page_path(visit), class: "mission-bar-btn", data: { mission_bar_target: "open" } do %>
             <%= visit.completed? ? "Finish" : "Open" %> <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           <% end %>
         <% end %>

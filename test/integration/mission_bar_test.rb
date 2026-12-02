@@ -34,13 +34,13 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=phrase-picker] form#choose-place[action='#{place_visits_path(@cafe)}']" do
       assert_select "button[type=submit]", text: "Choose this place"
     end
-    assert_select "h2", text: "Choose 3 phrases to keep"
+    assert_select "h2", text: "Choose 3 phrases to take with you"
     # Outside the form (form="choose-place"), and enabled by the phrase-picker controller
     assert_select "#place-phrases input[type=checkbox][name='place_phrase_ids[]'][form=choose-place][disabled]", 4
     assert_select "input[type=checkbox][value='#{@for_here.id}'] + label .japanese", text: "店内でお召し上がりですか？"
   end
 
-  test "choosing 3 phrases starts the mission with them and stays on the place page, now without the button" do
+  test "choosing 3 phrases starts the mission with them and stays on the place page, now to change them" do
     ids = [place_phrases(:cafe_order), @for_here, @card].map(&:id)
 
     assert_difference -> { @user.visits.count } => 1 do
@@ -56,10 +56,16 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: PracticeMessageJob, args: [visit])
 
     follow_redirect!
-    assert_select "form#choose-place", 0
-    assert_select "[data-controller=phrase-picker]", 0
+    # The same list, with the 3 kept phrases ticked (kept value) and "Update my phrases" in place of Choose
+    assert_select "[data-controller=phrase-picker][data-phrase-picker-kept-value='#{ids.sort.to_json}']"
+    assert_select "form#choose-place[action='#{visit_mission_phrases_path(visit)}'] input[name=_method][value=patch]"
+    assert_select "form#choose-place button[type=submit]", text: "Update my phrases"
+    assert_select ".mission-elsewhere", text: /Your mission is here/
     assert_select "#mission-bar .mission-kicker", text: "Test Cafe · Get ready"
-    assert_select "#mission-bar a.mission-bar-btn[href='#{mission_visit_path(visit)}']", text: /Open/
+    assert_select "#mission-bar a.mission-bar-btn[href='#{mission_visit_path(visit)}'][data-mission-bar-target=open]",
+                  text: /Open/
+    # Tapping the bar's top (handle and steps) follows that Open link
+    assert_select "#mission-bar .mission-bar-top.opens-mission[data-action='click->mission-bar#open'] .mission-steps"
   end
 
   test "choosing no phrases keeps the default picks: ordering and choosing options first" do
@@ -77,18 +83,121 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_match(/at least 3/, flash[:alert])
   end
 
-  test "one mission at a time: elsewhere, the place page points to the current mission" do
+  test "getting ready elsewhere: another place's page offers its phrases and Swap to this place" do
     start_mission
+    konbini = places(:konbini)
+    konbini.place_phrases.create!(position: 1, stage: :ordering, speaker: :customer,
+                                  japanese: "これください", romaji: "Kore kudasai", english: "This, please")
+
+    get place_path(konbini)
+
+    assert_select ".mission-elsewhere", text: /already on a mission at Test Cafe/ do
+      assert_select "a[href='#{place_path(@cafe)}']", text: "Test Cafe"
+    end
+    assert_select "[data-controller=phrase-picker] form#choose-place[action='#{place_visits_path(konbini)}']" \
+                  "[data-turbo-confirm*='Your mission at Test Cafe']" do
+      assert_select "input[type=hidden][name=swap][value='1']"
+      assert_select "button[type=submit]", text: "Swap to this place"
+    end
+    assert_select "#place-phrases input[type=checkbox][name='place_phrase_ids[]'][form=choose-place]", 1
+  end
+
+  test "Swap to this place replaces the mission with one here, with the phrases chosen here" do
+    old = start_mission
+    konbini = places(:konbini)
+    ids = Array.new(3) do |i|
+      konbini.place_phrases.create!(position: i + 1, stage: :ordering, speaker: :customer,
+                                    japanese: "フレーズ#{i}", romaji: "Fureezu #{i}", english: "Phrase #{i}").id
+    end
+
+    post place_visits_path(konbini), params: { swap: "1", place_phrase_ids: ids }
+
+    assert_redirected_to place_path(konbini)
+    assert_not Visit.exists?(old.id)
+    mission = @user.current_mission
+    assert_equal konbini, mission.place
+    assert mission.active?
+    assert_equal %w[フレーズ0 フレーズ1 フレーズ2], mission.mission_phrases.map(&:japanese)
+    assert_enqueued_with(job: MissionTitleJob, args: [mission])
+
+    follow_redirect!
+    assert_select "#mission-bar .mission-kicker", text: "Test Konbini · Get ready"
+    assert_select "form#choose-place[action='#{visit_mission_phrases_path(mission)}'] button", text: "Update my phrases"
+  end
+
+  test "without Swap, choosing another place while on a mission starts nothing" do
+    old = start_mission
+    assert_no_difference -> { Visit.count } do
+      post place_visits_path(places(:konbini))
+    end
+    assert_equal old, @user.current_mission
+  end
+
+  test "once out listening, another place's page can't swap: finish the mission first" do
+    old = start_mission
+    old.ready!
     konbini = places(:konbini)
 
     get place_path(konbini)
     assert_select "form#choose-place", 0
-    assert_select ".mission-elsewhere", text: /already on a mission at Test Cafe.*Swap place/m
+    assert_select ".mission-elsewhere", text: /already on a mission at Test Cafe.*Finish it/m
 
     assert_no_difference -> { Visit.count } do
-      post place_visits_path(konbini)
+      post place_visits_path(konbini), params: { swap: "1" }
     end
-    assert_redirected_to place_path(konbini)
+    assert old.reload.ready?
+  end
+
+  test "Update my phrases replaces the mission's phrases and writes its line again" do
+    visit = start_mission([place_phrases(:cafe_greeting), place_phrases(:cafe_order), @for_here].map(&:id))
+    visit.update!(mission_title: "Order a latte for here")
+    clear_enqueued_jobs
+
+    assert_no_difference -> { Visit.count } do
+      patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [place_phrases(:cafe_order), @for_here, @card].map(&:id) }
+    end
+
+    assert_redirected_to place_path(@cafe)
+    assert_equal "Your phrases are saved to your mission", flash[:notice]
+    visit.reload
+    assert visit.active?
+    assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
+    assert_nil visit.mission_title
+    assert_enqueued_with(job: MissionTitleJob, args: [visit])
+
+    get mission_visit_path(visit)
+    assert_select ".mission-sheet .phrase-card .japanese", 3
+    assert_select ".mission-sheet .phrase-card .japanese", text: "カードで払えますか？"
+  end
+
+  test "Update my phrases with only one or two is turned away, keeping the mission's phrases" do
+    visit = start_mission([place_phrases(:cafe_order), @for_here, @card].map(&:id))
+
+    patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [@card.id] }
+
+    assert_redirected_to place_path(@cafe)
+    assert_match(/at least 3/, flash[:alert])
+    assert_equal 3, visit.mission_phrases.count
+  end
+
+  test "once out listening, the mission's place page can't change its phrases" do
+    visit = start_mission([place_phrases(:cafe_order), @for_here, @card].map(&:id))
+    visit.ready!
+
+    get place_path(@cafe)
+    assert_select "form#choose-place", 0
+    assert_select "[data-controller=phrase-picker]", 0
+
+    patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [place_phrases(:cafe_greeting).id] * 3 }
+    assert_redirected_to place_path(@cafe)
+    assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
+  end
+
+  test "another user's mission's phrases can't be changed" do
+    other = visits(:other_users_visit)
+    other.active!
+    patch visit_mission_phrases_path(other), params: { place_phrase_ids: [] }
+    assert_response :not_found
   end
 
   # --- Get ready: the mission page ---
@@ -104,6 +213,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select ".mission-sheet .mission-step.current", text: /Get ready/
     assert_select ".mission-sheet a.practice-ai-btn[href='#{visit_path(visit)}']", text: /Practice with AI/
     assert_select ".mission-phrases-title", text: "Your three phrases"
+    assert_select ".mission-phrases-head a[href='#{place_path(@cafe)}']", text: "Change"
     assert_select ".mission-sheet .phrase-card .japanese", 3
     assert_select "form[action='#{ready_visit_path(visit)}'] button", text: "I'm here: start listening"
     assert_select "form[action='#{visit_path(visit)}'][data-turbo-confirm] input[name=_method][value=delete]"
@@ -190,6 +300,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select "#mission-bar[data-controller=mission-bar]"
     assert_select "#mission-bar button[data-mission-bar-target=finish]"
     assert_select "#mission-bar .mission-step.current[data-mission-bar-target=currentStep]", text: /Feedback/
+    assert_select "#mission-bar .mission-bar-top[data-action]", 0 # already on the review: the top doesn't open it
 
     patch visit_path(visit), params: { visit: { rating: "great" } }
     assert_redirected_to places_path

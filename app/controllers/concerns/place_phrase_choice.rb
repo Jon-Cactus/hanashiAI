@@ -1,0 +1,24 @@
+# The starter phrases ticked on a place page (the phrase-picker list): "Choose this place" /
+# "Swap to this place" (VisitsController#create) and "Update my phrases" (MissionPhrasesController).
+module PlacePhraseChoice
+  extend ActiveSupport::Concern
+
+  private
+
+  # The ticked PlacePhrase ids
+  def chosen_place_phrase_ids
+    Array(params[:place_phrase_ids]).compact_blank.map(&:to_i)
+  end
+
+  # Some, but fewer than Visit::MISSION_PHRASE_COUNT (none is fine: the default picks)
+  def too_few_place_phrases?(ids)
+    ids.size.between?(1, Visit::MISSION_PHRASE_COUNT - 1)
+  end
+
+  # The phrase-picker controller stops this on the page; this is for anything that gets past it
+  def too_few_phrases(place)
+    redirect_to place_path(place), status: :see_other,
+                                   alert: "Choose at least #{Visit::MISSION_PHRASE_COUNT} phrases, " \
+                                          "or none and we'll choose for you."
+  end
+end

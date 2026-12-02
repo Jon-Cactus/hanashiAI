@@ -48,9 +48,39 @@ class Visit < ApplicationRecord
     mission_title.presence || DEFAULT_MISSION_TITLE
   end
 
+  # "Swap to this place" on another place's page: only while getting ready (afterwards the user has
+  # been out to the place, and the visit is theirs to finish)
+  def swappable_for?(other_place)
+    active? && place_id != other_place.id
+  end
+
+  # On the mission's own place page, its phrases can still be changed while getting ready
+  def phrases_changeable_at?(other_place)
+    mission? && active? && place_id == other_place.id
+  end
+
   # The phrases chosen on the place page for this mission, in the place's conversation order
   def mission_phrases
     phrases.prepped.order(:created_at, :id)
+  end
+
+  # The place's starter phrases this mission kept, ticked when the place page is shown again.
+  # Kept phrases are copies, so they're matched on their Japanese text (exactly).
+  def kept_place_phrase_ids
+    place.place_phrases.where(japanese: phrases.prepped.select(:japanese)).pluck(:id)
+  end
+
+  # "Update my phrases": the phrases ticked on the place page (PlacePhrase ids; none for the default
+  # picks) replace the kept ones, and the mission's line is cleared so MissionTitleJob writes it again.
+  # Only while getting ready; returns false otherwise. The lock stops a double tap keeping both sets.
+  def change_mission_phrases!(place_phrase_ids)
+    with_lock do
+      return false unless mission? && active?
+
+      phrases.prepped.delete_all
+      keep_place_phrases(place_phrase_ids)
+      update!(mission_title: nil)
+    end
   end
 
   # Copies the chosen starter phrases (PlacePhrase ids; others are ignored) onto the visit as its

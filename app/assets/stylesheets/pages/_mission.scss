@@ -98,11 +98,25 @@
     justify-content: center;
   }
 
-  .mission-phrases-title {
+  // "Your three phrases", with "Change" (back to the place page to pick again) at the right
+  .mission-phrases-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
     margin: 24px 0 12px;
+  }
+
+  .mission-phrases-title {
+    margin: 0;
     color: $navy;
     font-size: 1.2rem;
     font-weight: 700;
+  }
+
+  .mission-phrases-change {
+    color: $navy;
+    font-weight: 600;
   }
 
   // "I'm here: start listening" and "Swap place" stay on screen under the phrases
