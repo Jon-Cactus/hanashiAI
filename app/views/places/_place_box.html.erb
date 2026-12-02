@@ -1,9 +1,6 @@
-<div class="place-card" data-controller="card-overlay" data-action="click->card-overlay#toggle">
+<div class="place-card">
   <div class="place-image-container">
     <%= image_tag(place.image_url.presence || "placeholder.png", alt: place.name, class: "place-bg-image") %>
-    <div class="place-name-badge">
-      <h3><%= place.name %></h3>
-    </div>
   </div>
 
   <div class="place-details-overlay">

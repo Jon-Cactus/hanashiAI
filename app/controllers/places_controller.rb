@@ -1,29 +1,40 @@
 class PlacesController < ApplicationController
   def index
-    selected = Array(params[:category]).map(&:to_s).reject(&:blank?)
-
-    @selected_categories = if selected.empty? || selected.include?("all")
-                             Place::CATEGORIES.keys
-                           else
-                             selected & Place::CATEGORIES.keys
-                           end
-
     @places = Place.where.not(lat: nil, long: nil)
-    @places = @places.where(category: @selected_categories) if selected.any? && !selected.include?("all")
 
-    coords = search_coordinates
-    if coords
-      @center = { lat: coords[0], lng: coords[1] }
-      @places = @places.near(coords, 2, units: :km)
-      flash.now[:notice] = "No places found near #{params[:query]}" if @places.empty? && params[:query].present?
+    if params[:query].present?
+      coords = search_coordinates
+
+      if coords
+        @center = { lat: coords[0], lng: coords[1] }
+        @places = @places.near(coords, 1, units: :km).limit(5)
+        flash.now[:notice] = "No places found near #{params[:query]}" if @places.empty?
+      else
+        flash.now[:alert] = "Couldn't find \"#{params[:query]}\""
+        if params[:user_lat].present? && params[:user_lng].present?
+          @center = { lat: params[:user_lat].to_f, lng: params[:user_lng].to_f }
+        end
+        @places = Place.none
+      end
+    elsif params[:user_lat].present? && params[:user_lng].present?
+      user_coords = [params[:user_lat].to_f, params[:user_lng].to_f]
+      @center = { lat: user_coords[0], lng: user_coords[1] }
+      @places = @places.near(user_coords, 1, units: :km).limit(5)
+    else
+      @places = @places.limit(5)
+      @center = { lat: @places.first.lat, lng: @places.first.long } if @places.any?
     end
-    flash.now[:alert] = "Couldn't find \"#{params[:query]}\"" if @query_not_found
 
     @markers = @places.map do |place|
       {
         lat: place.lat,
         lng: place.long,
-        info_window_html: render_to_string(partial: "places/place_box", locals: { place: place })
+        info_window_html: render_to_string(
+          partial: "places/marker_info",
+          locals: { place: place },
+          layout: false
+        ),
+        icon: ActionController::Base.helpers.asset_path("categories/#{place.category}.png")
       }
     end
   end

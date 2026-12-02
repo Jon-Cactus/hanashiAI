@@ -1,0 +1,73 @@
+.map-info-window {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 8px 0;
+  background: $white;
+  color: $black;
+
+  .info-title {
+    margin: 0 0 6px;
+    padding-right: 32px;
+    color: $navy;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .info-category {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: $black;
+    font-size: 0.9rem;
+
+    .info-category-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+  }
+}
+
+// Google Maps InfoWindow
+.gm-style-iw-c {
+  padding: 12px 20px !important;
+}
+
+.gm-style-iw-chr {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  height: auto !important;
+}
+
+.gm-style-iw-d {
+  overflow: auto !important;
+}
+
+@media (max-width: 600px) {
+  .map-info-window {
+    width: 260px;
+
+    .info-title {
+      font-size: 1.05rem;
+    }
+
+    .info-category {
+      font-size: 0.85rem;
+    }
+  }
+
+  .gm-style-iw-c {
+    padding: 10px 16px !important;
+  }
+
+  .gm-style-iw-chr {
+    top: 10px;
+    right: 10px;
+  }
+}

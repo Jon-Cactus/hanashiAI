@@ -40,7 +40,7 @@ puts "Fetching places from Google Places API (New)..."
 
 API_KEY = ENV.fetch("GOOGLE_API_BROWSER_KEY")
 
-AREAS = ["Meguro", "Shibuya"]
+AREAS = ["Meguro", "Shibuya", "Ikebukuro"]
 
 SEARCHES = {
   "cafe" => "cafes",
