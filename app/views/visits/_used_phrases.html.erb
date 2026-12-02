@@ -1,0 +1,18 @@
+<%# The visit details' "Phrases you used": what the user said in the recording, found by the AI's
+    feedback (VisitFeedback#save_feedback!). Locals: visit
+    VisitFeedbackJob replaces it once the feedback is written %>
+<div id="visit-used-phrases">
+  <h4>Phrases you used</h4>
+  <% used = visit.used_phrases.order(:id) %>
+  <% if used.any? %>
+    <%= render partial: "phrases/phrase", collection: used, as: :phrase %>
+  <% elsif !visit.recording.attached? %>
+    <p class="text-muted">Record your visit to see which phrases you used.</p>
+  <% elsif visit.feedback_pending? || visit.feedback_processing? %>
+    <p class="text-muted"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Finding them in your recording…</p>
+  <% elsif visit.feedback_ready? %>
+    <p class="text-muted">None found in your recording.</p>
+  <% else %>
+    <p class="text-muted">They show here with your feedback.</p>
+  <% end %>
+</div>

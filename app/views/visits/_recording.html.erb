@@ -1,0 +1,9 @@
+<%# The listening page's recording, to play back. Locals: visit
+    Not part of the feedback's broadcast, so playback carries on when the feedback arrives.
+    audio-duration: the browser's own recordings don't say how long they are (see the controller) %>
+<% if visit.recording.attached? %>
+  <audio class="visit-recording" controls preload="metadata" src="<%= rails_blob_path(visit.recording) %>"
+         data-controller="audio-duration" data-action="loadedmetadata->audio-duration#fix">
+    <a href="<%= rails_blob_path(visit.recording, disposition: "attachment") %>">Download the recording</a>
+  </audio>
+<% end %>

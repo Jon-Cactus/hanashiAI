@@ -65,22 +65,26 @@ class VisitsController < ApplicationController
     redirect_to visit_path(@visit)
   end
 
-  # "Interaction over" on the listening page
+  # "Finish without recording" on the listening page (the record button's stop goes through
+  # RecordingsController): on to the review, where the AI's feedback on the practice arrives
   def complete
-    @visit.completed! if @visit.ready?
+    @visit.finish_listening!
     redirect_to review_visit_path(@visit)
   end
 
-  # The post-visit page: rating form (or the saved rating once submitted),
-  # suggested staff phrases, and the "what did you hear?" chat.
+  # The post-visit page, feedback and review in one: rating form (or the saved rating once submitted),
+  # the AI's feedback, the real conversation, the preparation, phrases to add to the study list, and
+  # the "what did you hear?" chat.
   def review
     @messages = @visit.messages.review.order(:id)
   end
 
   # The input on the practice page: the user typed what they want (in English),
   # so the AI rewrites the 3 choices in Japanese. Stays on the same page (Turbo Stream).
+  # What they typed is kept for the visit's feedback.
   def wish
-    text = params[:wish].to_s.first(100)
+    text = params[:wish].to_s.strip.first(100)
+    @visit.messages.wish.create(role: "user", content: text) if text.present?
     PracticeMessageJob.perform_later(@visit, text)
     respond_to do |format|
       format.turbo_stream
@@ -89,23 +93,15 @@ class VisitsController < ApplicationController
   end
 
   def update
-    @visit.complete_review!(rating: review_params[:rating],
-                            used_phrase_ids: used_phrase_ids, used_place_phrase_ids: used_place_phrase_ids)
+    @visit.complete_review!(rating: review_params[:rating])
     review_saved
   rescue ActiveRecord::RecordInvalid
     review_invalid
   end
 
-  # Turbo Frame content for the review page; slow (AI call) so it loads after the page
-  def phrase_suggestions
-    @suggestions = StaffPhraseSuggester.call(@visit.place)
-    @added = @visit.phrases.pluck(:japanese)
-    render layout: false
-  end
-
   private
 
-  # Saved: on to the map of nearby places
+  # Saved ("Finish" in the mission bar, or "Done"): on to the map of nearby places
   def review_saved
     redirect_to places_path, notice: "Visit saved", status: :see_other
   end
@@ -127,14 +123,6 @@ class VisitsController < ApplicationController
 
   # fetch, not require: an empty submission should re-show the form, not 400
   def review_params
-    params.fetch(:visit, {}).permit(:rating, used_phrase_ids: [], used_place_phrase_ids: [])
-  end
-
-  def used_phrase_ids
-    @used_phrase_ids = Array(review_params[:used_phrase_ids]).compact_blank.map(&:to_i)
-  end
-
-  def used_place_phrase_ids
-    @used_place_phrase_ids = Array(review_params[:used_place_phrase_ids]).compact_blank.map(&:to_i)
+    params.fetch(:visit, {}).permit(:rating)
   end
 end

@@ -1,0 +1,34 @@
+<%# The recorded conversation, line by line, as the AI's feedback wrote it out. Locals: visit
+    VisitFeedbackJob replaces it once the feedback is written %>
+<div id="visit-conversation" class="visit-conversation">
+  <% if !visit.recording.attached? %>
+    <p class="text-muted mb-0">You didn't record this visit.</p>
+  <% elsif visit.feedback_ready? %>
+    <% lines = visit.feedback_items("conversation") %>
+    <% if lines.any? %>
+      <ol class="conversation-lines">
+        <% lines.each do |line| %>
+          <% you = line["speaker"] == "traveller" %>
+          <li class="conversation-line <%= you ? "from-you" : "from-staff" %>">
+            <div class="conversation-text">
+              <div class="conversation-speaker"><%= you ? "You" : "Staff" %></div>
+              <div class="japanese"><%= line["japanese"] %></div>
+              <% if line["english"].present? %>
+                <div class="english"><%= line["english"] %></div>
+              <% end %>
+            </div>
+            <%= render "shared/play_button", text: line["japanese"], place: visit.place %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="text-muted mb-0">No conversation could be heard in the recording.</p>
+    <% end %>
+  <% elsif visit.feedback_pending? || visit.feedback_processing? %>
+    <p class="text-muted mb-0">
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Writing out what was said…
+    </p>
+  <% else %>
+    <p class="text-muted mb-0">What was said shows here with your feedback.</p>
+  <% end %>
+</div>

@@ -1,21 +1,38 @@
-<% content_for :title, "Review: #{@visit.place.name}" %>
+<% content_for :title, "Feedback: #{@visit.place.name}" %>
 <%# The mission bar's "Finish" saves the review (submits the rating form) %>
 <% content_for :mission_bar_form, "review-form" if finish_in_mission_bar?(@visit) %>
+<%# Feedback and review on one page. The AI's parts arrive from VisitFeedbackJob %>
+<%= turbo_stream_from @visit, :feedback %>
 <div class="app-container review">
   <h2 class="page-title">You went to <%= @visit.place.name %>!</h2>
-  <%# 1. How it went: the form, or the XP it earned once submitted %>
+  <%# 1. How it went, in the user's words: the form, or the saved emoji once submitted %>
   <%# Replaced by update.turbo_stream.erb on submit, so the rest of the page stays as it is %>
   <section id="rating" class="review-card">
-    <%= render "rating", visit: @visit, user: current_user %>
+    <%= render "rating", visit: @visit %>
   </section>
-  <%# 2. Staff phrases they may have heard (AI, loaded after the page) %>
-  <section id="suggestions" class="review-card">
-    <h4><i class="fa-solid fa-ear-listen" aria-hidden="true"></i> Hear any of these? Add to your study list</h4>
-    <%= turbo_frame_tag "phrase-suggestions", src: phrase_suggestions_visit_path(@visit), loading: :lazy do %>
-      <p class="text-muted loading-card"><i class="fa-solid fa-spinner fa-spin"></i> Finding common phrases…</p>
-    <% end %>
+  <%# 2. The AI's feedback, from everything below %>
+  <section id="feedback" class="review-card">
+    <h4><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Your feedback</h4>
+    <%= render "feedback", visit: @visit %>
   </section>
-  <%# 3. Chat to work out anything else they heard %>
+  <%# 3. The real conversation: the recording and what was said in it %>
+  <section id="conversation" class="review-card">
+    <h4><i class="fa-solid fa-microphone" aria-hidden="true"></i> The real conversation</h4>
+    <%= render "recording", visit: @visit %>
+    <%= render "conversation", visit: @visit %>
+  </section>
+  <%# 4. How they got ready: the phrases they chose (marked used or not from the recording) and the practice %>
+  <section id="prep" class="review-card">
+    <h4><i class="fa-solid fa-list-check" aria-hidden="true"></i> How you got ready</h4>
+    <%= render "chosen_phrases", visit: @visit %>
+    <%= render "practice", visit: @visit %>
+  </section>
+  <%# 5. Phrases from the visit for the study list: the user picks %>
+  <section id="study" class="review-card">
+    <h4><i class="fa-solid fa-book" aria-hidden="true"></i> Add to your study list</h4>
+    <%= render "study_picks", visit: @visit %>
+  </section>
+  <%# 6. Chat to work out anything else they heard %>
   <section id="chat" class="review-card">
     <h4> Heard something else you didn't understand?</h4>
     <%# AI replies arrive here from AiMessageJob %>
@@ -25,6 +42,6 @@
     </div>
     <%= render "review_messages/form", visit: @visit %>
   </section>
-  <%# 4. "Save my visit" (submits the rating form above), then a way back to the place %>
+  <%# 7. "Done" (submits the rating form above; "Finish" in the mission bar does instead), then home %>
   <%= render "review_actions", visit: @visit %>
 </div>

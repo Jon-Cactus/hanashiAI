@@ -1,0 +1,33 @@
+<%# The practice before the visit: what the user typed into "Something else?" and the practice chat
+    with the AI (collapsed). Locals: visit %>
+<% log = visit.practice_log.to_a %>
+<% wishes, chat = log.partition(&:wish?) %>
+<% if wishes.any? %>
+  <h5 class="feedback-heading">What you wanted to say</h5>
+  <ul class="practice-wishes">
+    <% wishes.each do |wish| %>
+      <li>“<%= wish.content %>”</li>
+    <% end %>
+  </ul>
+<% end %>
+<% if chat.any? %>
+  <details class="practice-log">
+    <summary>Your practice chat <span class="text-muted">(<%= pluralize(chat.size, "line") %>)</span></summary>
+    <ol class="conversation-lines">
+      <% chat.each do |message| %>
+        <% you = message.role == "user" %>
+        <li class="conversation-line <%= you ? "from-you" : "from-staff" %>">
+          <div class="conversation-text">
+            <div class="conversation-speaker"><%= you ? "You" : "Staff (AI)" %></div>
+            <div class="japanese"><%= message.content %></div>
+            <% if message.translation.present? %>
+              <div class="english"><%= message.translation %></div>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  </details>
+<% elsif wishes.empty? %>
+  <p class="text-muted small mb-0">You didn't practise with the AI this time.</p>
+<% end %>

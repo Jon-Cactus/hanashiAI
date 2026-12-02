@@ -1,7 +1,8 @@
-<%# How did it go (one of three emojis) / phrases used. Locals: visit %>
-<%# Submitted by the "Done" button at the bottom of the page (_review_actions) %>
+<%# How did it go (one of three emojis). Locals: visit %>
+<%# Submitted by the "Done" button at the bottom of the page (_review_actions), or the mission bar's "Finish".
+    The phrases used come from the recording (VisitFeedback), not from here. %>
 <%= simple_form_for visit, url: visit_path(visit), method: :patch, html: { id: "review-form" } do |f| %>
-  <fieldset class="rating-choice mb-4">
+  <fieldset class="rating-choice">
     <legend class="fs-5">How did it go?</legend>
     <div class="rating-options">
       <% Visit.ratings.each_key do |rating| %>
@@ -14,44 +15,6 @@
     </div>
     <% if visit.errors[:rating].any? %>
       <div class="text-danger small mt-1">Please choose how it went.</div>
-    <% end %>
-  </fieldset>
-  <fieldset class="mb-4">
-    <legend class="fs-5">Which phrases did you use?</legend>
-    <%# Empty values so the keys are always sent, even with nothing ticked %>
-    <%= hidden_field_tag "visit[used_phrase_ids][]", "" %>
-    <%= hidden_field_tag "visit[used_place_phrase_ids][]", "" %>
-    <% choices = visit.review_phrase_choices %>
-    <% if choices.any? %>
-      <div class="phrase-choices phrase-scroll" data-controller="phrase-choices" data-action="click->phrase-choices#toggle">
-        <% choices.each do |phrase| %>
-          <%# Phrase (the user's own) or PlacePhrase (the place's starter list): separate id lists %>
-          <% if phrase.is_a?(PlacePhrase) %>
-            <% field, dom_id, ticked = "used_place_phrase_ids", "place_phrase_#{phrase.id}", @used_place_phrase_ids %>
-          <% else %>
-            <% field, dom_id, ticked = "used_phrase_ids", "phrase_#{phrase.id}", @used_phrase_ids %>
-          <% end %>
-          <%= check_box_tag "visit[#{field}][]", phrase.id, Array(ticked).include?(phrase.id),
-                            id: dom_id, class: "btn-check" %>
-          <label for="<%= dom_id %>" class="phrase-card phrase-choice">
-            <div class="phrase-text">
-              <div class="speaker"><%= phrase.staff? ? "Staff line" : "Your line" %></div>
-              <% if phrase.japanese.present? %>
-                <div class="japanese"><%= phrase.japanese %></div>
-              <% end %>
-              <% if phrase.romaji.present? %>
-                <div class="romaji"><%= phrase.romaji %></div>
-              <% end %>
-              <% if phrase.english.present? %>
-                <div class="english"><%= phrase.english %></div>
-              <% end %>
-            </div>
-            <i class="fa-solid fa-circle-check check-icon"></i>
-          </label>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="text-muted">No phrases for this place yet.</p>
     <% end %>
   </fieldset>
 <% end %>

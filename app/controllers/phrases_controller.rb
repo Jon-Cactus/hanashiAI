@@ -2,7 +2,7 @@ class PhrasesController < ApplicationController
   before_action :set_visit, only: :create
   before_action :set_phrase, except: :create
 
-  # "Add" on a suggested staff phrase: saves it as a private "heard" phrase on
+  # "Add" on a phrase the visit's feedback suggests studying: saves it as a private "heard" phrase on
   # the visit, which puts it on the user's study list.
   def create
     @phrase = build_phrase
@@ -53,9 +53,10 @@ class PhrasesController < ApplicationController
   end
   helper_method :back_path
 
-  # Adding a phrase already on this visit is a no-op (exact Japanese match)
+  # Adding a phrase already on this visit's study list is a no-op (exact Japanese match). One of the
+  # visit's chosen phrases can still be added: the feedback suggests it when the user struggled with it.
   def build_phrase
-    phrase = @visit.phrases.find_or_initialize_by(japanese: phrase_params[:japanese].to_s.strip)
+    phrase = @visit.phrases.heard.find_or_initialize_by(japanese: phrase_params[:japanese].to_s.strip)
     return phrase if phrase.persisted?
 
     phrase.assign_attributes(source: :heard, speaker: :staff,

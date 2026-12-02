@@ -43,7 +43,7 @@ module MissionPhrases
   end
 
   # Copies the chosen starter phrases (PlacePhrase ids; others are ignored) onto the visit as its
-  # prepped phrases, which the review's "Which phrases did you use?" list offers first. None chosen:
+  # prepped phrases, which the review lists, marked used or not from the recording. None chosen:
   # the default picks.
   def keep_place_phrases(place_phrase_ids)
     chosen = place_phrase_ids.present? ? place.place_phrases.where(id: place_phrase_ids) : default_place_phrases

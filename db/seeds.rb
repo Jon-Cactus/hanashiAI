@@ -325,4 +325,22 @@ Visit.completed.order(:id).each_with_index do |visit, index|
   visit.update!(reviewed_at: (index + 1).days.ago)
 end
 
+# The AI's feedback on the Lawson visit, as VisitFeedbackJob would write it (no recording, so it
+# looks at the practice): shown in the visit history without calling the AI
+visit_lawson.update!(
+  feedback_status: :ready,
+  feedback: {
+    "summary" => "You practised the whole checkout well, but without a recording I couldn't hear the real one.",
+    "went_well" => ["You practised the whole checkout, from the greeting to paying"],
+    "to_improve" => ["When staff ask about a bag, try 袋は大丈夫です (Fukuro wa daijoubu desu): no bag, thanks"],
+    "conversation" => [],
+    "study_phrases" => [
+      { "japanese" => "お箸はお付けしますか？", "romaji" => "Ohashi wa otsuke shimasu ka?",
+        "english" => "Would you like chopsticks?" },
+      { "japanese" => "レシートはご利用ですか？", "romaji" => "Reshiito wa goriyou desu ka?",
+        "english" => "Do you need the receipt?" }
+    ]
+  }
+)
+
 puts "Done!"
