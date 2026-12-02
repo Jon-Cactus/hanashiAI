@@ -1,4 +1,6 @@
 class Visit < ApplicationRecord
+  include MissionPhrases # the phrases chosen on the place page
+
   belongs_to :user
   belongs_to :place
   # None of these have children of their own, so they can go in one DELETE each
@@ -54,45 +56,6 @@ class Visit < ApplicationRecord
     active? && place_id != other_place.id
   end
 
-  # On the mission's own place page, its phrases can still be changed while getting ready
-  def phrases_changeable_at?(other_place)
-    mission? && active? && place_id == other_place.id
-  end
-
-  # The phrases chosen on the place page for this mission, in the place's conversation order
-  def mission_phrases
-    phrases.prepped.order(:created_at, :id)
-  end
-
-  # The place's starter phrases this mission kept, ticked when the place page is shown again.
-  # Kept phrases are copies, so they're matched on their Japanese text (exactly).
-  def kept_place_phrase_ids
-    place.place_phrases.where(japanese: phrases.prepped.select(:japanese)).pluck(:id)
-  end
-
-  # "Update my phrases": the phrases ticked on the place page (PlacePhrase ids; none for the default
-  # picks) replace the kept ones, and the mission's line is cleared so MissionTitleJob writes it again.
-  # Only while getting ready; returns false otherwise. The lock stops a double tap keeping both sets.
-  def change_mission_phrases!(place_phrase_ids)
-    with_lock do
-      return false unless mission? && active?
-
-      phrases.prepped.delete_all
-      keep_place_phrases(place_phrase_ids)
-      update!(mission_title: nil)
-    end
-  end
-
-  # Copies the chosen starter phrases (PlacePhrase ids; others are ignored) onto the visit as its
-  # prepped phrases, which the review's "Which phrases did you use?" list offers first. None chosen:
-  # the default picks.
-  def keep_place_phrases(place_phrase_ids)
-    chosen = place_phrase_ids.present? ? place.place_phrases.where(id: place_phrase_ids) : default_place_phrases
-    chosen.each do |place_phrase|
-      phrases.create!(place_phrase.slice(:japanese, :romaji, :english, :speaker).merge(source: :prepped))
-    end
-  end
-
   # The heard phrases added on the review (suggestions and the chat): also on the study list
   def added_phrases
     phrases.heard.order(:created_at)
@@ -126,13 +89,6 @@ class Visit < ApplicationRecord
   end
 
   private
-
-  # For a user who chose no phrases: the place's ordering and choosing-options lines (the heart of
-  # the conversation), topped up with its first lines if there aren't enough
-  def default_place_phrases
-    starters = place.place_phrases.to_a
-    (starters.select { |phrase| phrase.ordering? || phrase.details? } + starters).uniq.first(MISSION_PHRASE_COUNT)
-  end
 
   # The user's phrases from their other visits to this place
   def earlier_phrases_here

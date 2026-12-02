@@ -53,8 +53,14 @@ class VisitsController < ApplicationController
     @choices = @visit.prep["choices"] || []
   end
 
-  # "I'm ready!" on the practice page: off to the place, show page becomes the listening page
+  # "I'm here: start listening" on the mission page (and "I'm ready!" on the practice page): off to the
+  # place, show page becomes the listening page. A mission with too few phrases stays getting ready.
   def ready
+    if @visit.active? && @visit.phrases_still_needed.positive?
+      return redirect_to(mission_visit_path(@visit), alert: "Choose at least #{Visit::MISSION_PHRASE_COUNT} " \
+                                                            "phrases before you go.")
+    end
+
     @visit.ready! if @visit.active?
     redirect_to visit_path(@visit)
   end

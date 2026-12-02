@@ -1,5 +1,5 @@
 # The starter phrases ticked on a place page (the phrase-picker list): "Choose this place" /
-# "Swap to this place" (VisitsController#create) and "Update my phrases" (MissionPhrasesController).
+# "Swap to this place" (VisitsController#create) and each tap once chosen (MissionPhrasesController).
 module PlacePhraseChoice
   extend ActiveSupport::Concern
 

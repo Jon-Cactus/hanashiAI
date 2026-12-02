@@ -40,7 +40,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][value='#{@for_here.id}'] + label .japanese", text: "店内でお召し上がりですか？"
   end
 
-  test "choosing 3 phrases starts the mission with them and stays on the place page, now to change them" do
+  test "choosing 3 phrases starts the mission with them and stays on the place page, the button gone" do
     ids = [place_phrases(:cafe_order), @for_here, @card].map(&:id)
 
     assert_difference -> { @user.visits.count } => 1 do
@@ -56,11 +56,17 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: PracticeMessageJob, args: [visit])
 
     follow_redirect!
-    # The same list, with the 3 kept phrases ticked (kept value) and "Update my phrases" in place of Choose
-    assert_select "[data-controller=phrase-picker][data-phrase-picker-kept-value='#{ids.sort.to_json}']"
-    assert_select "form#choose-place[action='#{visit_mission_phrases_path(visit)}'] input[name=_method][value=patch]"
-    assert_select "form#choose-place button[type=submit]", text: "Update my phrases"
-    assert_select ".mission-elsewhere", text: /Your mission is here/
+    # No button any more: the same list, with the 3 kept phrases ticked (kept value), saved on each tap (saveUrl)
+    assert_select "form#choose-place", 0
+    assert_select "button[type=submit]", text: /Choose this place|Swap to this place/, count: 0
+    assert_select "[data-controller=phrase-picker][data-action='change->phrase-picker#change']" \
+                  "[data-phrase-picker-kept-value='#{ids.sort.to_json}']" \
+                  "[data-phrase-picker-save-url-value='#{visit_mission_phrases_path(visit)}']" do
+      assert_select "h2", text: "Choose 3 phrases to take with you"
+      assert_select "[data-phrase-picker-target=status][role=status]"
+      assert_select "#place-phrases input[type=checkbox][name='place_phrase_ids[]']", 4
+    end
+    assert_select ".mission-elsewhere", text: /Your mission is here\. Tap the phrases below to change them/
     assert_select "#mission-bar .mission-kicker", text: "Test Cafe · Get ready"
     assert_select "#mission-bar a.mission-bar-btn[href='#{mission_visit_path(visit)}'][data-mission-bar-target=open]",
                   text: /Open/
@@ -122,7 +128,8 @@ class MissionBarTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "#mission-bar .mission-kicker", text: "Test Konbini · Get ready"
-    assert_select "form#choose-place[action='#{visit_mission_phrases_path(mission)}'] button", text: "Update my phrases"
+    assert_select "form#choose-place", 0 # Swap to this place is gone too
+    assert_select "[data-phrase-picker-save-url-value='#{visit_mission_phrases_path(mission)}']"
   end
 
   test "without Swap, choosing another place while on a mission starts nothing" do
@@ -148,36 +155,96 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert old.reload.ready?
   end
 
-  test "Update my phrases replaces the mission's phrases and writes its line again" do
+  test "tapping a phrase saves the ticked phrases to the mission and answers with the mission bar" do
     visit = start_mission([place_phrases(:cafe_greeting), place_phrases(:cafe_order), @for_here].map(&:id))
     visit.update!(mission_title: "Order a latte for here")
     clear_enqueued_jobs
 
-    assert_no_difference -> { Visit.count } do
-      patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [place_phrases(:cafe_order), @for_here, @card].map(&:id) }
-    end
+    freeze_time do
+      assert_no_difference -> { Visit.count } do
+        patch visit_mission_phrases_path(visit), as: :turbo_stream,
+              params: { place_phrase_ids: [place_phrases(:cafe_order), @for_here, @card].map(&:id) }
+      end
 
-    assert_redirected_to place_path(@cafe)
-    assert_equal "Your phrases are saved to your mission", flash[:notice]
-    visit.reload
-    assert visit.active?
-    assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
-    assert_nil visit.mission_title
-    assert_enqueued_with(job: MissionTitleJob, args: [visit])
+      assert_response :success
+      assert_equal "text/vnd.turbo-stream.html", response.media_type
+      visit.reload
+      assert visit.active?
+      assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
+      assert_nil visit.mission_title
+      # A new line for the new phrases, a moment later (only the latest tap's phrases get one)
+      assert_enqueued_with(job: MissionTitleJob, args: [visit, visit.mission_phrases.ids],
+                           at: MissionPhrasesController::TITLE_DELAY.from_now)
+    end
+    # The bar, back to the default line and waiting for the new one
+    assert_select "turbo-stream[action=replace][target=mission-bar] template" do
+      assert_select "#mission-bar .mission-title", text: Visit::DEFAULT_MISSION_TITLE
+      assert_select "#mission-bar turbo-cable-stream-source"
+    end
 
     get mission_visit_path(visit)
     assert_select ".mission-sheet .phrase-card .japanese", 3
     assert_select ".mission-sheet .phrase-card .japanese", text: "カードで払えますか？"
   end
 
-  test "Update my phrases with only one or two is turned away, keeping the mission's phrases" do
+  test "taps in quick succession: every tap saves, the last one wins" do
+    visit = start_mission([place_phrases(:cafe_order), @for_here, @card].map(&:id))
+    four = [place_phrases(:cafe_greeting), place_phrases(:cafe_order), @for_here, @card].map(&:id)
+
+    patch visit_mission_phrases_path(visit), as: :turbo_stream, params: { place_phrase_ids: four }
+    patch visit_mission_phrases_path(visit), as: :turbo_stream, params: { place_phrase_ids: four - [@card.id] }
+
+    assert_equal %w[いらっしゃいませ ラテをください 店内でお召し上がりですか？], visit.mission_phrases.map(&:japanese)
+    assert_equal 3, visit.phrases.count # the earlier taps' phrases are gone
+  end
+
+  test "phrases can be taken off freely: fewer than 3, even none, are saved as ticked" do
     visit = start_mission([place_phrases(:cafe_order), @for_here, @card].map(&:id))
 
-    patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [@card.id] }
+    patch visit_mission_phrases_path(visit), as: :turbo_stream, params: { place_phrase_ids: [@card.id] }
+    assert_response :success
+    assert_equal %w[カードで払えますか？], visit.mission_phrases.map(&:japanese)
 
-    assert_redirected_to place_path(@cafe)
-    assert_match(/at least 3/, flash[:alert])
-    assert_equal 3, visit.mission_phrases.count
+    patch visit_mission_phrases_path(visit), as: :turbo_stream # nothing ticked: no place_phrase_ids at all
+    assert_response :success
+    assert_empty visit.mission_phrases # not the default picks
+    assert visit.reload.active?
+
+    # Back on the place page: nothing ticked, and how many the mission needs before going out
+    get place_path(@cafe)
+    assert_select "[data-phrase-picker-kept-value='[]']"
+    assert_select "[data-phrase-picker-target=status]", text: "Choose 3 more before you go."
+  end
+
+  test "with fewer than 3 phrases the mission page can't start listening, and says how many to add" do
+    visit = start_mission
+    visit.change_mission_phrases!([place_phrases(:cafe_order).id, @card.id])
+
+    get mission_visit_path(visit)
+    assert_select ".mission-phrases-title", text: "Your phrases"
+    assert_select ".mission-phrases-needed", text: /Add 1 more phrase to start\./ do
+      assert_select "a[href='#{place_path(@cafe)}']", text: "Choose phrases"
+    end
+    assert_select "form[action='#{ready_visit_path(visit)}'] button[disabled]", text: "I'm here: start listening"
+
+    patch ready_visit_path(visit) # e.g. from another tab, or the practice page's "I'm ready!"
+    assert_redirected_to mission_visit_path(visit)
+    assert_match(/at least 3 phrases/, flash[:alert])
+    assert visit.reload.active?
+
+    visit.change_mission_phrases!([place_phrases(:cafe_order), @for_here, @card].map(&:id))
+    get mission_visit_path(visit)
+    assert_select ".mission-phrases-needed", 0
+    assert_select "form[action='#{ready_visit_path(visit)}'] button:not([disabled])", text: "I'm here: start listening"
+  end
+
+  test "with no phrases chosen the mission page says so" do
+    visit = start_mission
+    visit.change_mission_phrases!([])
+
+    get mission_visit_path(visit)
+    assert_select ".mission-sheet .place-phrases", text: /No phrases chosen yet/
+    assert_select ".mission-phrases-needed", text: /Add 3 more phrases to start/
   end
 
   test "once out listening, the mission's place page can't change its phrases" do
@@ -188,8 +255,10 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select "form#choose-place", 0
     assert_select "[data-controller=phrase-picker]", 0
 
-    patch visit_mission_phrases_path(visit), params: { place_phrase_ids: [place_phrases(:cafe_greeting).id] * 3 }
-    assert_redirected_to place_path(@cafe)
+    ids = [place_phrases(:cafe_greeting), place_phrases(:cafe_order), @for_here].map(&:id)
+    patch visit_mission_phrases_path(visit), as: :turbo_stream, params: { place_phrase_ids: ids }
+    assert_response :conflict # the page reloads, showing the phrases locked
+    assert_no_enqueued_jobs only: MissionTitleJob
     assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
   end
 

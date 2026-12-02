@@ -113,6 +113,40 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
     assert_equal %w[ラテをください いらっしゃいませ], visit.mission_phrases.map(&:japanese)
   end
 
+  test "changing the mission's phrases keeps exactly the place's own ticked phrases, even none" do
+    visit = users(:newcomer).start_mission!(places(:cafe))
+    visit.update!(mission_title: "Order a latte")
+    konbini_line = places(:konbini).place_phrases.create!(position: 1, stage: :ordering, speaker: :customer,
+                                                          japanese: "これください", romaji: "Kore kudasai",
+                                                          english: "This, please")
+
+    assert visit.change_mission_phrases!([place_phrases(:cafe_greeting).id, konbini_line.id])
+    assert_equal ["いらっしゃいませ"], visit.mission_phrases.map(&:japanese)
+    assert_nil visit.reload.mission_title
+
+    visit.change_mission_phrases!([])
+    assert_empty visit.mission_phrases # no default picks once the mission has started
+  end
+
+  test "a mission's phrases can't change once it's out listening" do
+    visit = users(:newcomer).start_mission!(places(:cafe))
+    visit.ready!
+
+    assert_not visit.change_mission_phrases!([])
+    assert_equal 2, visit.mission_phrases.count
+  end
+
+  test "phrases_still_needed: how many more the mission needs to start listening" do
+    visit = users(:newcomer).start_mission!(places(:cafe)) # the cafe's 2 starter phrases
+    assert_equal 1, visit.phrases_still_needed
+
+    visit.change_mission_phrases!([])
+    assert_equal Visit::MISSION_PHRASE_COUNT, visit.phrases_still_needed
+
+    # Visits from before the mission bar have no chosen phrases and aren't held back
+    assert_equal 0, users(:newcomer).visits.create!(place: places(:cafe)).phrases_still_needed
+  end
+
   test "the mission's step follows the visit's status" do
     visit = visits(:konbini_ready)
     assert_equal "Listen", visit.mission_step
