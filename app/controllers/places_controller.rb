@@ -35,6 +35,7 @@ class PlacesController < ApplicationController
     @place.generate_phrases_later
     @generating_phrases = @place.phrases_generating?
     @my_phrases = my_phrases_here
+    #Teammates missing below line
     @study_count = current_user.study_phrases_at(@place).count
   end
 
