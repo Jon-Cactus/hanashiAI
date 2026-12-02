@@ -1,4 +1,4 @@
-<div class="place-card">
+<div class="place-card hover-shadow">
   <div class="place-image-container">
     <%= image_tag(place.image_url.presence || "placeholder.png", alt: place.name, class: "place-bg-image") %>
   </div>
@@ -14,7 +14,7 @@
       </div>
 
       <%= link_to place_path(place) do %>
-        <button type="button" class="view-mission-btn">
+        <button type="button" class="large-navy-btn">
           View mission
         </button>
       <% end %>

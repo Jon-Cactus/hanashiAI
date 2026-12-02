@@ -39,7 +39,7 @@
         <p class="text-muted"><%= pluralize(@missed_count, "card") %> you missed will come back soon.</p>
       <% end %>
       <%= link_to study_path(mode: @mode.presence_in(%w[listen]), more: 1),
-                  class: "btn btn-warning btn-lg w-100 keep-studying-btn" do %>
+                  class: "btn navy-btn keep-studying-btn" do %>
         Keep studying<%= "" if @missed_count.positive? %>
       <% end %>
     </div>

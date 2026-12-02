@@ -9,7 +9,6 @@
   justify-content: space-between;
   align-items: center;
 
-  // Giữ lại transition nếu sau này bạn có thêm hiệu ứng transform/màu sắc khác cho phrase-card
   transition: transform 0.25s ease;
 
   .japanese {
@@ -64,7 +63,7 @@
  .speaker {
    font-size: 12px;
    text-transform: uppercase;
-   color: grey;
+   color: $gray;
    margin-bottom: 2px;
  }
 

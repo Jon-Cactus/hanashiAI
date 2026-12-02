@@ -52,7 +52,7 @@
     <% end %>
   </div>
   <% if @study_count.positive? %>
-    <%= link_to study_place_path(@place), class: "btn btn-outline-warning w-100 mt-3 practise-btn" do %>
+    <%= link_to study_place_path(@place), class: "btn practise-btn mt-3" do %>
       <i class="fa-solid fa-layer-group"></i> Practise these (<%= pluralize(@study_count, "card") %>)
     <% end %>
   <% end %>
