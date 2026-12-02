@@ -92,4 +92,33 @@ class VisitReviewPhrasesTest < ActiveSupport::TestCase
     @visit.complete_review!(rating: "great", used_phrase_ids: [other.id], used_place_phrase_ids: [konbini_line.id])
     assert_empty @visit.used_phrases
   end
+
+  test "keep_place_phrases copies only the place's own starter phrases onto the visit" do
+    visit = users(:newcomer).visits.create!(place: places(:cafe))
+    other_place = places(:konbini).place_phrases.create!(position: 1, stage: :ordering, speaker: :customer,
+                                                         japanese: "これください", romaji: "Kore kudasai",
+                                                         english: "This, please")
+
+    visit.keep_place_phrases([place_phrases(:cafe_greeting).id, other_place.id])
+
+    assert_equal ["いらっしゃいませ"], visit.mission_phrases.map(&:japanese)
+    kept = visit.mission_phrases.first
+    assert kept.prepped?
+    assert kept.staff?
+  end
+
+  test "with no phrases chosen, a place with fewer starter phrases than the count keeps them all" do
+    visit = users(:newcomer).visits.create!(place: places(:cafe))
+    visit.keep_place_phrases([])
+    assert_equal %w[ラテをください いらっしゃいませ], visit.mission_phrases.map(&:japanese)
+  end
+
+  test "the mission's step follows the visit's status" do
+    visit = visits(:konbini_ready)
+    assert_equal "Listen", visit.mission_step
+    visit.active!
+    assert_equal "Get ready", visit.mission_step
+    visit.completed!
+    assert_equal "Feedback", visit.mission_step
+  end
 end

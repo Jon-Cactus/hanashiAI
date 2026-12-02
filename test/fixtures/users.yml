@@ -5,3 +5,8 @@ traveller:
 other_traveller:
   email: other@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
+
+# No visits: no mission yet, so the place page offers "Choose this place"
+newcomer:
+  email: newcomer@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>

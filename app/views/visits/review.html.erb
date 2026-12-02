@@ -1,4 +1,6 @@
 <% content_for :title, "Review: #{@visit.place.name}" %>
+<%# The mission bar's "Finish" saves the review (submits the rating form) %>
+<% content_for :mission_bar_form, "review-form" if finish_in_mission_bar?(@visit) %>
 <div class="app-container review">
   <h2 class="page-title">You went to <%= @visit.place.name %>!</h2>
   <%# 1. How it went: the form, or the XP it earned once submitted %>

@@ -10,11 +10,13 @@ Rails.application.routes.draw do
     resources :visits, only: [:create]
   end
 
-  resources :visits, only: [:index, :show, :update] do # index: the visit history
+  # index: the visit history; destroy: "Swap place" on the mission page
+  resources :visits, only: [:index, :show, :update, :destroy] do
     resources :messages, only: [:create]
     resources :phrases, only: [:create]         # "Add" on a suggested staff phrase
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
     member do
+      get :mission  # the mission bar opened up, while getting ready
       get :review
       get :phrase_suggestions # lazy-loaded into the review page
       patch :ready            # "I'm ready!": practice page -> listening page

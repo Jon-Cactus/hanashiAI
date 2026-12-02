@@ -1,25 +1,58 @@
+// The listening page (visits#show while ready): the mission bar opened up at the Listen step
 .listening {
   min-height: 100vh;
-  background-color: #111;
-  color: white;
+  background-color: $navy-dark;
+  color: $white;
   display: flex;
   flex-direction: column;
-  padding: 24px 16px;
+  gap: 20px;
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
 
-  .listening-text {
-    flex-grow: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 2.5rem;
-    font-weight: bold;
-    margin: 0;
+  > * {
+    width: 100%;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
+  .listening-header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .listening-text {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 1.05rem;
+    color: rgba($white, 0.85);
+  }
+
+  .listening-card {
+    background-color: lighten($navy-dark, 6%);
+    border-radius: 16px;
+    padding: 28px 22px;
+    font-family: $headers-font;
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+
+  // "Interaction over", at the bottom of the screen
   .listening-form {
-    max-width: 480px;
-    width: 100%;
-    margin: 0 auto;
+    margin-top: auto;
+  }
+
+  .listening-done {
+    background-color: $yellow;
+    color: $navy-dark;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+
+    &:hover {
+      background-color: darken($yellow, 5%);
+      color: $navy-dark;
+    }
   }
 }

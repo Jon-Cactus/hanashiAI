@@ -1,7 +1,13 @@
 <% content_for :title, @visit.place.name %>
-<%# ===== LISTENING PAGE (during the visit) ===== %>
+<%# ===== LISTENING PAGE (during the visit): the mission bar opened up at the Listen step ===== %>
+<% content_for :hide_mission_bar, "1" %>
 <div class="listening">
-  <p class="listening-text">You shouldn't be looking at me</p>
+  <header class="listening-header">
+    <%= render "shared/mission_summary", visit: @visit, kicker: "Mission · #{@visit.mission_step}" %>
+    <%= render "shared/mission_steps", visit: @visit %>
+  </header>
+  <p class="listening-text">Put the phone away. You've got this.</p>
+  <div class="listening-card">Enjoy the conversation!</div>
   <%= button_to "Interaction over", complete_visit_path(@visit), method: :patch,
-                class: "btn btn-light btn-lg w-100", form_class: "listening-form" %>
+                class: "btn listening-done w-100", form_class: "listening-form" %>
 </div>

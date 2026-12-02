@@ -64,3 +64,59 @@
    box-shadow: none;
  }
 }
+
+// Starter phrases on the place page, tapped to keep them for the mission (places/_phrase_pick).
+// Only tickable once the phrase-picker controller enables the checkbox (no mission yet).
+.phrase-pick {
+  position: relative; // holds Bootstrap's hidden .btn-check, so ticking a card doesn't scroll the page
+  gap: 10px;
+
+  .phrase-pick-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .check-icon {
+    display: none;
+    flex-shrink: 0;
+    font-size: 24px;
+    color: $light-gray;
+  }
+
+  .btn-check:enabled + .phrase-pick-label {
+    cursor: pointer;
+
+    .check-icon {
+      display: block;
+    }
+  }
+
+  .btn-check:checked + .phrase-pick-label .check-icon {
+    color: $navy;
+  }
+
+  .btn-check:focus-visible + .phrase-pick-label {
+    outline: 3px solid $blue;
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  &.kept {
+    background-color: lighten($yellow, 20%);
+  }
+}
+
+// "Choose 3 or more phrases…" under "Choose this place" and the phrase list's heading
+.choose-hint {
+  margin: 8px 0 0;
+  color: grey;
+  font-size: 0.9rem;
+}
+
+// On a place page while the mission is somewhere else
+.mission-elsewhere {
+  color: $navy;
+}

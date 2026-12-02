@@ -12,7 +12,17 @@ class Visit < ApplicationRecord
   RATING_EMOJIS = { "rough" => "😬", "okay" => "😐", "great" => "😆" }.freeze
   RATING_LABELS = { "rough" => "Nervous", "okay" => "Fine", "great" => "Great" }.freeze
 
+  # The mission bar's steps, in order, one per status. A reviewed visit is no longer a mission.
+  MISSION_STEPS = { "active" => "Get ready", "ready" => "Listen", "completed" => "Feedback" }.freeze
+  # "Choose 3 phrases to keep": choose at least this many, or none to get the default picks
+  MISSION_PHRASE_COUNT = 3
+  # Shown until MissionTitleJob has written the mission's own line (or if the AI was unavailable)
+  DEFAULT_MISSION_TITLE = "Try out your phrases".freeze
+
   scope :reviewed, -> { where.not(reviewed_at: nil) }
+  scope :unreviewed, -> { where(reviewed_at: nil) }
+  # Started with "Choose this place" (User#start_mission!); visits from before the mission bar aren't
+  scope :missions, -> { where(mission: true) }
 
   # Only checked when the user submits the post-visit review
   validates :rating, presence: true, on: :review
@@ -27,6 +37,30 @@ class Visit < ApplicationRecord
 
   def rating_label
     RATING_LABELS[rating]
+  end
+
+  # "Get ready", "Listen" or "Feedback"
+  def mission_step
+    MISSION_STEPS[status]
+  end
+
+  def display_mission_title
+    mission_title.presence || DEFAULT_MISSION_TITLE
+  end
+
+  # The phrases chosen on the place page for this mission, in the place's conversation order
+  def mission_phrases
+    phrases.prepped.order(:created_at, :id)
+  end
+
+  # Copies the chosen starter phrases (PlacePhrase ids; others are ignored) onto the visit as its
+  # prepped phrases, which the review's "Which phrases did you use?" list offers first. None chosen:
+  # the default picks.
+  def keep_place_phrases(place_phrase_ids)
+    chosen = place_phrase_ids.present? ? place.place_phrases.where(id: place_phrase_ids) : default_place_phrases
+    chosen.each do |place_phrase|
+      phrases.create!(place_phrase.slice(:japanese, :romaji, :english, :speaker).merge(source: :prepped))
+    end
   end
 
   # The heard phrases added on the review (suggestions and the chat): also on the study list
@@ -62,6 +96,13 @@ class Visit < ApplicationRecord
   end
 
   private
+
+  # For a user who chose no phrases: the place's ordering and choosing-options lines (the heart of
+  # the conversation), topped up with its first lines if there aren't enough
+  def default_place_phrases
+    starters = place.place_phrases.to_a
+    (starters.select { |phrase| phrase.ordering? || phrase.details? } + starters).uniq.first(MISSION_PHRASE_COUNT)
+  end
 
   # The user's phrases from their other visits to this place
   def earlier_phrases_here

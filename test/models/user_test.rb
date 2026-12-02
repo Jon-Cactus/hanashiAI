@@ -21,4 +21,28 @@ class UserTest < ActiveSupport::TestCase
     history = @user.visit_history
     assert_equal [visits(:cafe_earlier)], history.values.flatten
   end
+
+  test "the current mission is the latest unreviewed mission; unreviewed visits from before missions don't count" do
+    # konbini_ready and cafe_ready: unreviewed, but from before the mission bar
+    assert_nil @user.current_mission
+
+    mission = @user.start_mission!(places(:cafe))
+    assert mission.mission?
+    assert_equal mission, @user.current_mission
+
+    mission.completed!
+    assert_equal mission, @user.current_mission # Feedback is still part of the mission
+
+    mission.complete_review!(rating: "great")
+    assert_nil @user.current_mission
+  end
+
+  test "start_mission! starts nothing while the user is already on a mission" do
+    visit = @user.start_mission!(places(:cafe), [place_phrases(:cafe_order).id])
+    assert visit.active?
+
+    assert_no_difference -> { Visit.count } do
+      assert_nil @user.start_mission!(places(:konbini))
+    end
+  end
 end

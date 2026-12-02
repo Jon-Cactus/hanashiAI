@@ -5,7 +5,7 @@
   <% if phrases.any? %>
     <% phrases.group_by(&:stage).each do |stage, stage_phrases| %>
       <h5 class="phrase-stage"><%= PlacePhrase::STAGE_LABELS[stage] %></h5>
-      <%= render partial: "places/phrase_card", collection: stage_phrases, as: :phrase, locals: { place: place } %>
+      <%= render partial: "places/phrase_pick", collection: stage_phrases, as: :phrase, locals: { place: place } %>
     <% end %>
   <% elsif generating %>
     <%# Same as the review page's "Finding common phrases…" placeholder %>

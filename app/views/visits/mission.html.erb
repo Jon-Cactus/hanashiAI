@@ -1,0 +1,43 @@
+<% content_for :title, "Your mission: #{@visit.place.name}" %>
+<%# This page is the mission bar opened up (Get ready step), so the bar itself isn't shown %>
+<% content_for :hide_mission_bar, "1" %>
+<div class="mission-sheet">
+  <header class="mission-sheet-header">
+    <div class="mission-sheet-top">
+      <span class="mission-label">Your mission</span>
+      <span class="mission-handle" aria-hidden="true"></span>
+      <%# Back to wherever the mission was opened from (the place page if there's no history) %>
+      <%= link_to place_path(@visit.place), class: "mission-close", aria: { label: "Close your mission" },
+                  data: { controller: "history-back", action: "history-back#back" } do %>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      <% end %>
+    </div>
+    <%= render "shared/mission_summary", visit: @visit, kicker: @visit.place.name %>
+    <%= render "shared/mission_steps", visit: @visit %>
+  </header>
+
+  <div class="mission-sheet-body">
+    <%= link_to visit_path(@visit), class: "practice-ai-btn" do %>
+      <span class="practice-ai-icon"><i class="fa-solid fa-person-walking" aria-hidden="true"></i></span>
+      Practice with AI
+    <% end %>
+
+    <h2 class="mission-phrases-title"><%= @phrases.size == 3 ? "Your three phrases" : "Your phrases" %></h2>
+    <div class="place-phrases">
+      <% if @phrases.any? %>
+        <%= render partial: "places/phrase_card", collection: @phrases, as: :phrase, locals: { place: @visit.place } %>
+      <% else %>
+        <p class="text-muted">No phrases for this place yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <footer class="mission-sheet-footer">
+    <%= button_to "I'm here: start listening", ready_visit_path(@visit), method: :patch, class: "btn ready-btn w-100" %>
+    <%= button_to visit_path(@visit), method: :delete, class: "swap-place-btn",
+                  form: { data: { turbo_confirm: "Swap place? Your mission at #{@visit.place.name} " \
+                                                 "and its phrases will be cleared." } } do %>
+      <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Swap place
+    <% end %>
+  </footer>
+</div>

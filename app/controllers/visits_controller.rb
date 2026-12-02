@@ -1,11 +1,34 @@
 class VisitsController < ApplicationController
   before_action :set_visit, except: %i[index create]
 
+  # "Choose this place" on the place page: starts the mission with the phrases chosen there
+  # (at least Visit::MISSION_PHRASE_COUNT, or none for the default picks) and stays on the
+  # place page, with the mission now in the mission bar. One mission at a time.
   def create
     place = Place.find(params[:place_id])
-    visit = current_user.visits.active.find_or_create_by!(place: place)
-    PracticeMessageJob.perform_later(visit) if visit.messages.prep.empty?
-    redirect_to visit_path(visit)
+    ids = Array(params[:place_phrase_ids]).compact_blank.map(&:to_i)
+    return too_few_phrases(place) if ids.size.between?(1, Visit::MISSION_PHRASE_COUNT - 1)
+
+    visit = current_user.start_mission!(place, ids)
+    if visit
+      MissionTitleJob.perform_later(visit)
+      PracticeMessageJob.perform_later(visit) # so "Practice with AI" opens on the staff's first line
+    end
+    redirect_to place_path(place), status: :see_other
+  end
+
+  # The mission bar opened up while getting ready: practice, the chosen phrases, then off to listen.
+  # Later steps have their own pages.
+  def mission
+    return redirect_to(helpers.mission_page_path(@visit)) unless @visit.active?
+
+    @phrases = @visit.mission_phrases
+  end
+
+  # "Swap place" on the mission page: clears the mission (only while getting ready) and back to the map
+  def destroy
+    @visit.destroy if @visit.active?
+    redirect_to places_path, status: :see_other
   end
 
   # The visit history: reviewed visits grouped by place, most recent place first
@@ -72,6 +95,13 @@ class VisitsController < ApplicationController
   end
 
   private
+
+  # The phrase-picker controller stops this on the page; this is for anything that gets past it
+  def too_few_phrases(place)
+    redirect_to place_path(place), status: :see_other,
+                                   alert: "Choose at least #{Visit::MISSION_PHRASE_COUNT} phrases, " \
+                                          "or none and we'll choose for you."
+  end
 
   # Saved: on to the map of nearby places
   def review_saved
