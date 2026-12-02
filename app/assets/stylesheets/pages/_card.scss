@@ -116,6 +116,12 @@
   font-size: 0.9rem;
 }
 
+// "Saving…" / "Saved to your mission." above the phrases while changing them: room kept for one line,
+// so a message appearing never pushes the phrases (and the one just tapped) down
+.mission-phrases-status {
+  min-height: 1.5em;
+}
+
 // On a place page while the mission is somewhere else
 .mission-elsewhere {
   color: $navy;

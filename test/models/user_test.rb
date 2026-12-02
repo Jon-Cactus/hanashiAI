@@ -45,4 +45,17 @@ class UserTest < ActiveSupport::TestCase
       assert_nil @user.start_mission!(places(:konbini))
     end
   end
+
+  test "start_mission! with swap replaces a mission still getting ready elsewhere, and nothing later on" do
+    old = @user.start_mission!(places(:cafe))
+
+    assert_nil @user.start_mission!(places(:cafe), [], swap: true) # same place: nothing to swap
+    swapped = @user.start_mission!(places(:konbini), [], swap: true)
+    assert_equal places(:konbini), swapped.place
+    assert_not Visit.exists?(old.id)
+
+    swapped.ready! # out at the konbini: too late to swap
+    assert_nil @user.start_mission!(places(:cafe), [], swap: true)
+    assert_equal swapped, @user.current_mission
+  end
 end
