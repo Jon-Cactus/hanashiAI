@@ -1,0 +1,28 @@
+# "+" on a practice chat bubble: the line becomes one of the mission's phrases
+# (the visit's "prepped" phrases, shown under "Your phrases" on the mission page)
+class PracticePhrasesController < ApplicationController
+  def create
+    @visit = current_user.visits.find(params[:visit_id]) # other people's visits are a 404
+    @message = @visit.messages.find(params[:message_id])
+
+    # Tapping + twice on the same line doesn't add it twice
+    already_added = @visit.phrases.prepped.exists?(japanese: @message.content)
+    add_phrase unless already_added
+
+    respond_to do |format|
+      format.turbo_stream # renders app/views/practice_phrases/create.turbo_stream.erb (+ becomes ✓)
+      format.html { redirect_to visit_path(@visit) }
+    end
+  end
+
+  private
+
+  def add_phrase
+    phrase = Phrase.new(japanese: @message.content, english: @message.translation, source: :prepped)
+    phrase.visit = @visit
+    phrase.speaker = @message.role == "assistant" ? :staff : :customer
+
+    # The AI fills in the missing lines (romaji, and English or Japanese) in the background
+    PhraseTranslationJob.perform_later(phrase) if phrase.save
+  end
+end
