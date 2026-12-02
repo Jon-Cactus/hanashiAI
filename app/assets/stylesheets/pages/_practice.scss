@@ -89,6 +89,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+
+    .choose {
+      color: grey;
+      font-size: 13px;
+    }
   }
 }
 
@@ -151,4 +156,101 @@
   cursor: pointer;
   text-align: right;   // bottom-right corner of the bubble
   margin-top: 4px;
+}
+
+// The bottom row of a bubble: "+" and the speaker, side by side on the right
+.bubble-actions {
+  display: flex;
+  justify-content: flex-end;         // push them to the right
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+
+  .play-btn {
+    margin-top: 0;                   // already spaced by the row
+  }
+}
+
+// "+" in a bubble: a small orange plus, no button box
+.add-phrase-btn {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  color: $orange;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+// The ✓ that replaces the "+" once the line is added
+.added-phrase {
+  color: green;
+  font-size: 18px;
+}
+
+// The "Speak" bar: looks like one button, holds the mic button + the language toggle
+.speak-bar {
+  display: flex;                     // mic on the left, toggle on the right
+  align-items: center;
+  gap: 8px;
+  background-color: transparent;     // no fill: just a thin navy outline, like the design
+  border: 1.5px solid $navy;
+  border-radius: 12px;               // the same soft corners as the cards
+  padding: 14px 10px 14px 16px;
+
+  &.mic-on {                         // while listening (speech_controller.js adds this class)
+    background-color: red;
+    border-color: red;
+
+    .speak-btn {
+      color: white;                  // navy text on red is hard to read
+    }
+  }
+}
+
+// The mic part: fills the left side, looks like text (no button box)
+.speak-btn {
+  flex: 1;                           // takes all the space the toggle doesn't use
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: transparent;
+  border: none;
+  color: $navy;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: left;
+
+  i {
+    font-size: 28px;                 // a bigger mic icon
+  }
+}
+
+// The light pill on the right, with the 2 languages inside
+.lang-toggle {
+  display: flex;
+  flex-shrink: 0;                    // never squeezed by the long mic text
+  background-color: #eee;            // light grey, so it shows on the light page
+  border-radius: 20px;
+  padding: 3px;
+}
+
+.lang-btn {
+  border: none;
+  background-color: transparent;
+  color: grey;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 13px;
+
+  &.active {                         // the chosen language (speech_controller.js#choose)
+    background-color: #555;          // a dark grey pill
+    color: white;
+  }
+}
+// "Customize responses" toggle: small, grey, centered, like the design
+.customize-link{
+  color: grey;
+  font-size: 14px;
+  align-self: center;
+  text-decoration: none;  // .practice-bottom is a flex column: center just this item
 }

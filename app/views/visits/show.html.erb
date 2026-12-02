@@ -17,18 +17,44 @@
     </div>
     <%# White area: input, choices, ready button %>
     <div class="practice-bottom">
+      <h3 class="mb-0">Quick Responses</h3>
+      <p class="choose">Choose one</p>
       <div id="practice-choices">
         <%= render "messages/choices", visit: @visit, choices: @choices %>
       </div>
-      <%# A 4th "choice": type what you want in English, the AI turns it into Japanese choices %>
-      <%= form_with url: wish_visit_path(@visit), class: "choice-row wish-row" do |f| %>
-        <%= f.text_field :wish, class: "wish-input", maxlength: 100, required: true,
-                                placeholder: "Something else?" %>
-        <%= f.button type: "submit", class: "play-btn wish-send" do %>
-          <i class="fa-solid fa-paper-plane"></i>
+      <%# Opens/closes the input below (Bootstrap collapse, like the navbar menu) %>
+      <button type="button" class="btn btn-link customize-link" data-bs-toggle="collapse"
+              data-bs-target="#customize-responses" aria-expanded="false" aria-controls="customize-responses">
+        <i class="fa-solid fa-sliders"></i> Customize responses
+      </button>
+      <%# Hidden until "Customize responses" is clicked %>
+      <div class="collapse" id="customize-responses">
+        <%# A 4th "choice": type what you want in English, the AI turns it into Japanese choices %>
+        <%= form_with url: wish_visit_path(@visit), class: "choice-row wish-row" do |f| %>
+          <%= f.text_field :wish, class: "wish-input", maxlength: 100, required: true,
+                                  placeholder: "Something else?" %>
+          <%= f.button type: "submit", class: "play-btn wish-send" do %>
+            <i class="fa-solid fa-paper-plane"></i>
+          <% end %>
         <% end %>
+      </div>
+      <%# Mic: say it out loud, it's sent as your message (the same as tapping a choice) %>
+      <%= form_with url: visit_messages_path(@visit), data: { controller: "speech", speech_lang_value: "ja-JP" } do |f| %>
+        <%= f.hidden_field :content, data: { speech_target: "content" } %>
+        <%# Looks like one button, but it's a bar holding 2 things: a button can't contain buttons %>
+        <div class="speak-bar" data-speech-target="bar">
+          <button type="button" class="speak-btn" data-action="click->speech#listen">
+            <i class="fa-solid fa-microphone"></i> Speak your own response
+          </button>
+          <%# Pick the language once; the mic uses it %>
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn active" data-speech-target="langButton"
+                    data-action="click->speech#choose" data-speech-lang-param="ja-JP">日本語</button>
+            <button type="button" class="lang-btn" data-speech-target="langButton"
+                    data-action="click->speech#choose" data-speech-lang-param="en-US">English</button>
+          </div>
+        </div>
       <% end %>
-      <%= button_to "I'm ready!", ready_visit_path(@visit), method: :patch, class: "btn ready-btn w-100" %>
     </div>
   </div>
 <% else %>

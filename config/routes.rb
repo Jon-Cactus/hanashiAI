@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     resource :mission_phrases, only: [:update]  # "Update my phrases" on the mission's place page
     resource :recording, only: [:create]        # the listening page's record button: stop -> review
     resource :feedback, only: [:create]         # "Try again" / "Get feedback" on the AI's feedback
+    resources :practice_phrases, only: [:create] # "+" on a practice chat bubble: add it to the mission
     member do
       get :mission  # the mission bar opened up, while getting ready
       get :review   # the AI's feedback and the review, one page
