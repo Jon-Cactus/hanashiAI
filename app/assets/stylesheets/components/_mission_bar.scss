@@ -1,0 +1,228 @@
+// The mission bar (shared/_mission_bar), fixed to the bottom of every page for signed-in users,
+// and the pieces it shares with the pages it opens (the mission page and the listening page):
+// the step tracker (shared/_mission_steps) and the summary (shared/_mission_summary).
+
+// Room left under each page so the bar never covers the end of it. The mission-bar controller
+// sets --mission-bar-height to the bar's real height (it grows with larger text settings); until
+// then, $mission-bar-space: the tallest the bar gets at normal text size (about 135px, with the
+// mission's line at its two-line limit) plus the iPhone home bar.
+$mission-bar-space: calc(150px + env(safe-area-inset-bottom));
+
+body.has-mission-bar {
+  padding-bottom: calc(var(--mission-bar-height, #{$mission-bar-space}) + 16px);
+
+  // Flash messages float above the bar instead of on it
+  .alert {
+    bottom: calc(var(--mission-bar-height, #{$mission-bar-space}) + 16px);
+  }
+}
+
+.mission-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1020; // over the page, under Bootstrap's dropdowns and modals
+  background-color: $navy-dark;
+  color: $white;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+
+  .mission-bar-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mission-handle {
+    align-self: center;
+  }
+}
+
+.mission-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// The drag-handle look at the top of the bar and the mission page (decoration only)
+.mission-handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: $light-navy;
+}
+
+// Get ready → Listen → Feedback: done steps in yellow with a tick, the current one in white
+.mission-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+
+  .mission-step {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  // Eased, so the step ticked by "Finish" (mission_bar_controller.js) visibly turns yellow
+  .mission-step-bar {
+    height: 4px;
+    border-radius: 2px;
+    background-color: $light-navy;
+    transition: background-color 0.3s ease;
+  }
+
+  .mission-step-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba($white, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.3s ease;
+
+    .fa-check {
+      display: none; // every step has its tick; only done steps show it
+    }
+  }
+
+  .done {
+    .mission-step-bar { background-color: $yellow; }
+    .mission-step-label { color: $yellow; }
+    .mission-step-label .fa-check { display: inline-block; }
+  }
+
+  .current {
+    .mission-step-bar { background-color: $white; }
+    .mission-step-label { color: $white; font-weight: 700; }
+  }
+}
+
+// Place picture + small line + the mission's line
+.mission-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mission-thumb {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: $yellow;
+  color: $navy-dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // No mission yet: an empty, dashed slot
+  &.empty {
+    background-color: transparent;
+    border: 2px dashed rgba($white, 0.35);
+    color: rgba($white, 0.6);
+  }
+}
+
+.mission-text {
+  min-width: 0;
+}
+
+.mission-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: $yellow;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mission-title {
+  font-family: $headers-font;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+// The empty bar's two lines: quieter than a real mission's
+.mission-thumb.empty + .mission-text .mission-kicker {
+  color: rgba($white, 0.6);
+  font-weight: 400;
+}
+
+.mission-bar-empty-text {
+  font-family: $headers-font;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+// In the bar, a long mission line stops at two lines (…) so the bar stays short; the mission
+// page and the listening page show it whole
+.mission-bar {
+  .mission-title,
+  .mission-bar-empty-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mission-bar-expand {
+  color: rgba($white, 0.7);
+  padding: 4px;
+  flex-shrink: 0;
+
+  &:hover {
+    color: $white;
+  }
+}
+
+// Open / Finish
+.mission-bar-btn {
+  flex-shrink: 0;
+  background-color: $yellow;
+  color: $navy-dark;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  i {
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  &:hover {
+    background-color: darken($yellow, 6%);
+    color: $navy-dark;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 2px;
+  }
+}

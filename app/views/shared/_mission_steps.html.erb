@@ -1,0 +1,15 @@
+<%# The mission's step tracker: Get ready → Listen → Feedback (see Visit::MISSION_STEPS). Locals: visit
+    Every step has its tick, shown once the step is .done: the mission-bar controller ticks the
+    current step (currentStep target) when "Finish" has saved the review. %>
+<ol class="mission-steps" aria-label="Mission steps">
+  <% mission_steps(visit).each do |label, state| %>
+    <%= tag.li class: ["mission-step", state], aria: { current: ("step" if state == :current) },
+               data: { mission_bar_target: ("currentStep" if state == :current) } do %>
+      <span class="mission-step-bar" aria-hidden="true"></span>
+      <span class="mission-step-label">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        <%= label %>
+      </span>
+    <% end %>
+  <% end %>
+</ol>

@@ -1,6 +1,10 @@
 <%# Bottom of the review page. Locals: visit %>
-<section id="review-actions" class="<%= visit.reviewed? ? "mb-5" : "review-actions-sticky" %>">
-  <% if visit.reviewed? %>
+<%# For the current mission, the mission bar's "Finish" saves the review instead of "Done" %>
+<% finish_in_bar = finish_in_mission_bar?(visit) %>
+<section id="review-actions" class="<%= visit.reviewed? ? "mb-5" : ("review-actions-sticky" unless finish_in_bar) %>">
+  <% if finish_in_bar %>
+    <%# Empty, but kept: visits/update.turbo_stream.erb replaces it %>
+  <% elsif visit.reviewed? %>
     <p class="text-center fs-5 mb-3">
       <i class="fa-solid fa-circle-check text-warning"></i> Visit saved
     </p>

@@ -13,6 +13,25 @@ class User < ApplicationRecord
     visits.reviewed.includes(:place).order(reviewed_at: :desc, id: :desc).group_by(&:place)
   end
 
+  # The mission in the mission bar: the latest mission not reviewed yet (Get ready, Listen or
+  # Feedback), or nil. Unreviewed visits from before the mission bar never show up here.
+  def current_mission
+    visits.missions.unreviewed.includes(:place).order(created_at: :desc, id: :desc).first
+  end
+
+  # "Choose this place": starts a mission at the place with the chosen starter phrases (PlacePhrase
+  # ids; none for the default picks). Returns nil, starting nothing, if the user is already on a
+  # mission. The lock stops a double tap starting two.
+  def start_mission!(place, place_phrase_ids = [])
+    with_lock do
+      next if current_mission
+
+      visit = visits.create!(place: place, mission: true)
+      visit.keep_place_phrases(place_phrase_ids)
+      visit
+    end
+  end
+
   def study_phrases
     Phrase.study_list_for(self)
   end

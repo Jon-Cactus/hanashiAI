@@ -184,7 +184,7 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to visit_path(@visit)
     assert @visit.reload.ready?
     follow_redirect!
-    assert_select ".listening-text", text: "You shouldn't be looking at me"
+    assert_select ".listening-text", text: "Put the phone away. You've got this."
     assert_select "form[action='#{complete_visit_path(@visit)}']"
   end
 

@@ -1,0 +1,42 @@
+<%# The mission bar: fixed to the bottom of every page for signed-in users (MissionHelper#mission_bar?).
+    Empty until a place is chosen, then the mission's step and a button to open the step's page.
+    Locals: visit (the current mission, or nil) %>
+<%# mission-bar controller: on the review page, ticks Feedback once "Finish" has saved, before the next page %>
+<aside class="mission-bar" id="mission-bar" aria-label="Your mission"
+       data-controller="mission-bar"
+       data-action="turbo:submit-end@document->mission-bar#finished
+                    turbo:before-render@document->mission-bar#holdRender">
+  <div class="mission-bar-inner">
+    <% if visit %>
+      <span class="mission-handle" aria-hidden="true"></span>
+      <%= render "shared/mission_steps", visit: visit %>
+      <div class="mission-bar-row">
+        <%= render "shared/mission_summary", visit: visit, kicker: "#{visit.place.name} · #{visit.mission_step}" %>
+        <% if content_for?(:mission_bar_form) %>
+          <%# On the mission's review page: saves the review (the page's own "Done" isn't shown) %>
+          <%= button_tag type: :submit, form: content_for(:mission_bar_form), class: "mission-bar-btn",
+                         data: { turbo_submits_with: "Saving…", mission_bar_target: "finish" } do %>
+            Finish <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          <% end %>
+        <% else %>
+          <%= link_to mission_page_path(visit), class: "mission-bar-expand", tabindex: -1, aria: { hidden: true } do %>
+            <i class="fa-solid fa-chevron-up"></i>
+          <% end %>
+          <%= link_to mission_page_path(visit), class: "mission-bar-btn" do %>
+            <%= visit.completed? ? "Finish" : "Open" %> <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mission-bar-row">
+        <div class="mission-summary">
+          <div class="mission-thumb empty"><i class="fa-regular fa-flag" aria-hidden="true"></i></div>
+          <div class="mission-text">
+            <div class="mission-kicker">No mission yet</div>
+            <div class="mission-bar-empty-text">Your mission will wait for you here</div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</aside>

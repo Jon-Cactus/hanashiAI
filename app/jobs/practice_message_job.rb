@@ -2,6 +2,8 @@ class PracticeMessageJob < ApplicationJob
   include PracticePrompts
 
   queue_as :default
+  # The user swapped place (deleting the visit) before the job ran
+  discard_on ActiveJob::DeserializationError
 
   def perform(visit, wish = nil)
     @visit = visit

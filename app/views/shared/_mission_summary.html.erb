@@ -1,0 +1,17 @@
+<%# The mission at a glance: the place's picture, a small line, and the mission's line.
+    Locals: visit, kicker (the small line) %>
+<%# The mission's line is written by MissionTitleJob just after the place is chosen; it arrives here %>
+<%= turbo_stream_from visit, :mission if visit.mission_title.blank? %>
+<div class="mission-summary">
+  <div class="mission-thumb">
+    <% if visit.place.image_url.present? %>
+      <%= image_tag visit.place.image_url, alt: "" %>
+    <% else %>
+      <i class="fa-regular fa-flag" aria-hidden="true"></i>
+    <% end %>
+  </div>
+  <div class="mission-text">
+    <div class="mission-kicker"><%= kicker %></div>
+    <div class="mission-title"><%= visit.display_mission_title %></div>
+  </div>
+</div>

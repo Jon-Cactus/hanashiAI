@@ -19,8 +19,9 @@
     <%= javascript_include_tag "https://maps.googleapis.com/maps/api/js?libraries=places&key=#{ENV['GOOGLE_API_BROWSER_KEY']}" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body><%= render "shared/navbar" %>
+  <body class="<%= "has-mission-bar" if mission_bar? %>"><%= render "shared/navbar" %>
     <%= render "shared/flashes" %>
     <%= yield %>
+    <%= render "shared/mission_bar", visit: current_mission if mission_bar? %>
   </body>
 </html>

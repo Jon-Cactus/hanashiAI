@@ -7,9 +7,29 @@
     </div>
   </div>
 </div>
-<div class="container">
-  <div class="d-flex justify-content-center">
-    <%= button_to "Let's go!", place_visits_path(@place), class: "navy-btn mt-3" %>
+<%# No mission yet: choose phrases below, then "Choose this place" (the phrase-picker controller). %>
+<%# Already on a mission: it's in the mission bar, so no button (one mission at a time). %>
+<% mission = current_mission %>
+<% choosing = mission.nil? %>
+<%= tag.div class: "container",
+            data: (choosing ? { controller: "phrase-picker", action: "change->phrase-picker#update",
+                                phrase_picker_min_value: Visit::MISSION_PHRASE_COUNT } : {}) do %>
+  <div class="d-flex flex-column align-items-center text-center">
+    <% if choosing %>
+      <%# The phrase checkboxes below belong to this form (form="choose-place") %>
+      <%= form_with url: place_visits_path(@place), id: "choose-place" do |f| %>
+        <%= f.button "Choose this place", type: :submit, class: "navy-btn mt-3",
+                                          data: { phrase_picker_target: "submit" } %>
+      <% end %>
+      <p class="choose-hint" data-phrase-picker-target="count">
+        Choose <%= Visit::MISSION_PHRASE_COUNT %> or more phrases to keep, or none and we'll choose for you.
+      </p>
+    <% elsif mission.place_id != @place.id %>
+      <p class="mission-elsewhere mt-3">
+        You're already on a mission at <%= link_to mission.place.name, place_path(mission.place) %>.
+        <%= mission.active? ? "Open it and tap Swap place to choose this place instead." : "Finish it to choose this place." %>
+      </p>
+    <% end %>
   </div>
 
   <% if @study_count.positive? %>
@@ -24,7 +44,13 @@
       <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase, locals: { place: @place } %>
     </div>
   <% end %>
+  <% if choosing %>
+    <h2 class="mt-4">Choose <%= Visit::MISSION_PHRASE_COUNT %> phrases to keep</h2>
+    <p class="choose-hint" data-phrase-picker-target="count">
+      Choose <%= Visit::MISSION_PHRASE_COUNT %> or more phrases to keep, or none and we'll choose for you.
+    </p>
+  <% end %>
   <%# Phrases generated in the background arrive here from PlacePhrasesJob %>
   <%= turbo_stream_from @place, :phrases %>
   <%= render "places/phrases", place: @place, generating: @generating_phrases %>
-</div>
+<% end %>
