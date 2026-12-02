@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     resources :phrases, only: [:create]         # "Add" on a suggested staff phrase
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
     resource :mission_phrases, only: [:update]  # "Update my phrases" on the mission's place page
+    resources :practice_phrases, only: [:create] # "+" on a practice chat bubble: add it to the mission
     member do
       get :mission  # the mission bar opened up, while getting ready
       get :review

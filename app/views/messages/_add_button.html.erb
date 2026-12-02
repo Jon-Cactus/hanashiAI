@@ -1,0 +1,8 @@
+<%# "+" in a chat bubble: adds this line to the mission's phrases. Locals: message %>
+<%# The id lets create.turbo_stream.erb find this exact button and swap it for a ✓ %>
+<div id="<%= dom_id(message, :add) %>">
+  <%= button_to visit_practice_phrases_path(message.visit), params: { message_id: message.id },
+                class: "add-phrase-btn", title: "Add to my phrases" do %>
+    <i class="fa-solid fa-plus"></i>
+  <% end %>
+</div>
