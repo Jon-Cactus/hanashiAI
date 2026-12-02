@@ -1,5 +1,6 @@
 class Visit < ApplicationRecord
   include MissionPhrases # the phrases chosen on the place page
+  include VisitFeedback  # the listening page's recording and the AI's feedback on the review
 
   belongs_to :user
   belongs_to :place
@@ -61,50 +62,18 @@ class Visit < ApplicationRecord
     phrases.heard.order(:created_at)
   end
 
-  # The review page's "Which phrases did you use?" list: this visit's phrases, then the
-  # user's phrases from earlier visits here, then the place's starter phrases (PlacePhrase).
-  # Each Japanese text appears once (exact match), the first one found winning.
-  def review_phrase_choices
-    candidates = phrases.order(:created_at).to_a +
-                 earlier_phrases_here.order(:created_at).to_a +
-                 place.place_phrases.to_a
-    seen = Set.new
-    candidates.select { |phrase| phrase.japanese.blank? || seen.add?(phrase.japanese) }
-  end
-
-  # Saves the rating and the phrases used, all or nothing; puts the visit in the user's
-  # history. Returns false if this visit was already reviewed.
-  def complete_review!(rating:, used_phrase_ids: [], used_place_phrase_ids: [])
+  # Saves "How did it go?" and puts the visit in the user's history. The phrases used come from
+  # the recording (VisitFeedback#save_feedback!), not from the review. Returns false if this visit
+  # was already reviewed.
+  def complete_review!(rating:)
     with_lock do
       return false if reviewed?
 
       self.rating = rating.presence
-      validate!(:review) # check the rating before saving any phrases
-
-      record_used_phrases(used_phrase_ids, used_place_phrase_ids)
+      validate!(:review) # before reviewed_at is set, so a page re-showing the form doesn't see it reviewed
       self.reviewed_at = Time.current
       self.status = :completed
       save!(context: :review)
-    end
-  end
-
-  private
-
-  # The user's phrases from their other visits to this place
-  def earlier_phrases_here
-    Phrase.for_user_at(user, place).where.not(visit_id: id)
-  end
-
-  # Copies the ticked phrases' text onto the visit. Only phrases offered in the list count:
-  # anything else (other places, other users) is ignored.
-  def record_used_phrases(phrase_ids, place_phrase_ids)
-    phrase_ids = phrase_ids.map(&:to_i)
-    place_phrase_ids = place_phrase_ids.map(&:to_i)
-    review_phrase_choices.each do |phrase|
-      ticked = phrase.is_a?(PlacePhrase) ? place_phrase_ids : phrase_ids
-      next unless ticked.include?(phrase.id)
-
-      used_phrases.create!(phrase.slice(:japanese, :romaji, :english, :speaker))
     end
   end
 end

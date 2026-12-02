@@ -1,0 +1,26 @@
+<%# The phrases chosen for the mission, each marked Used / Not used once the feedback has looked
+    for them in the recording (its phrases used, matched on exact Japanese). Locals: visit
+    VisitFeedbackJob replaces it once the feedback is written %>
+<div id="visit-chosen-phrases">
+  <% chosen = visit.mission_phrases.to_a %>
+  <% if chosen.any? %>
+    <h5 class="feedback-heading">Phrases you chose</h5>
+    <% used = visit.used_phrases.pluck(:japanese) if visit.feedback_ready? && visit.recording.attached? %>
+    <% chosen.each do |phrase| %>
+      <div class="phrase-card chosen-phrase">
+        <div class="phrase-text">
+          <div class="japanese"><%= phrase.japanese %></div>
+          <div class="romaji"><%= phrase.romaji %></div>
+          <div class="english"><%= phrase.english %></div>
+        </div>
+        <% if used %>
+          <% if used.include?(phrase.japanese) %>
+            <span class="chosen-badge used"><i class="fa-solid fa-check" aria-hidden="true"></i> Used</span>
+          <% else %>
+            <span class="chosen-badge">Not used</span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

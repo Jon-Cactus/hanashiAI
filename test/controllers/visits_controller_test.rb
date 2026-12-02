@@ -3,6 +3,7 @@ require "test_helper"
 class VisitsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
   include RubyLLM::TestHelper
+  include ActiveJob::TestHelper
 
   setup do
     @user = users(:traveller)
@@ -10,7 +11,23 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  test "review page has the emoji rating, the phrases list, the suggestions frame and the chat" do
+  # The feedback as VisitFeedbackJob saves it
+  def give_feedback(visit, **changes)
+    visit.update!(status: :completed, feedback_status: :pending)
+    visit.save_feedback!({
+      summary: "You ordered your latte smoothly.", went_well: ["You greeted the staff"],
+      to_improve: ["Say 袋は大丈夫です to turn down a bag"],
+      conversation: [{ speaker: "staff", japanese: "いらっしゃいませ", english: "Welcome" },
+                     { speaker: "traveller", japanese: "ホットでお願いします", english: "Hot, please" }],
+      phrases_used: [{ japanese: "ホットでお願いします", romaji: "Hotto de onegaishimasu", english: "Hot, please" }],
+      study_phrases: [{ japanese: "店内でお召し上がりですか？", romaji: "Tennai de omeshiagari desu ka?",
+                        english: "Is that for here?" },
+                      { japanese: "袋はご利用ですか？", romaji: "Fukuro wa goriyou desu ka?",
+                        english: "Would you like a bag?" }]
+    }.merge(changes))
+  end
+
+  test "review page: the emoji rating, the feedback, the conversation, the prep, the study picks and the chat" do
     get review_visit_path(@visit)
     assert_response :success
     assert_select "input[type=radio][name='visit[rating]']", 3
@@ -18,18 +35,82 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "label[for='rating_rough'] .rating-emoji", text: "😬"
     assert_select "label[for='rating_okay'] .rating-emoji", text: "😐"
     assert_select "label[for='rating_great'] .rating-emoji", text: "😆"
-    assert_select "input[type=checkbox][value='#{phrases(:konbini_phrase_0).id}']"
-    assert_select "turbo-frame#phrase-suggestions[src='#{phrase_suggestions_visit_path(@visit)}']"
+    assert_select "#review-form input[type=checkbox]", 0 # no "Which phrases did you use?": the recording says
+    assert_select "body", text: /Which phrases did you use/, count: 0
+    %w[feedback conversation prep study chat].each { |id| assert_select "section##{id}" }
+    assert_select "#feedback #visit-feedback"
+    assert_select "#conversation #visit-conversation"
+    assert_select "#study #study-picks"
+    assert_select "turbo-cable-stream-source", 2 # the feedback's and the chat's
     assert_select "form#chat-form[action='#{visit_review_messages_path(@visit)}']"
   end
 
-  test "submitting the review saves the rating and used phrases and goes on to the places map" do
-    patch visit_path(@visit), params: { visit: { rating: "great", used_phrase_ids: [phrases(:konbini_phrase_0).id] } }
+  test "while the feedback is written, the page says so and waits for it" do
+    @visit.update!(status: :completed, feedback_status: :processing)
+    get review_visit_path(@visit)
+
+    assert_select "#visit-feedback", text: /Looking over your practice/
+    assert_select "#visit-conversation", text: /didn't record this visit/
+    assert_select "#study-picks", text: /Picking phrases/
+
+    @visit.update!(recording: recording_upload)
+    get review_visit_path(@visit)
+    assert_select "#visit-feedback", text: /Listening back to your conversation/
+    assert_select "#visit-conversation", text: /Writing out what was said/
+    assert_select "#conversation audio.visit-recording[src]"
+  end
+
+  test "the written feedback: how it went, the conversation, the chosen phrases used or not, phrases to add" do
+    visit = visits(:cafe_ready)
+    visit.update!(recording: recording_upload)
+    visit.phrases.where(id: phrases(:cafe_hot)).update_all(source: Phrase.sources[:prepped])
+    give_feedback(visit)
+
+    get review_visit_path(visit)
+
+    assert_select "#visit-feedback .feedback-summary", text: "You ordered your latte smoothly."
+    assert_select "#visit-feedback .went-well li", text: "You greeted the staff"
+    assert_select "#visit-feedback .to-improve li", text: /袋は大丈夫です/
+    assert_select "#visit-conversation .conversation-line.from-staff .japanese", text: "いらっしゃいませ"
+    assert_select "#visit-conversation .conversation-line.from-you .japanese", text: "ホットでお願いします"
+    assert_select "#visit-chosen-phrases .chosen-phrase", 1
+    assert_select "#visit-chosen-phrases .chosen-phrase .chosen-badge.used", text: /Used/
+    assert_select "#study-picks #suggestion_0 form[action='#{visit_phrases_path(visit)}']"
+    assert_select "#study-picks #suggestion_1 .added" # 袋はご利用ですか？ is already a heard phrase
+  end
+
+  test "a chosen phrase the recording didn't catch is marked Not used" do
+    visit = visits(:cafe_ready)
+    visit.update!(recording: recording_upload)
+    visit.phrases.where(id: phrases(:cafe_hot)).update_all(source: Phrase.sources[:prepped])
+    give_feedback(visit, phrases_used: [])
+
+    get review_visit_path(visit)
+    assert_select "#visit-chosen-phrases .chosen-badge", text: "Not used"
+  end
+
+  test "the prep shows what the user typed in practice and the practice chat" do
+    @visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ", translation: "Welcome")
+    @visit.messages.wish.create!(role: "user", content: "I want it iced")
+    get review_visit_path(@visit)
+
+    assert_select "#prep .practice-wishes li", text: "“I want it iced”"
+    assert_select "#prep details.practice-log .conversation-line.from-staff .english", text: "Welcome"
+  end
+
+  test "failed feedback offers Try again" do
+    @visit.update!(status: :completed, feedback_status: :failed)
+    get review_visit_path(@visit)
+
+    assert_select "#visit-feedback form[action='#{visit_feedback_path(@visit)}'] button", text: /Try again/
+  end
+
+  test "submitting the review saves the rating and goes on to the places map" do
+    patch visit_path(@visit), params: { visit: { rating: "great" } }
 
     assert_redirected_to places_path
     assert @visit.reload.completed?
     assert @visit.great?
-    assert_equal ["フレーズ0"], @visit.used_phrases.pluck(:japanese)
   end
 
   test "after reviewing, the chosen emoji replaces the form and the chat stays" do
@@ -42,14 +123,12 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#chat-form"
   end
 
-  test "a review without a rating re-renders the form, keeping the ticks" do
-    ticked = phrases(:konbini_phrase_0).id
-    patch visit_path(@visit), params: { visit: { used_phrase_ids: [ticked] } }
+  test "a review without a rating re-renders the form" do
+    patch visit_path(@visit), params: { visit: { rating: "" } }
 
     assert_response :unprocessable_entity
     assert_not @visit.reload.reviewed?
     assert_select "#rating", text: /Please choose how it went/
-    assert_select "input[type=checkbox][value='#{ticked}'][checked]"
   end
 
   test "the save button sits at the bottom, under the chat, and submits the rating form" do
@@ -91,49 +170,35 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".chat-bubble", text: /Prep chat message/, count: 0
   end
 
-  test "the review list scrolls and includes the place's key phrases, which can be ticked as used" do
+  test "the visit details show the emoji, the feedback, the recording, the phrases used and the phrases added" do
     visit = visits(:cafe_ready)
-    get review_visit_path(visit)
-    assert_select ".phrase-choices input[name='visit[used_place_phrase_ids][]'][value='#{place_phrases(:cafe_greeting).id}']"
-
-    patch visit_path(visit), params: { visit: { rating: "great",
-                                                used_place_phrase_ids: [place_phrases(:cafe_greeting).id] } }
-    assert_nil visit.phrases.find_by(japanese: "いらっしゃいませ") # recorded as used, not saved as a phrase
-    assert_equal ["いらっしゃいませ"], visit.used_phrases.pluck(:japanese)
-  end
-
-  test "phrase suggestions come from the AI with Add buttons" do
-    stub_replies({ phrases: [{ japanese: "温めますか？", romaji: "Atatamemasu ka?", english: "Shall I heat it up?" },
-                             { japanese: "フレーズ0", romaji: "Fureezu 0", english: "Phrase 0" }] }.to_json)
-
-    get phrase_suggestions_visit_path(@visit)
-
-    assert_response :success
-    assert_select "turbo-frame#phrase-suggestions"
-    assert_select "#suggestion_0 form[action='#{visit_phrases_path(@visit)}']"
-    assert_select "#suggestion_1 .added" # フレーズ0 is already one of this visit's phrases
-  end
-
-  test "suggestions degrade gracefully when the AI is unavailable" do
-    stub_replies RubyLLM::ServerError.new("down")
-    get phrase_suggestions_visit_path(@visit)
-    assert_response :success
-    assert_select "turbo-frame#phrase-suggestions p", text: /aren't available/
-  end
-
-  test "the visit details show the emoji, the phrases used and the phrases added" do
-    visit = visits(:cafe_ready)
-    visit.complete_review!(rating: "great", used_phrase_ids: [phrases(:cafe_hot).id])
+    visit.update!(recording: recording_upload)
+    give_feedback(visit)
+    visit.complete_review!(rating: "great")
     get visit_path(visit)
 
     assert_select ".rating-saved .rating-emoji", text: "😆"
-    assert_select "h4:contains('Phrases you used') + .phrase-card .english", text: "Hot, please"
+    assert_select "#visit-feedback .feedback-summary", text: "You ordered your latte smoothly."
+    assert_select "audio.visit-recording[src][data-controller=audio-duration]"
+    assert_select "#visit-conversation .conversation-line", 2
+    assert_select "turbo-cable-stream-source"
+    assert_select "#visit-used-phrases h4:contains('Phrases you used') + .phrase-card .english", text: "Hot, please"
     assert_select ".phrase-card .english", text: "Would you like a bag?" # heard_phrase: added
     assert_select ".phrase-card .english", text: "Is this seat free?", count: 0 # manual, not used
     assert_select "a[href='#{study_path}']"
     assert_select "a[href='#{visits_path}']"
     assert_select ".added-phrase a[href='#{edit_phrase_path(phrases(:heard_phrase))}']"
     assert_select ".added-phrase form[action='#{phrase_path(phrases(:heard_phrase))}'][data-turbo-confirm]"
+    assert_select "a[href='#{review_visit_path(visit, anchor: 'study')}']", text: "Add phrases you heard"
+  end
+
+  test "the visit details of a visit without recording or feedback" do
+    @visit.complete_review!(rating: "okay")
+    get visit_path(@visit)
+
+    assert_select "audio", 0
+    assert_select "#visit-feedback form[action='#{visit_feedback_path(@visit)}'] button", text: /Get feedback/
+    assert_select "#visit-used-phrases", text: /Record your visit to see which phrases you used/
   end
 
   test "the visit history groups visits by place, the latest place first, each linking to its details" do
@@ -151,8 +216,10 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
 
   test "history cards show how many phrases were used and added" do
     visit = visits(:cafe_ready)
-    visit.complete_review!(rating: "okay",
-                           used_phrase_ids: [phrases(:cafe_hot).id, phrases(:manual_phrase).id])
+    visit.update!(recording: recording_upload)
+    give_feedback(visit, phrases_used: [{ japanese: "ラテ", romaji: "Rate", english: "Latte" },
+                                        { japanese: "ホット", romaji: "Hotto", english: "Hot" }])
+    visit.complete_review!(rating: "okay")
     get visits_path
 
     assert_select "a.history-card[href='#{visit_path(visit)}'] .history-summary", text: /2 used · 1 added/
@@ -184,15 +251,36 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to visit_path(@visit)
     assert @visit.reload.ready?
     follow_redirect!
-    assert_select ".listening-text", text: "Put the phone away. You've got this."
-    assert_select "form[action='#{complete_visit_path(@visit)}']"
+    assert_select ".listening[data-controller=recorder][data-state=idle]"
+    assert_select ".listening[data-recorder-url-value='#{visit_recording_path(@visit)}']"
+    assert_select "button.record-btn[data-action='recorder#toggle']"
+    assert_select ".record-title", text: /Record your conversation/
+    assert_select "form[action='#{complete_visit_path(@visit)}'] button", text: "Finish without recording"
   end
 
-  test "Interaction over completes the visit and goes to the review" do
-    patch complete_visit_path(@visit)
+  test "Finish without recording completes the visit, asks for feedback on the practice and goes to the review" do
+    assert_enqueued_with(job: VisitFeedbackJob, args: [@visit]) { patch complete_visit_path(@visit) }
 
     assert_redirected_to review_visit_path(@visit)
     assert @visit.reload.completed?
+    assert @visit.feedback_pending?
+    assert_not @visit.recording.attached?
+  end
+
+  test "Finish without recording twice asks for feedback once" do
+    patch complete_visit_path(@visit)
+    assert_no_enqueued_jobs(only: VisitFeedbackJob) { patch complete_visit_path(@visit) }
+    assert_redirected_to review_visit_path(@visit)
+  end
+
+  test "what the user types into Something else? is kept for the feedback, not the practice chat" do
+    @visit.active!
+    assert_enqueued_with(job: PracticeMessageJob, args: [@visit, "I want it iced"]) do
+      post wish_visit_path(@visit), params: { wish: "  I want it iced " }, as: :turbo_stream
+    end
+
+    assert_equal [["user", "I want it iced"]], @visit.messages.wish.pluck(:role, :content)
+    assert_empty @visit.messages.prep
   end
 
   test "another user's visit can't be marked ready or completed" do

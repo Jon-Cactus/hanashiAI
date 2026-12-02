@@ -15,6 +15,7 @@ class PhraseFinderChat
   end
 
   ERROR_TEXT = "Sorry, the assistant isn't available right now. Please try again in a moment."
+  AI_ERRORS = [RubyLLM::Error, Faraday::Error, JSON::ParserError].freeze
 
   def initialize(visit)
     @visit = visit
@@ -29,7 +30,7 @@ class PhraseFinderChat
     chat = build_chat(tool, history)
     reply = @visit.messages.review.create!(role: "assistant", content: reply_text(chat.ask(user_message.content)))
     Result.new(user_message: user_message, reply: reply, phrases: tool.recorded, chat: chat)
-  rescue *StaffPhraseSuggester::AI_ERRORS => e
+  rescue *AI_ERRORS => e
     Rails.logger.warn("[PhraseFinderChat] visit #{@visit.id}: #{e.class}: #{e.message}")
     Result.new(user_message: user_message, phrases: tool&.recorded || [], chat: chat, error: ERROR_TEXT)
   end

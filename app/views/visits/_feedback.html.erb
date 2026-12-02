@@ -1,0 +1,41 @@
+<%# The AI's feedback on the visit (VisitFeedback), or where it's at. Locals: visit
+    VisitFeedbackJob replaces it once the feedback is written (turbo_stream_from visit, :feedback) %>
+<div id="visit-feedback" class="visit-feedback">
+  <% if visit.feedback_ready? %>
+    <p class="feedback-summary"><%= visit.feedback_summary %></p>
+    <% went_well = visit.feedback_items("went_well") %>
+    <% if went_well.any? %>
+      <h5 class="feedback-heading">What went well</h5>
+      <ul class="feedback-list went-well">
+        <% went_well.each do |item| %>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><%= item %></span></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% to_improve = visit.feedback_items("to_improve") %>
+    <% if to_improve.any? %>
+      <h5 class="feedback-heading">Try next time</h5>
+      <ul class="feedback-list to-improve">
+        <% to_improve.each do |item| %>
+          <li><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span><%= item %></span></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% elsif visit.feedback_pending? || visit.feedback_processing? %>
+    <p class="feedback-waiting" role="status">
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+      <%= visit.recording.attached? ? "Listening back to your conversation…" : "Looking over your practice…" %>
+    </p>
+    <p class="small text-muted mb-0">This takes a few moments.</p>
+  <% elsif visit.completed? %>
+    <%# Failed, or a visit finished before feedback existed (no feedback_status) %>
+    <p class="text-muted">
+      <%= visit.feedback_failed? ? "Your feedback couldn't be written just now." : "No feedback on this visit yet." %>
+    </p>
+    <%= button_to visit_feedback_path(visit), class: "btn btn-outline-warning",
+                  data: { turbo_submits_with: "Asking…" } do %>
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+      <%= visit.feedback_failed? ? "Try again" : "Get feedback" %>
+    <% end %>
+  <% end %>
+</div>

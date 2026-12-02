@@ -40,6 +40,16 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Phrase.count") { post visit_phrases_path(@visit), params: add_params }
   end
 
+  test "one of the visit's chosen phrases can still go on the study list (the feedback suggests ones they struggled with)" do
+    chosen = phrases(:konbini_phrase_0)
+    chosen.update!(source: :prepped)
+
+    assert_difference "@visit.phrases.heard.count", 1 do
+      post visit_phrases_path(@visit), params: add_params(japanese: chosen.japanese)
+    end
+    assert_includes @user.study_phrases.pluck(:japanese), chosen.japanese
+  end
+
   test "a suggestion without Japanese is rejected" do
     assert_no_difference "Phrase.count" do
       post visit_phrases_path(@visit), params: add_params(japanese: "", romaji: "", english: ""), as: :turbo_stream

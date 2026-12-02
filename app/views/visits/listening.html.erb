@@ -1,13 +1,57 @@
 <% content_for :title, @visit.place.name %>
 <%# ===== LISTENING PAGE (during the visit): the mission bar opened up at the Listen step ===== %>
 <% content_for :hide_mission_bar, "1" %>
-<div class="listening">
+<%# The recorder controller records the conversation; stopping uploads it (RecordingsController), which
+    finishes the visit and opens the review, where the AI's feedback arrives. The page's data-state
+    (idle / recording / saving / failed) shows only the .when-<state> parts. %>
+<div class="listening" data-controller="recorder" data-state="idle"
+     data-recorder-url-value="<%= visit_recording_path(@visit) %>"
+     data-action="turbo:before-visit@window->recorder#confirmLeave beforeunload@window->recorder#warnUnload
+                  visibilitychange@document->recorder#keepAwake">
   <header class="listening-header">
     <%= render "shared/mission_summary", visit: @visit, kicker: "Mission · #{@visit.mission_step}" %>
     <%= render "shared/mission_steps", visit: @visit %>
   </header>
-  <p class="listening-text">Put the phone away. You've got this.</p>
-  <div class="listening-card">Enjoy the conversation!</div>
-  <%= button_to "Interaction over", complete_visit_path(@visit), method: :patch,
-                class: "btn listening-done w-100", form_class: "listening-form" %>
+
+  <section class="recorder" aria-label="Record your conversation">
+    <button type="button" class="record-btn" data-recorder-target="button" data-action="recorder#toggle"
+            aria-describedby="record-hint">
+      <span class="when-idle"><i class="fa-solid fa-microphone" aria-hidden="true"></i>
+        <span class="visually-hidden">Start recording</span></span>
+      <span class="when-recording"><i class="fa-solid fa-stop" aria-hidden="true"></i>
+        <span class="visually-hidden">Stop recording and get feedback</span></span>
+      <span class="when-saving"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i></span>
+      <span class="when-failed"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+    </button>
+    <div class="record-timer when-recording" data-recorder-target="timer">0:00</div>
+
+    <h2 class="record-title" aria-live="polite">
+      <span class="when-idle">Record your conversation</span>
+      <span class="when-recording">Recording…</span>
+      <span class="when-saving">Saving your recording…</span>
+      <span class="when-failed">Your recording isn't saved yet</span>
+    </h2>
+    <p class="record-hint" id="record-hint">
+      <span class="when-idle">Tap as you walk in. Tap again when you're done, and get feedback on how it went.</span>
+      <span class="when-recording">Keep this screen open while you talk: it stays awake.
+        Tap the button when you're done.</span>
+      <span class="when-saving">Then on to your feedback.</span>
+      <span class="when-failed">Check your connection and try again: the recording is still on this page.</span>
+    </p>
+    <%# Microphone and upload problems: no permission, no microphone, a browser that can't record %>
+    <p class="record-error" role="alert" data-recorder-target="error" hidden></p>
+    <div class="record-actions when-failed">
+      <button type="button" class="btn record-retry" data-action="recorder#upload">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again
+      </button>
+      <button type="button" class="record-discard" data-action="recorder#discard">Discard recording</button>
+    </div>
+    <p class="record-privacy when-idle">
+      <i class="fa-solid fa-lock" aria-hidden="true"></i> Only you can listen to it, in your visit history.
+    </p>
+  </section>
+
+  <%# Forgot to record, or couldn't: the feedback then looks at the practice only %>
+  <%= button_to "Finish without recording", complete_visit_path(@visit), method: :patch,
+                class: "listening-skip", form_class: "listening-form when-idle" %>
 </div>

@@ -13,17 +13,18 @@ Rails.application.routes.draw do
   # index: the visit history; destroy: "Swap place" on the mission page
   resources :visits, only: [:index, :show, :update, :destroy] do
     resources :messages, only: [:create]
-    resources :phrases, only: [:create]         # "Add" on a suggested staff phrase
+    resources :phrases, only: [:create]         # "Add" on a phrase the feedback suggests studying
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
     resource :mission_phrases, only: [:update]  # "Update my phrases" on the mission's place page
+    resource :recording, only: [:create]        # the listening page's record button: stop -> review
+    resource :feedback, only: [:create]         # "Try again" / "Get feedback" on the AI's feedback
     resources :practice_phrases, only: [:create] # "+" on a practice chat bubble: add it to the mission
     member do
       get :mission  # the mission bar opened up, while getting ready
-      get :review
-      get :phrase_suggestions # lazy-loaded into the review page
-      patch :ready            # "I'm ready!": practice page -> listening page
-      patch :complete
-      post :wish     # "Interaction over": listening page -> review
+      get :review   # the AI's feedback and the review, one page
+      patch :ready  # "I'm ready!": practice page -> listening page
+      patch :complete # "Finish without recording": listening page -> review
+      post :wish    # "Something else?" on the practice page
     end
   end
 

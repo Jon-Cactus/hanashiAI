@@ -1,7 +1,8 @@
 require "test_helper"
 
 # The mission bar and the flow it drives: choose a place (with phrases) → Get ready (the mission
-# page) → Listen (the listening page) → Feedback (the review page) → no mission again.
+# page) → Listen (the listening page, recording the conversation) → Feedback (the review page, with
+# the AI's feedback) → the map, with no mission again.
 class MissionBarTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
   include ActiveJob::TestHelper
@@ -343,7 +344,8 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select ".listening .mission-step.done .fa-check"
     assert_select ".listening .mission-step.current[aria-current=step]", text: /Listen/
     assert_select ".listening .mission-step.todo", text: /Feedback/
-    assert_select "form[action='#{complete_visit_path(visit)}'] button", text: "Interaction over"
+    assert_select ".listening[data-controller=recorder] button.record-btn"
+    assert_select "form[action='#{complete_visit_path(visit)}'] button", text: "Finish without recording"
   end
 
   test "while listening, the bar on other pages opens the listening page" do

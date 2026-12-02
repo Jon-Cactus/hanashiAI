@@ -58,7 +58,8 @@
     </div>
   </div>
 <% else %>
-  <%# ===== VISIT DETAILS (after the visit; opened from the visit history) ===== %>
+  <%# ===== VISIT DETAILS (after the visit; opened from the visit history): how it went, the AI's feedback,
+         the recording, the phrases used (found in the recording) and the phrases added ===== %>
   <div class="container visit-details my-4">
     <%= link_to visits_path, class: "back-link" do %>
       <i class="fa-solid fa-arrow-left"></i> Visit history
@@ -72,13 +73,20 @@
           <div class="small text-muted"><%= l @visit.reviewed_at.to_date, format: :long %></div>
         </div>
       </div>
-      <h4>Phrases you used</h4>
-      <% used = @visit.used_phrases.order(:id) %>
-      <% if used.any? %>
-        <%= render partial: "phrases/phrase", collection: used, as: :phrase %>
-      <% else %>
-        <p class="text-muted">You didn't tick any phrases.</p>
+      <%# The AI's parts arrive from VisitFeedbackJob if it's still writing them %>
+      <%= turbo_stream_from @visit, :feedback %>
+      <section class="details-section">
+        <h4>Your feedback</h4>
+        <%= render "feedback", visit: @visit %>
+      </section>
+      <% if @visit.recording.attached? %>
+        <section class="details-section">
+          <h4>The real conversation</h4>
+          <%= render "recording", visit: @visit %>
+          <%= render "conversation", visit: @visit %>
+        </section>
       <% end %>
+      <%= render "used_phrases", visit: @visit %>
       <h4 class="mt-4">Phrases you added</h4>
       <% added = @visit.added_phrases %>
       <% if added.any? %>
@@ -100,7 +108,7 @@
       <% else %>
         <p class="text-muted">No phrases added.</p>
       <% end %>
-      <%= link_to "Add phrases you heard", review_visit_path(@visit, anchor: "suggestions"),
+      <%= link_to "Add phrases you heard", review_visit_path(@visit, anchor: "study"),
                   class: "btn btn-outline-warning w-100 mt-3" %>
     <% else %>
       <p>Been there already? Tell us how it went.</p>

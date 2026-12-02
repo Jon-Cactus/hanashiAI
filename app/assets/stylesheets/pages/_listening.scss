@@ -1,6 +1,9 @@
 // The listening page (visits#show while ready): the mission bar opened up at the Listen step
 .listening {
-  min-height: 100vh;
+  // The screen under the navbar, so "Finish without recording" sits at the bottom without scrolling
+  // (dvh: the visible height, without a phone browser's address bar)
+  min-height: calc(100vh - 76px);
+  min-height: calc(100dvh - 76px);
   background-color: $navy-dark;
   color: $white;
   display: flex;
@@ -21,38 +24,156 @@
     gap: 14px;
   }
 
-  .listening-text {
-    margin-top: 0;
-    margin-bottom: 0;
-    font-size: 1.05rem;
-    color: rgba($white, 0.85);
+  // The record button and its words, in the middle of the screen
+  .recorder {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 12px 0;
   }
 
-  .listening-card {
-    background-color: lighten($navy-dark, 6%);
-    border-radius: 16px;
-    padding: 28px 22px;
-    font-family: $headers-font;
-    font-size: 1.9rem;
-    font-weight: 700;
-  }
-
-  // "Interaction over", at the bottom of the screen
-  .listening-form {
-    margin-top: auto;
-  }
-
-  .listening-done {
+  .record-btn {
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    border: 6px solid rgba($white, 0.15);
     background-color: $yellow;
     color: $navy-dark;
-    border-radius: 14px;
-    padding: 14px;
-    font-size: 1.1rem;
+    font-size: 52px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease, background-color 0.2s ease;
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      outline: 3px solid $white;
+      outline-offset: 4px;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+
+  &[data-state="recording"] .record-btn {
+    background-color: $red;
+    color: $white;
+    animation: record-pulse 1.6s ease-out infinite;
+  }
+
+  &[data-state="saving"] .record-btn,
+  &[data-state="failed"] .record-btn {
+    background-color: lighten($navy-dark, 14%);
+    color: $white;
+    cursor: default;
+  }
+
+  .record-timer {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .record-title {
+    font-family: $headers-font;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 4px 0 0;
+  }
+
+  .record-hint {
+    max-width: 32ch;
+    margin: 0;
+    color: rgba($white, 0.8);
+  }
+
+  .record-error {
+    max-width: 32ch;
+    margin: 0;
+    color: lighten($red, 28%);
+    font-weight: 600;
+  }
+
+  .record-privacy {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    color: rgba($white, 0.6);
+  }
+
+  .record-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .record-retry {
+    background-color: $yellow;
+    color: $navy-dark;
+    border-radius: 999px;
+    padding: 10px 24px;
     font-weight: 700;
 
     &:hover {
       background-color: darken($yellow, 5%);
       color: $navy-dark;
     }
+  }
+
+  .record-discard {
+    background: none;
+    border: none;
+    color: rgba($white, 0.75);
+    text-decoration: underline;
+  }
+
+  // "Finish without recording", at the bottom of the screen: quieter than the record button
+  .listening-form {
+    margin-top: auto;
+  }
+
+  .listening-skip {
+    width: 100%;
+    background: transparent;
+    color: rgba($white, 0.85);
+    border: 2px solid rgba($white, 0.25);
+    border-radius: 14px;
+    padding: 12px;
+    font-weight: 600;
+
+    &:hover {
+      border-color: rgba($white, 0.5);
+      color: $white;
+    }
+  }
+
+  // Only the parts for the recorder's state (data-state, set by the recorder controller) are shown
+  @each $state in idle, recording, saving, failed {
+    &[data-state="#{$state}"] [class*="when-"]:not(.when-#{$state}) {
+      display: none !important;
+    }
+  }
+}
+
+@keyframes record-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba($red, 0.55);
+  }
+
+  70% {
+    box-shadow: 0 0 0 28px rgba($red, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba($red, 0);
   }
 }

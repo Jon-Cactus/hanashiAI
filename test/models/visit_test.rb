@@ -1,12 +1,13 @@
 require "test_helper"
 
 class VisitTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   setup { @konbini_visit = visits(:konbini_ready) }
 
-  test "complete_review! saves the rating, the phrases used and puts the visit in the history" do
-    used = phrases(:konbini_phrase_0)
+  test "complete_review! saves the rating and puts the visit in the history" do
     freeze_time do
-      assert @konbini_visit.complete_review!(rating: "great", used_phrase_ids: [used.id])
+      assert @konbini_visit.complete_review!(rating: "great")
 
       @konbini_visit.reload
       assert @konbini_visit.great?
@@ -14,7 +15,6 @@ class VisitTest < ActiveSupport::TestCase
       assert_equal Time.current, @konbini_visit.reviewed_at
       assert_equal "😆", @konbini_visit.rating_emoji
     end
-    assert_equal [used.japanese], @konbini_visit.used_phrases.pluck(:japanese)
   end
 
   test "a visit can only be reviewed once" do
@@ -25,74 +25,120 @@ class VisitTest < ActiveSupport::TestCase
 
   test "a review needs a valid rating, and saves nothing without one" do
     [nil, "", "amazing"].each do |rating|
-      assert_raises(ActiveRecord::RecordInvalid) do
-        @konbini_visit.complete_review!(rating: rating, used_phrase_ids: [phrases(:konbini_phrase_0).id])
-      end
+      assert_raises(ActiveRecord::RecordInvalid) { @konbini_visit.complete_review!(rating: rating) }
+      assert_not @konbini_visit.reviewed? # not even in memory: the form is shown again
     end
     assert_not @konbini_visit.reload.reviewed?
-    assert_empty @konbini_visit.used_phrases
   end
 
-  test "deleting a visit deletes its phrases, used phrases and messages" do
-    @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:konbini_phrase_0).id])
+  test "deleting a visit deletes its phrases, used phrases, messages and recording" do
+    @konbini_visit.update!(recording: recording_upload)
+    @konbini_visit.used_phrases.create!(japanese: "フレーズ0")
     @konbini_visit.messages.create!(purpose: :review, role: "user", content: "Hi")
 
     assert_difference -> { Phrase.count } => -7, -> { UsedPhrase.count } => -1, -> { Message.count } => -1 do
-      @konbini_visit.destroy!
+      assert_enqueued_with(job: ActiveStorage::PurgeJob) { @konbini_visit.destroy! }
     end
   end
 
   test "deleting a user with visits and phrases works" do
     assert_difference("Visit.count", -3) { users(:traveller).destroy! }
   end
+end
 
-  test "phrases from another visit can't be marked used" do
-    @konbini_visit.complete_review!(rating: "okay", used_phrase_ids: [phrases(:cafe_hot).id])
-    assert_empty @konbini_visit.used_phrases
+# The listening page's recording and the AI's feedback (the VisitFeedback concern)
+class VisitFeedbackTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  setup { @visit = visits(:konbini_ready) }
+
+  test "finishing listening with a recording keeps it, completes the visit and asks for feedback" do
+    assert_enqueued_with(job: VisitFeedbackJob, args: [@visit]) do
+      assert @visit.finish_listening!(audio: recording_upload)
+    end
+
+    @visit.reload
+    assert @visit.completed?
+    assert @visit.feedback_pending?
+    assert @visit.recording.attached?
+  end
+
+  test "finishing listening without a recording asks for feedback too" do
+    assert_enqueued_jobs(1, only: VisitFeedbackJob) { assert @visit.finish_listening! }
+    assert_not @visit.reload.recording.attached?
+  end
+
+  test "only a visit out listening can finish listening" do
+    @visit.finish_listening!
+    assert_no_enqueued_jobs do
+      assert_not @visit.finish_listening!(audio: recording_upload)
+      @visit.active!
+      assert_not @visit.finish_listening!
+    end
+    assert_not @visit.reload.recording.attached?
+  end
+
+  test "feedback is asked for again only once the visit is over, and only when it failed or never was" do
+    assert_not @visit.request_feedback! # still out listening
+
+    @visit.update!(status: :completed, feedback_status: nil)
+    assert @visit.request_feedback!
+    assert @visit.feedback_pending?
+    assert_not @visit.request_feedback! # already on its way
+
+    @visit.feedback_failed!
+    assert @visit.request_feedback!
+  end
+
+  test "one job at a time: the first claims pending feedback, the next finds it taken" do
+    @visit.update!(status: :completed, feedback_status: :pending)
+    assert @visit.start_feedback!
+    assert @visit.reload.feedback_processing?
+    assert_not @visit.start_feedback!
+  end
+
+  test "saved feedback replaces the phrases used, rather than adding to them" do
+    feedback = { summary: "Nice", went_well: [], to_improve: [], conversation: [], study_phrases: [],
+                 phrases_used: [{ japanese: "ラテをください", romaji: "Rate o kudasai", english: "A latte, please" }] }
+    2.times { @visit.save_feedback!(feedback) }
+
+    assert_equal ["ラテをください"], @visit.used_phrases.pluck(:japanese)
+    assert @visit.reload.feedback_ready?
+    assert_equal "Nice", @visit.feedback_summary
+    assert_equal({ "summary" => "Nice", "went_well" => [], "to_improve" => [], "conversation" => [],
+                   "study_phrases" => [] }, @visit.feedback)
+  end
+
+  test "no feedback yet: an empty summary and empty lists" do
+    assert_nil @visit.feedback_summary
+    assert_equal [], @visit.feedback_items("went_well")
+  end
+
+  test "recordings the transcriber takes: audio from any browser, not empty, not too big" do
+    assert Visit.acceptable_recording?(recording_upload)
+    %w[audio/mp4 audio/ogg video/webm].each do |type|
+      assert Visit.acceptable_recording?(recording_upload(content_type: type)), type
+    end
+    assert_not Visit.acceptable_recording?(recording_upload(content_type: "text/html"))
+    assert_not Visit.acceptable_recording?(recording_upload(content_type: "video/quicktime"))
+    assert_not Visit.acceptable_recording?("conversation.webm")
+    assert_not Visit.acceptable_recording?(nil)
+
+    big = recording_upload
+    big.define_singleton_method(:size) { VisitFeedback::RECORDING_MAX_SIZE + 1 }
+    assert_not Visit.acceptable_recording?(big)
+  end
+
+  test "the practice log: the practice chat and what was typed, in order, without the review chat" do
+    first = @visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ")
+    typed = @visit.messages.wish.create!(role: "user", content: "Iced")
+    @visit.messages.review.create!(role: "user", content: "What was that?")
+
+    assert_equal [first, typed], @visit.practice_log.to_a
   end
 end
 
-class VisitReviewPhrasesTest < ActiveSupport::TestCase
-  setup { @visit = visits(:cafe_ready) }
-
-  test "the review list has this visit's phrases, earlier ones here and the place's key phrases, once each" do
-    choices = @visit.review_phrase_choices
-
-    assert_equal [phrases(:cafe_hot), phrases(:heard_phrase), phrases(:manual_phrase)], choices.first(3)
-    assert_includes choices, phrases(:earlier_cafe_phrase)
-    assert_includes choices, place_phrases(:cafe_greeting)
-    assert_not_includes choices, phrases(:konbini_hot) # another place
-    # ラテをください is both an earlier phrase and a key phrase: listed once
-    assert_equal 1, choices.count { |phrase| phrase.japanese == "ラテをください" }
-  end
-
-  test "ticked key phrases and earlier phrases are recorded as used, without new phrases" do
-    assert_no_difference("Phrase.count") do
-      @visit.complete_review!(rating: "great",
-                              used_phrase_ids: [phrases(:earlier_cafe_phrase).id],
-                              used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
-    end
-
-    used = @visit.used_phrases.order(:id)
-    assert_equal %w[レシートをください いらっしゃいませ], used.pluck(:japanese) # in the list's order
-    assert used.all?(&:staff?)
-  end
-
-  test "used phrases survive the place's starter phrases being regenerated" do
-    @visit.complete_review!(rating: "okay", used_place_phrase_ids: [place_phrases(:cafe_greeting).id])
-    @visit.place.place_phrases.delete_all
-    assert_equal ["Welcome"], @visit.used_phrases.reload.pluck(:english)
-  end
-
-  test "other users' phrases and other places' key phrases are ignored" do
-    other = visits(:other_users_visit).phrases.create!(japanese: "他人", romaji: "Tanin", english: "Someone else's")
-    konbini_line = places(:konbini).place_phrases.create!(position: 1, stage: :ordering, japanese: "これ",
-                                                          romaji: "Kore", english: "This")
-
-    @visit.complete_review!(rating: "great", used_phrase_ids: [other.id], used_place_phrase_ids: [konbini_line.id])
-    assert_empty @visit.used_phrases
-  end
-
+class VisitMissionPhrasesTest < ActiveSupport::TestCase
   test "keep_place_phrases copies only the place's own starter phrases onto the visit" do
     visit = users(:newcomer).visits.create!(place: places(:cafe))
     other_place = places(:konbini).place_phrases.create!(position: 1, stage: :ordering, speaker: :customer,

@@ -1,0 +1,4 @@
+<%# Every part of the page that shows the feedback, now "on its way" (VisitFeedbackJob broadcasts the rest) %>
+<% VisitFeedbackJob::PARTS.each do |partial, id| %>
+  <%= turbo_stream.replace id, partial: partial, locals: { visit: @visit } %>
+<% end %>
