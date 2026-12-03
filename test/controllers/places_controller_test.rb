@@ -24,10 +24,34 @@ class PlacesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#place-phrases .phrase-card .japanese", text: "ラテをください"
     assert_select ".phrases-generating", 0
   end
+
+  test "every starter phrase has the study button, sent with just the place (no visit there yet)" do
+    get place_path(places(:konbini)) # no starter phrases yet: nothing to add
+    assert_select ".study-btn", 0
+
+    get place_path(places(:cafe))
+    button = "#place-phrases .phrase-card form.study-btn-form[action='#{phrases_path}']"
+    assert_select "#{button} input[name=place_id][value='#{places(:cafe).id}']", 2
+    assert_select "#{button} input[name=visit_id]", 0
+    assert_select "#{button} input[name='phrase[speaker]'][value=staff]", 1 # いらっしゃいませ
+  end
+
+  test "a starter phrase already on the study list shows it's there" do
+    users(:traveller).add_to_study_list(japanese: "いらっしゃいませ", place: places(:konbini)) # from anywhere
+    get place_path(places(:cafe))
+    assert_select "#place-phrases .study-btn.on-list", 1
+    assert_select "#place-phrases .study-slot.#{ApplicationController.helpers.study_key('いらっしゃいませ')} .on-list"
+  end
 end
 
 class PlacesControllerYourPhrasesTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+
+  test "the user's own phrases here are on the study list, and say so" do
+    sign_in users(:traveller)
+    get place_path(places(:cafe))
+    assert_select ".my-phrases .phrase-card .study-btn.on-list", 3
+  end
 
   test "the place page lists the user's own phrases from visits there" do
     sign_in users(:traveller)

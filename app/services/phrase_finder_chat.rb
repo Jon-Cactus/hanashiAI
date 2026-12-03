@@ -65,7 +65,7 @@ class PhraseFinderChat
   end
 
   def saved_phrases
-    list = @visit.phrases.where(source: %i[heard manual]).pluck(:japanese).compact
+    list = @visit.phrases.added.pluck(:japanese).compact
     list.any? ? list.join(", ") : "none yet"
   end
 

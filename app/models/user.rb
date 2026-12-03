@@ -4,6 +4,8 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
   has_many :visits, dependent: :destroy
+  # Their study list and missions' phrases. After the visits: deleting a visit keeps its study-list phrases
+  has_many :phrases, dependent: :delete_all
   # allow_nil: users loaded from the DB have no plain-text password, and must still be saveable
   validates :password, length: { minimum: 6 }, allow_nil: true
 
@@ -39,8 +41,26 @@ class User < ApplicationRecord
     Phrase.study_list_for(self)
   end
 
-  # Study cards from the user's visits to one place, oldest first (the place page's "Practise these")
+  # Study cards from one place, oldest first (the place page's "Practise these")
   def study_phrases_at(place)
-    study_phrases.joins(:visit).where(visits: { place_id: place.id }).order(:created_at, :id)
+    study_phrases.where(place_id: place.id).order(:created_at, :id)
+  end
+
+  # Every "add to study list" comes here (the study button, and the review chat's RecordPhraseTool). A phrase
+  # already on the list (its exact Japanese) isn't added again: that one is returned. Otherwise it's saved on
+  # the place (and the visit it was seen on, if any), and the AI fills in a missing romaji or English after.
+  # text: japanese, and optionally romaji, english and speaker (staff if not given).
+  # Returns the phrase; one that couldn't be saved has errors.
+  def add_to_study_list(place:, visit: nil, source: :saved, **text)
+    text.assert_valid_keys(:japanese, :romaji, :english, :speaker)
+    japanese = text[:japanese].to_s.strip
+    phrase = with_lock do # a double tap adds it once
+      existing = phrases.added.find_by(japanese: japanese) if japanese.present?
+      existing || phrases.create(source: source, speaker: text[:speaker] || :staff, place: visit&.place || place,
+                                 visit: visit, japanese: japanese, romaji: text[:romaji].to_s.strip.presence,
+                                 english: text[:english].to_s.strip.presence)
+    end
+    PhraseTranslationJob.perform_later(phrase, fill_only: true) if phrase.previously_new_record? && phrase.incomplete?
+    phrase
   end
 end

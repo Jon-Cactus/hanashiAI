@@ -17,7 +17,11 @@
                 <div class="english"><%= line["english"] %></div>
               <% end %>
             </div>
-            <%= render "shared/play_button", text: line["japanese"], place: visit.place %>
+            <div class="phrase-actions">
+              <%= render "shared/play_button", text: line["japanese"], place: visit.place %>
+              <%= study_button japanese: line["japanese"], english: line["english"],
+                               speaker: you ? "customer" : "staff", place: visit.place, visit: visit, user: visit.user %>
+            </div>
           </li>
         <% end %>
       </ol>

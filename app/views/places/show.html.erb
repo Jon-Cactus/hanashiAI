@@ -74,15 +74,15 @@
         <% end %>
         <% if choosing %>
           <%= render partial: "places/phrase_pick", collection: @my_phrases, as: :phrase,
-                     locals: { place: @place, field: :phrase, remove_from: "place" } %>
+                     locals: { place: @place, field: :phrase, remove_from: "place", user: current_user } %>
         <% else %>
           <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase,
-                     locals: { place: @place, remove_from: "place" } %>
+                     locals: { place: @place, remove_from: "place", user: current_user } %>
         <% end %>
       </div>
     <% end %>
   <% end %>
   <%# Phrases generated in the background arrive here from PlacePhrasesJob %>
   <%= turbo_stream_from @place, :phrases %>
-  <%= render "places/phrases", place: @place, generating: @generating_phrases %>
+  <%= render "places/phrases", place: @place, generating: @generating_phrases, user: current_user %>
 <% end %>

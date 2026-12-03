@@ -27,4 +27,15 @@ class PhraseTranslationJobTest < ActiveJob::TestCase
 
     assert_equal "Two iced coffees, please", @phrase.reload.japanese
   end
+
+  test "fill_only (a phrase added to the study list) fills in only what's missing, keeping its Japanese" do
+    phrase = users(:newcomer).add_to_study_list(japanese: "いらっしゃいませ。", english: "Welcome.",
+                                                place: places(:cafe))
+    stub_replies({ japanese: "いらっしゃいませ", romaji: "Irasshaimase", english: "Welcome!" }.to_json)
+
+    PhraseTranslationJob.perform_now(phrase, fill_only: true)
+
+    phrase.reload
+    assert_equal ["いらっしゃいませ。", "Irasshaimase", "Welcome."], [phrase.japanese, phrase.romaji, phrase.english]
+  end
 end

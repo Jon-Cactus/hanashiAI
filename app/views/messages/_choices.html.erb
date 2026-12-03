@@ -6,5 +6,7 @@
       <p class="english"><%= choice["english"] %></p>
     <% end %>
     <%= render "shared/play_button", text: choice["japanese"], place: visit.place %>
+    <%= study_button japanese: choice["japanese"], romaji: choice["romaji"], english: choice["english"],
+                     speaker: "customer", place: visit.place, visit: visit, user: visit.user %>
   </div>
 <% end %>

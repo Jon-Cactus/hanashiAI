@@ -5,7 +5,8 @@
   <h4>Phrases you used</h4>
   <% used = visit.used_phrases.order(:id) %>
   <% if used.any? %>
-    <%= render partial: "phrases/phrase", collection: used, as: :phrase %>
+    <%= render partial: "phrases/phrase", collection: used, as: :phrase,
+               locals: { place: visit.place, visit: visit, user: visit.user } %>
   <% elsif !visit.recording.attached? %>
     <p class="text-muted">Record your visit to see which phrases you used.</p>
   <% elsif visit.feedback_pending? || visit.feedback_processing? %>

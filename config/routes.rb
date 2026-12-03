@@ -13,7 +13,6 @@ Rails.application.routes.draw do
   # index: the visit history; destroy: "Swap place" on the mission page
   resources :visits, only: [:index, :show, :update, :destroy] do
     resources :messages, only: [:create]
-    resources :phrases, only: [:create]         # "Add" on a phrase the feedback suggests studying
     resources :review_messages, only: [:create] # post-visit "what did you hear?" AI chat
     resource :mission_phrases, only: [:update]  # "Update my phrases" on the mission's place page
     resource :recording, only: [:create]        # the listening page's record button: stop -> review
@@ -28,10 +27,11 @@ Rails.application.routes.draw do
     end
   end
 
-  # Fixing or removing a phrase on the study list (from the visit details or a flashcard)
-  resources :phrases, only: [:edit, :update, :destroy]
+  # create: the study button on any phrase (phrases/_study_button) puts it on the study list.
+  # The rest: fixing or removing a phrase (from the visit details, a flashcard, or the × on a place or mission page)
+  resources :phrases, only: [:create, :edit, :update, :destroy]
 
-  # Spaced-repetition flashcards of the phrases added on reviews
+  # Spaced-repetition flashcards of the phrases on the study list
   get "study", to: "study#show", as: :study
   patch "study/:id", to: "study#update", as: :study_card
 end

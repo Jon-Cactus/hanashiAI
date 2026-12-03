@@ -27,7 +27,7 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
 
   test "the navbar links to the study page with the number of cards due" do
     get study_path
-    assert_select "a.study-link[href='#{study_path}'] .badge", text: "2"
+    assert_select "a.study-link[href='#{study_path}'] .badge", text: "3"
   end
 
   test "a ✓ schedules the card, counts it and shows the next one" do
@@ -53,6 +53,7 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     missed = phrases(:heard_phrase)
     missed.study!("forgot")
     phrases(:earlier_cafe_phrase).update!(due_at: 2.days.from_now, interval_days: 2)
+    phrases(:manual_phrase).update!(due_at: 3.days.from_now, interval_days: 3)
     get study_path(mode: "listen")
 
     assert_select ".study-done", text: /1 card you missed will come back soon/
@@ -69,6 +70,7 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     other = phrases(:earlier_cafe_phrase)
     missed.study!("forgot")
     other.update!(due_at: 2.days.from_now, interval_days: 2)
+    phrases(:manual_phrase).update!(due_at: 3.days.from_now, interval_days: 3)
 
     patch study_card_path(missed), params: { grade: "forgot", more: 1 }
     assert_redirected_to study_path(more: 1, last: missed.id)
@@ -97,8 +99,8 @@ class StudyControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "phrases that aren't heard can't be graded" do
-    patch study_card_path(phrases(:manual_phrase)), params: { grade: "knew" }
+  test "a mission's copies of its phrases aren't cards, so can't be graded" do
+    patch study_card_path(phrases(:cafe_hot)), params: { grade: "knew" }
     assert_response :not_found
   end
 
@@ -168,7 +170,7 @@ class PlaceStudyTest < ActionDispatch::IntegrationTest
 
   test "the place page links to the drill with the number of cards" do
     get place_path(@place)
-    assert_select "a.practise-btn[href='#{study_place_path(@place)}']", text: /Practice these \(2 cards\)/
+    assert_select "a.practise-btn[href='#{study_place_path(@place)}']", text: /Practice these \(3 cards\)/
   end
 
   test "no drill link at a place with no study cards" do
@@ -180,13 +182,17 @@ class PlaceStudyTest < ActionDispatch::IntegrationTest
     get study_place_path(@place)
     assert_response :success
     assert_select ".flashcard-front .japanese", text: phrases(:earlier_cafe_phrase).japanese # added first
-    assert_select "p", text: "Card 1 of 2"
+    assert_select "p", text: "Card 1 of 3"
     assert_select ".card-actions[hidden] a[href='#{study_place_path(@place, card: 1, mode: 'read')}']", text: "Next"
     assert_select ".grade-buttons", 0
     assert_select ".card-menu", 0
 
     get study_place_path(@place, card: 1, mode: "listen")
     assert_select ".flashcard-listen .play-btn[data-tts-text-value='#{phrases(:heard_phrase).japanese}']"
+    assert_select ".card-actions a[href='#{study_place_path(@place, card: 2, mode: 'listen')}']", text: "Next"
+
+    get study_place_path(@place, card: 2, mode: "listen")
+    assert_select ".flashcard-listen .play-btn[data-tts-text-value='#{phrases(:manual_phrase).japanese}']"
     assert_select ".card-actions a[href='#{place_path(@place)}']", text: "Finish"
   end
 
@@ -199,9 +205,9 @@ class PlaceStudyTest < ActionDispatch::IntegrationTest
 
   test "an out-of-range card number shows the nearest card" do
     get study_place_path(@place, card: 99)
-    assert_select "p", text: "Card 2 of 2"
+    assert_select "p", text: "Card 3 of 3"
     get study_place_path(@place, card: "abc")
-    assert_select "p", text: "Card 1 of 2"
+    assert_select "p", text: "Card 1 of 3"
   end
 
   test "the drill only has the user's cards from this place" do

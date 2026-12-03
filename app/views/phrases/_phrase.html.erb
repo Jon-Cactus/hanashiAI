@@ -1,7 +1,16 @@
-<%= tag.div id: dom_id(phrase), class: "phrase-card" do %>
+<%# A phrase with its play and study buttons. Locals: phrase (a Phrase or UsedPhrase, or an unsaved Phrase holding
+    one of the feedback's suggestions), place, user (whose study list the button shows), visit (optional: the
+    visit it's shown on) %>
+<%= tag.div id: (dom_id(phrase) if phrase.persisted?), class: "phrase-card" do %>
   <div class="phrase-text">
     <% if phrase.japanese.present? %><div class="japanese"><%= phrase.japanese %></div><% end %>
     <% if phrase.romaji.present? %><div class="romaji"><%= phrase.romaji %></div><% end %>
     <% if phrase.english.present? %><div class="english"><%= phrase.english %></div><% end %>
   </div>
+  <% if phrase.japanese.present? %>
+    <div class="phrase-actions">
+      <%= render "shared/play_button", text: phrase.japanese, place: place %>
+      <%= study_button phrase, place: place, visit: local_assigns[:visit], user: user %>
+    </div>
+  <% end %>
 <% end %>

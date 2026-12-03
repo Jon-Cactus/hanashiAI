@@ -1,15 +1,14 @@
 <%# Phrases from the visit the AI's feedback suggests studying; the user picks which go on the study
-    list ("Add" → PhrasesController#create, as heard phrases). Locals: visit
+    list with their study buttons (staff lines, as the feedback gives no speaker). Locals: visit
     VisitFeedbackJob replaces it once the feedback is written %>
 <div id="study-picks">
   <% if visit.feedback_ready? %>
     <% picks = visit.feedback_items("study_phrases") %>
     <% if picks.any? %>
       <p class="small text-muted">Picked from your visit. Add the ones you want as flashcards.</p>
-      <% added = visit.phrases.heard.pluck(:japanese) %>
-      <% picks.each_with_index do |pick, index| %>
-        <%= render "phrases/suggestion", visit: visit, suggestion: pick.symbolize_keys, index: index,
-                                         added: added.include?(pick["japanese"]) %>
+      <% picks.each do |pick| %>
+        <% suggestion = Phrase.new(pick.slice("japanese", "romaji", "english").merge(speaker: :staff)) %>
+        <%= render "phrases/phrase", phrase: suggestion, place: visit.place, visit: visit, user: visit.user %>
       <% end %>
     <% else %>
       <p class="text-muted mb-0">Nothing new to add this time.</p>

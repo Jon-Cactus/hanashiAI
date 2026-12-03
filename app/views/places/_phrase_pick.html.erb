@@ -5,7 +5,8 @@
     the phrase-picker controller enables it while choosing: the starter list is also broadcast by
     PlacePhrasesJob, which doesn't know whether the viewer already has a mission.
     The play button sits outside the label, so playing a phrase doesn't tick it.
-    data-phrase-key (its Japanese) lets the controller tick a phrase that's in both lists as one. %>
+    data-phrase-key (its Japanese) lets the controller tick a phrase that's in both lists as one.
+    user: whose study list the study button shows (nil when PlacePhrasesJob broadcasts the list). %>
 <% field = local_assigns.fetch(:field, :place_phrase) %>
 <% box_id = "keep_#{field}_#{phrase.id}" %>
 <div class="phrase-card phrase-pick hover-shadow <%= "staff-line" if phrase.staff? %>">
@@ -25,6 +26,7 @@
   <div class="phrase-actions">
     <% if phrase.japanese.present? %>
       <%= render "shared/play_button", text: phrase.japanese, place: place %>
+      <%= study_button phrase, place: place, user: local_assigns[:user] %>
     <% end %>
     <%# The user's own phrases (remove_from given): × deletes it, like places/_phrase_card's (PhrasesController) %>
     <% if local_assigns[:remove_from] %>

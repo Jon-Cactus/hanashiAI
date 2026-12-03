@@ -1,4 +1,6 @@
-<%# One phrase with its speaker and a play button. Locals: phrase (PlacePhrase or Phrase), place %>
+<%# One phrase with its speaker, play and study buttons. Locals: phrase (PlacePhrase or Phrase), place, user (whose
+    study list the study button shows), visit (optional: the mission it's shown on), remove_from (optional: × removes
+    the phrase, then goes back there) %>
 <div class="phrase-card <%= "staff-line" if phrase.staff? %>">
   <div class="phrase-text">
     <div class="speaker"><%= phrase.staff? ? "Staff may say" : "You can say" %></div>
@@ -15,6 +17,7 @@
   <div class="phrase-actions">
     <% if phrase.japanese.present? %>
       <%= render "shared/play_button", text: phrase.japanese, place: place %>
+      <%= study_button phrase, place: place, visit: local_assigns[:visit], user: local_assigns[:user] %>
       <% if local_assigns[:remove_from]  %>
         <%= button_to phrase_path(phrase, from: remove_from), method: :delete, class:"remove-phrase-btn",
                   form: { data: {turbo_confirm: "Remove this phrase?"}} do %>

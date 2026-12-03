@@ -1,6 +1,9 @@
+# user and place: a phrase's own (its visit's, for one from a visit). Fixtures skip the callback that fills them.
 <% 6.times do |i| %>
 konbini_phrase_<%= i %>:
   visit: konbini_ready
+  user: traveller
+  place: konbini
   english: Phrase <%= i %>
   japanese: フレーズ<%= i %>
   romaji: Fureezu <%= i %>
@@ -8,6 +11,8 @@ konbini_phrase_<%= i %>:
 
 cafe_hot:
   visit: cafe_ready
+  user: traveller
+  place: cafe
   english: Hot, please
   japanese: ホットでお願いします
   romaji: Hotto de onegaishimasu
@@ -15,12 +20,16 @@ cafe_hot:
 # Same Japanese as cafe_hot, on a different visit
 konbini_hot:
   visit: konbini_ready
+  user: traveller
+  place: konbini
   english: Hot, please
   japanese: ホットでお願いします
   romaji: Hotto de onegaishimasu
 
 heard_phrase:
   visit: cafe_ready
+  user: traveller
+  place: cafe
   english: Would you like a bag?
   japanese: 袋はご利用ですか？
   romaji: Fukuro wa goriyou desu ka?
@@ -29,6 +38,8 @@ heard_phrase:
 
 manual_phrase:
   visit: cafe_ready
+  user: traveller
+  place: cafe
   english: Is this seat free?
   japanese: この席空いていますか？
   romaji: Kono seki aite imasu ka?
@@ -36,6 +47,8 @@ manual_phrase:
 
 earlier_cafe_phrase:
   visit: cafe_earlier
+  user: traveller
+  place: cafe
   english: Could I have a receipt?
   japanese: レシートをください
   romaji: Reshiito o kudasai
@@ -45,6 +58,8 @@ earlier_cafe_phrase:
 # Same Japanese as the cafe's key phrase cafe_order: shown once
 earlier_cafe_duplicate:
   visit: cafe_earlier
+  user: traveller
+  place: cafe
   english: A latte, please
   japanese: ラテをください
   romaji: Rate o kudasai

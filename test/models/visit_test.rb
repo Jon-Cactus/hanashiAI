@@ -41,8 +41,20 @@ class VisitTest < ActiveSupport::TestCase
     end
   end
 
+  test "deleting a visit (Swap place) keeps the phrases added to the study list on it, at their place" do
+    saved = @konbini_visit.user.add_to_study_list(japanese: "温めますか？", english: "Heat it?",
+                                                  place: @konbini_visit.place, visit: @konbini_visit)
+    @konbini_visit.destroy!
+    saved.reload
+    assert_nil saved.visit
+    assert_equal places(:konbini), saved.place
+    assert_includes users(:traveller).study_phrases, saved
+  end
+
   test "deleting a user with visits and phrases works" do
+    users(:traveller).add_to_study_list(japanese: "温めますか？", place: places(:konbini)) # no visit
     assert_difference("Visit.count", -3) { users(:traveller).destroy! }
+    assert_not Phrase.exists?(user_id: users(:traveller).id)
   end
 end
 

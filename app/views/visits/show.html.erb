@@ -95,7 +95,7 @@
         <p class="small text-muted">These are on your <%= link_to "study list", study_path %>.</p>
         <% added.each do |phrase| %>
           <div class="added-phrase">
-            <%= render "phrases/phrase", phrase: phrase %>
+            <%= render "phrases/phrase", phrase: phrase, place: @visit.place, visit: @visit, user: current_user %>
             <div class="added-phrase-actions">
               <%= link_to edit_phrase_path(phrase), class: "btn btn-sm btn-outline-primary" do %>
                 <i class="fa-solid fa-pen"></i> Edit

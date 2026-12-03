@@ -173,6 +173,25 @@
   }
 }
 
+// The study button in a quick response sits beside the choice's own form, which takes the row's width
+.choice-row .study-btn-form {
+  flex: 0 0 auto;
+  margin-left: 8px;
+}
+
+// Smaller in a chat bubble, beside its "+" and speaker
+.bubble-actions .study-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+
+  .study-btn-badge {
+    width: 14px;
+    height: 14px;
+    font-size: 6px;
+  }
+}
+
 .add-phrase-btn {
   background-color: transparent;
   border: none;

@@ -41,7 +41,7 @@ class VisitsController < ApplicationController
     visit_ids = @history.values.flatten.map(&:id)
     # Counted per visit in two queries, for the "2 used · 1 added" line on each card
     @used_counts = UsedPhrase.where(visit_id: visit_ids).group(:visit_id).count
-    @added_counts = Phrase.heard.where(visit_id: visit_ids).group(:visit_id).count
+    @added_counts = Phrase.added.where(visit_id: visit_ids).group(:visit_id).count
   end
 
   # Before the visit: the practice chat. Out at the place: the listening page.

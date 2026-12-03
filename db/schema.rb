@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,7 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
     t.string "english"
     t.string "japanese"
     t.string "romaji"
-    t.bigint "visit_id", null: false
+    t.bigint "visit_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "source", default: 0, null: false
@@ -68,7 +68,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
     t.float "ease", default: 2.5, null: false
     t.integer "knew_count", default: 0, null: false
     t.integer "forgot_count", default: 0, null: false
+    t.bigint "user_id", null: false
+    t.bigint "place_id", null: false
     t.index ["due_at"], name: "index_phrases_on_due_at"
+    t.index ["place_id"], name: "index_phrases_on_place_id"
+    t.index ["user_id"], name: "index_phrases_on_user_id"
     t.index ["visit_id"], name: "index_phrases_on_visit_id"
   end
 
@@ -305,6 +309,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "messages", "visits"
+  add_foreign_key "phrases", "places"
+  add_foreign_key "phrases", "users"
   add_foreign_key "phrases", "visits"
   add_foreign_key "place_phrases", "places"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

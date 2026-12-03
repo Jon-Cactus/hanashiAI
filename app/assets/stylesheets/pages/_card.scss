@@ -146,11 +146,76 @@
   color: $navy;
 }
 
-// The right side of a phrase card: ▶ and 🗑 side by side
+// The right side of a phrase card: ▶, the study button and 🗑 side by side
 .phrase-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+// The study button on every phrase (phrases/_study_button): the study list's icon, as on the navbar's Study
+// link, with + to add the phrase, or filled in with ✓ once it's on the list (phrases/_on_study_list)
+.study-slot {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.study-btn-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.study-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid $navy;
+  border-radius: 50%;
+  background-color: $white;
+  color: $navy;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba($navy, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $blue;
+    outline-offset: 2px;
+  }
+
+  .study-btn-badge {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border: 2px solid $white;
+    border-radius: 50%;
+    background-color: $navy;
+    color: $white;
+    font-size: 8px;
+  }
+
+  &.on-list {
+    background-color: $navy;
+    color: $white;
+    cursor: default;
+
+    .study-btn-badge {
+      background-color: darken($green, 12%);
+    }
+  }
 }
 
 .remove-phrase-btn {

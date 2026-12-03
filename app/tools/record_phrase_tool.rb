@@ -1,6 +1,6 @@
 # Called by the AI in PhraseFinderChat once it's confident which phrase the
-# traveller heard. Saves it as a private "heard" phrase on the visit, which
-# puts it on the traveller's study list (see Phrase.study_list_for).
+# traveller heard. Puts it on the traveller's study list as a "heard" phrase on the
+# visit, the same way the study button does (User#add_to_study_list).
 class RecordPhraseTool < RubyLLM::Tool
   description "Saves a Japanese phrase the traveller heard to their study list. " \
               "Only call this once you are confident which phrase they heard. Call it once per phrase."
@@ -18,15 +18,15 @@ class RecordPhraseTool < RubyLLM::Tool
   end
 
   # The return value is what the AI sees as the tool's result
+  # Already on the list: matched on the exact Japanese, from any visit (no case-folding of AI text, see
+  # CLAUDE.md, Ruby 3.3.5 constraint)
   def execute(japanese:, romaji:, english:)
-    japanese = japanese.to_s.strip
-    # Exact match only: no case-folding of AI text (see CLAUDE.md, Ruby 3.3.5 constraint)
-    return "Already on the traveller's study list." if @visit.phrases.exists?(japanese: japanese)
+    phrase = @visit.user.add_to_study_list(japanese: japanese, romaji: romaji, english: english, speaker: :staff,
+                                           place: @visit.place, visit: @visit, source: :heard)
+    return "Could not save: #{phrase.errors.full_messages.to_sentence}" unless phrase.persisted?
+    return "Already on the traveller's study list." unless phrase.previously_new_record?
 
-    @recorded << @visit.phrases.create!(source: :heard, speaker: :staff, japanese: japanese,
-                                        romaji: romaji.to_s.strip, english: english.to_s.strip)
+    @recorded << phrase
     "Saved to the traveller's study list."
-  rescue ActiveRecord::RecordInvalid => e
-    "Could not save: #{e.record.errors.full_messages.to_sentence}"
   end
 end

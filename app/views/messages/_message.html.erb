@@ -5,11 +5,15 @@
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
-      <%# Bottom-right of the bubble: "+" (add to my phrases) and the speaker (listen to the line) %>
+      <%# Bottom-right of the bubble: "+" (add to my phrases), the speaker (listen to the line) and the study button %>
       <div class="bubble-actions">
         <%= render "messages/add_button", message: message unless message.off_topic? %>
         <%= render "shared/play_button", text: message.content, place: message.visit.place,
                                          icon: "fa-solid fa-volume-high" %>
+        <% unless message.off_topic? %>
+          <%= study_button japanese: message.content, english: message.translation, speaker: "staff",
+                           place: message.visit.place, visit: message.visit, user: message.visit.user %>
+        <% end %>
       </div>
     </div>
   </div>
@@ -19,9 +23,14 @@
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
-      <%# Bottom-right of the bubble: "+" (add to my phrases) %>
+      <%# Bottom-right of the bubble: "+" (add to my phrases) and the study button, once the AI has answered
+          (it may find the line off topic) %>
       <div class="bubble-actions">
-        <%= render "messages/add_button", message: message unless message.off_topic? || local_assigns[:waiting] %>
+        <% unless message.off_topic? || local_assigns[:waiting] %>
+          <%= render "messages/add_button", message: message %>
+          <%= study_button japanese: message.content, english: message.translation, speaker: "customer",
+                           place: message.visit.place, visit: message.visit, user: message.visit.user %>
+        <% end %>
       </div>
     </div>
   </div>

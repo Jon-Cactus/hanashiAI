@@ -30,7 +30,8 @@
     </div>
     <div class="place-phrases">
       <% if @phrases.any? %>
-        <%= render partial: "places/phrase_card", collection: @phrases, as: :phrase, locals: { place: @visit.place, remove_from: "mission" } %>
+        <%= render partial: "places/phrase_card", collection: @phrases, as: :phrase,
+                   locals: { place: @visit.place, visit: @visit, user: current_user, remove_from: "mission" } %>
       <% else %>
         <p class="text-muted">No phrases chosen yet.</p>
       <% end %>

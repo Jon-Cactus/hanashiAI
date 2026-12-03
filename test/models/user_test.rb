@@ -58,4 +58,47 @@ class UserTest < ActiveSupport::TestCase
     assert_nil @user.start_mission!(places(:cafe), [], swap: true)
     assert_equal swapped, @user.current_mission
   end
+
+  # --- The study list: every add goes through add_to_study_list ---
+
+  test "add_to_study_list saves a phrase from a visit on that visit and its place" do
+    visit = visits(:konbini_ready)
+    phrase = @user.add_to_study_list(japanese: " 温めますか？ ", romaji: "Atatamemasu ka?", english: "Heat it?",
+                                     speaker: :staff, place: places(:cafe), visit: visit)
+    assert phrase.persisted?
+    assert phrase.saved?
+    assert_equal "温めますか？", phrase.japanese
+    assert_equal [visit, places(:konbini)], [phrase.visit, phrase.place] # the visit's place wins
+    assert_includes @user.study_phrases, phrase
+  end
+
+  test "add_to_study_list without a visit keeps just the place" do
+    phrase = @user.add_to_study_list(japanese: "いらっしゃいませ", english: "Welcome", place: places(:cafe))
+    assert_nil phrase.visit
+    assert_includes @user.study_phrases_at(places(:cafe)), phrase
+  end
+
+  test "a phrase already on the study list, from any visit or place, isn't added twice" do
+    on_list = phrases(:heard_phrase) # on the cafe visit
+    phrase = nil
+    assert_no_difference("Phrase.count") do
+      phrase = @user.add_to_study_list(japanese: on_list.japanese, place: places(:konbini))
+    end
+    assert_equal on_list, phrase
+    assert_not phrase.previously_new_record?
+  end
+
+  test "a mission's copy of a phrase isn't on the study list, so the phrase can still be added" do
+    assert phrases(:cafe_hot).prepped?
+    assert_difference("@user.study_phrases.count", 1) do
+      @user.add_to_study_list(japanese: phrases(:cafe_hot).japanese, place: places(:cafe))
+    end
+  end
+
+  test "another user's study list doesn't count" do
+    users(:other_traveller).add_to_study_list(japanese: "温めますか？", place: places(:konbini))
+    assert_difference("@user.study_phrases.count", 1) do
+      @user.add_to_study_list(japanese: "温めますか？", place: places(:konbini))
+    end
+  end
 end

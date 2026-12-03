@@ -23,6 +23,13 @@
               <div class="english"><%= message.translation %></div>
             <% end %>
           </div>
+          <% unless message.off_topic? %>
+            <div class="phrase-actions">
+              <%= render "shared/play_button", text: message.content, place: visit.place %>
+              <%= study_button japanese: message.content, english: message.translation,
+                               speaker: you ? "customer" : "staff", place: visit.place, visit: visit, user: visit.user %>
+            </div>
+          <% end %>
         </li>
       <% end %>
     </ol>
