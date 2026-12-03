@@ -1,21 +1,4 @@
-body {
-  background: $cream;
-}
-
-.orange-session {
-  background-color: $orange;
-  width: 100%;
-  padding: 12px 32px;
-
-  h1 {
-    margin: 1rem 0 0.5rem;
-    color: $navy;
-  }
-
-  p {
-    margin: 0.25rem 0;
-  }
-}
+// The home page (pages#home): the orange header (.orange-session) with Hana's speech bubble, a wave, then the call to action
 
 .grid-section {
   display: grid;
@@ -91,7 +74,6 @@ body {
 
 // Mobile
 @media (max-width: 600px) {
-  .orange-session,
   .cta-section {
     padding-left: 1.5rem;
     padding-right: 1.5rem;

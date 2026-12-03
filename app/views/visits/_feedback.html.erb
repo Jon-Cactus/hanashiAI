@@ -32,7 +32,7 @@
     <p class="text-muted">
       <%= visit.feedback_failed? ? "Your feedback couldn't be written just now." : "No feedback on this visit yet." %>
     </p>
-    <%= button_to visit_feedback_path(visit), class: "btn btn-outline-warning",
+    <%= button_to visit_feedback_path(visit), class: "btn btn-outline-primary",
                   data: { turbo_submits_with: "Asking…" } do %>
       <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
       <%= visit.feedback_failed? ? "Try again" : "Get feedback" %>

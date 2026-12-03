@@ -1,12 +1,36 @@
-.heading2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: $navy;
-  text-align: center;
+// The orange header at the top of a page: it runs on from the orange navbar and holds the page's title
+// (and on some pages a search, a picture or a back link)
+.orange-session {
+  background-color: $orange;
+  padding: 8px 16px 24px;
+
+  // On a wide screen, a 640px column in the middle, like the pages under it
+  @media (min-width: 672px) {
+    padding-left: calc(50% - 320px);
+    padding-right: calc(50% - 320px);
+  }
+
+  .back-link {
+    color: $navy;
+  }
 }
 
-.heading3 {
-  font-size: 1rem;
-  font-weight: 500;
-  color: $black;
+.page-title {
+  margin: 0 0 12px;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+// A small line under the page title
+.page-subtitle {
+  margin: -4px 0 0;
+  color: $navy;
+}
+
+// "← Visit history" and the like, above a page's title
+.back-link {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-decoration: none;
 }

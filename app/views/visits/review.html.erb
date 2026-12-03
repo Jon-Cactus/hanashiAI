@@ -3,8 +3,10 @@
 <% content_for :mission_bar_form, "review-form" if finish_in_mission_bar?(@visit) %>
 <%# Feedback and review on one page. The AI's parts arrive from VisitFeedbackJob %>
 <%= turbo_stream_from @visit, :feedback %>
-<div class="app-container review">
-  <h2 class="page-title">You went to <%= @visit.place.name %>!</h2>
+<section class="orange-session">
+  <h1 class="page-title">You went to <%= @visit.place.name %>!</h1>
+</section>
+<div class="review">
   <%# 1. How it went, in the user's words: the form, or the saved emoji once submitted %>
   <%# Replaced by update.turbo_stream.erb on submit, so the rest of the page stays as it is %>
   <section id="rating" class="review-card">
@@ -52,7 +54,7 @@
   </section>
   <%# 6. Chat to work out anything else they heard %>
   <section id="chat" class="review-card">
-    <h4> Heard something else you didn't understand?</h4>
+    <h4><i class="fa-solid fa-ear-listen" aria-hidden="true"></i> Heard something else you didn't understand?</h4>
     <%# AI replies arrive here from AiMessageJob %>
     <%= turbo_stream_from @visit, :review_chat %>
     <div id="chat-messages" class="chat-messages">

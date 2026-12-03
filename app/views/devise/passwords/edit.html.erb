@@ -1,4 +1,6 @@
-<h2>Change your password</h2>
+<section class="orange-session">
+  <h1 class="page-title">Change your password</h1>
+</section>
 
 <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>

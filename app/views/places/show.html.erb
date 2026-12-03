@@ -1,10 +1,8 @@
 <div class="orange-session">
   <%= image_tag @place.image_url, alt: @place.name, class: "place-image" %>
   <div class="info">
-    <div class="text-center">
-      <h1> <%= @place.name %> </h1>
-      <p> <%= @place.description %> </p>
-    </div>
+    <h1 class="page-title"><%= @place.name %></h1>
+    <p><%= @place.description %></p>
   </div>
 </div>
 <%# No mission yet: choose phrases below, then "Choose this place" (the phrase-picker controller). %>

@@ -1,328 +1,169 @@
-.orange-session {
-  background-color: $orange;
-  padding: 24px 16px 32px;
-  // border-radius: 0 0 24px 24px;
+// The map page (places#index): the orange header with the search, the map, then one place card at a time
 
-  .filter-form {
-    max-width: 800px;
-    margin: 0 auto 20px;
+.orange-session .search-bar {
+  position: relative;
+
+  i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $gray;
   }
 
-  .search-bar {
-    .group {
-      position: relative;
-      display: flex;
-      align-items: center;
+  input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 40px;
+    border: none;
+    border-radius: 12px;
+    background-color: $white;
+    font-size: 1rem;
+    outline: none;
 
-      .icon {
-        position: absolute;
-        left: 16px;
-        width: 20px;
-        height: 20px;
-        fill: #888;
-        pointer-events: none;
-      }
-
-      .input {
-        width: 100%;
-        height: 32px;
-        padding: 0 16px 0 48px;
-        border-radius: 24px;
-        border: none;
-        font-size: 0.95rem;
-        box-shadow: 0 4px 12px rgba($black, 0.1);
-        outline: none;
-        transition: box-shadow 0.2s ease;
-
-        &:focus {
-          box-shadow: 0 4px 16px rgba($black, 0.2);
-        }
-      }
-
-      .input::placeholder {
-        color: $gray;
-        opacity: 1;
-      }
-
-      .input:focus::placeholder {
-        color: $gray;
-        opacity: 1;
-      }
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($navy, 0.4);
     }
   }
-
-  .places-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    box-shadow: 0 8px 24px rgba($black, 0.15);
-    border-radius: 14px;
-    overflow: hidden;
-    height: 25vh;
-  }
 }
 
-.half {
-  margin-top: 6px;
+// Edge to edge, straight under the orange header
+#map {
+  width: 100%;
   height: 30vh;
+  min-height: 220px;
 }
 
-.category-title {
-  @extend .heading2;
+// The chosen place's name under its marker, and "You" under the user's dot
+// (google_maps_controller.js gives the marker labels these classes)
+.map-marker-name {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: $navy;
+}
+
+.map-marker-you {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: $white;
 }
 
 .places-slider-wrapper {
-  position: relative;
   max-width: 1000px;
   margin: 0 auto;
+  padding-top: 16px;
 }
 
+// Cards side by side; the next one peeks in from the right
 .places-slider {
   display: flex;
-  gap: 28px;
+  gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 8px 4px 16px;
-  -webkit-overflow-scrolling: touch;
+  padding: 4px 10% 12px;
+  scroll-padding-inline: 10%;
+  scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
   }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 .place-card {
-  flex: 0 0 300px;
+  flex: 0 0 80%;
+  max-width: 320px;
   scroll-snap-align: center;
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  background-color: $white;
-  box-shadow: 0 4px 14px rgba($black, 0.08);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background-color: $white;
+  border: 3px solid $navy;
+  border-radius: 18px;
 
-  .place-image-container {
-    position: relative;
+  .place-bg-image {
     width: 100%;
-    height: 120px;
-    overflow: hidden;
-
-    .place-bg-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .place-name-badge {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba($black, 0.55);
-      backdrop-filter: blur(4px);
-      padding: 6px 12px;
-      border-radius: 8px;
-
-      h3 {
-        color: $white;
-        font-size: 1.05rem;
-        font-weight: 700;
-        margin: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
+    height: 90px;
+    object-fit: cover;
+    background-color: $yellow;
   }
 
-  .place-details-overlay {
-    padding: 6px;
+  .place-card-body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    padding: 10px 14px 14px;
+  }
 
-    .overlay-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
+  .place-card-title {
+    margin-bottom: 2px;
+    color: $black;
+    font-size: 1.15rem;
+  }
 
-      .overlay-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: $navy;
-        margin-bottom: 6px;
-      }
+  .place-card-meta {
+    margin-bottom: 8px;
+    color: $navy;
+    font-size: 0.95rem;
+  }
 
-      .overlay-address {
-        font-size: 0.85rem;
-        color: $navy-dark;
-        margin-bottom: 8px;
-        display: -webkit-box;
-        -webkit-line-clamp: 1;
-        line-clamp: 1;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
+  // "Mission: …", one of the place's starter phrases
+  .place-card-mission {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background-color: $cream;
+    font-size: 0.9rem;
 
-      .overlay-description {
-        font-size: 0.88rem;
-        color: $navy-dark;
-        margin-bottom: 3px;
-        line-height: 1.4;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
+    i {
+      margin-top: 4px;
+      color: $navy;
+    }
 
-      .large-navy-btn {
-        width: 100%;
-        padding: 10px 14px;
-        background-color: $navy;
-        color: $white;
-        border: none;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: background-color 0.2s ease, transform 0.15s ease;
-
-        &:hover {
-          background-color: $light-navy;
-          transform: translateY(-1px);
-        }
-      }
+    strong {
+      color: $navy;
     }
   }
 }
 
+// ‹ • • • ›
 .places-slider-controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-top: 6px;
+  gap: 20px;
 
   .slider-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background-color: $white;
-    border: 1px solid $light-gray;
+    border: 2px solid $navy;
     color: $navy;
-    box-shadow: 0 2px 6px rgba($black, 0.1);
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover:not(:disabled) {
-      background-color: $navy;
-      color: $white;
-      border-color: $navy;
-    }
 
     &:disabled {
       opacity: 0.3;
-      cursor: not-allowed;
-      box-shadow: none;
     }
   }
 
   .slider-dots {
     display: flex;
-    align-items: center;
     gap: 8px;
+  }
 
-    .slider-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: $navy-dark;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: all 0.25s ease;
+  .slider-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: $gray;
+    transition: width 0.25s ease;
 
-      &.active {
-        background-color: $navy;
-        width: 24px;
-        border-radius: 12px;
-      }
-
-      &:hover:not(.active) {
-        background-color: darken($gray, 15%);
-      }
+    &.active {
+      width: 24px;
+      background-color: $navy;
     }
-  }
-}
-
-.map-info-window {
-  box-sizing: border-box;
-  width: 260px;
-  max-width: 100%;
-  padding: 4px 0;
-  background: $white;
-  color: $black;
-
-  .info-title {
-    margin: 0 0 6px;
-    padding-right: 24px;
-    color: $navy;
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .info-category {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    color: $black;
-    font-size: 0.85rem;
-
-    .info-category-icon {
-      width: 18px;
-      height: 18px;
-      object-fit: cover;
-      border-radius: 4px;
-    }
-  }
-}
-
-.gm-style-iw-c {
-  padding: 12px 16px !important;
-  border-radius: 12px !important;
-}
-
-.gm-style-iw-chr {
-  position: absolute !important;
-  top: 10px;
-  right: 10px;
-  height: auto !important;
-}
-
-.gm-style-iw-d {
-  overflow: hidden !important;
-}
-
-@media (max-width: 600px) {
-  .places-slider {
-    gap: 16px;
-    padding: 8px 8% 16px;
-    scroll-padding-inline: 8%;
-  }
-
-  .place-card {
-    flex: 0 0 90%;
   }
 }

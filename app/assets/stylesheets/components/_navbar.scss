@@ -1,26 +1,36 @@
+// Orange, so it runs straight into each page's orange header (.orange-session)
 .navbar-lewagon {
-  justify-content: space-between;
-  background: $white;
+  background-color: $orange;
+  padding: 12px 16px 0;
+
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $navy;
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 1.4rem;
+
+    img {
+      width: 40px;
+    }
+  }
 }
 
-.navbar-lewagon .navbar-collapse {
-  flex-grow: 0;
+// Study and the avatar, always on show (no menu to open on a phone)
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.navbar-lewagon .navbar-brand img {
-  width: 40px;
-}
-
-.navbar-brand p {
-  display: inline-block;
-}
-
-.navbar-brand span {
+.study-link {
   color: $navy;
-}
+  font-weight: 700;
+  text-decoration: none;
 
-.navbar {
-  --bs-navbar-padding-x: 0;
-  --bs-navbar-padding-y: 0.5rem;
-  padding-bottom: 0;
+  &:hover {
+    color: $navy-dark;
+  }
 }
