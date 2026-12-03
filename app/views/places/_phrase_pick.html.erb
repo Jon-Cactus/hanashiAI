@@ -1,21 +1,27 @@
-<%# A starter phrase that can be kept for the mission: tap it to tick it. Locals: phrase (PlacePhrase), place
+<%# A phrase that can be kept for the mission: tap it to tick it. Locals: phrase, place, and field: :place_phrase
+    (a starter PlacePhrase, the default) or :phrase (one of the user's own, under "Your added phrases").
     Its checkbox belongs to the "Choose this place" form (form="choose-place"). It starts disabled and
-    the phrase-picker controller enables it while choosing: this list is also broadcast by
+    the phrase-picker controller enables it while choosing: the starter list is also broadcast by
     PlacePhrasesJob, which doesn't know whether the viewer already has a mission.
-    The play button sits outside the label, so playing a phrase doesn't tick it. %>
-<% box_id = "keep_place_phrase_#{phrase.id}" %>
+    The play button sits outside the label, so playing a phrase doesn't tick it.
+    data-phrase-key (its Japanese) lets the controller tick a phrase that's in both lists as one. %>
+<% field = local_assigns.fetch(:field, :place_phrase) %>
+<% box_id = "keep_#{field}_#{phrase.id}" %>
 <div class="phrase-card phrase-pick hover-shadow <%= "staff-line" if phrase.staff? %>">
-  <%= check_box_tag "place_phrase_ids[]", phrase.id, false, id: box_id, form: "choose-place", disabled: true,
-                                                            class: "btn-check",
-                                                            data: { phrase_picker_target: "checkbox" } %>
+  <%= check_box_tag "#{field}_ids[]", phrase.id, false, id: box_id, form: "choose-place", disabled: true,
+                                                        class: "btn-check",
+                                                        data: { phrase_picker_target: "checkbox",
+                                                                phrase_key: phrase.japanese.presence } %>
   <label for="<%= box_id %>" class="phrase-pick-label">
     <i class="fa-solid fa-circle-check check-icon" aria-hidden="true"></i>
     <div class="phrase-text">
       <div class="speaker"><%= phrase.staff? ? "Staff may say" : "You can say" %></div>
-      <div class="japanese"><%= phrase.japanese %></div>
-      <div class="romaji"><%= phrase.romaji %></div>
-      <div class="english"><%= phrase.english %></div>
+      <% if phrase.japanese.present? %><div class="japanese"><%= phrase.japanese %></div><% end %>
+      <% if phrase.romaji.present? %><div class="romaji"><%= phrase.romaji %></div><% end %>
+      <% if phrase.english.present? %><div class="english"><%= phrase.english %></div><% end %>
     </div>
   </label>
-  <%= render "shared/play_button", text: phrase.japanese, place: place %>
+  <% if phrase.japanese.present? %>
+    <%= render "shared/play_button", text: phrase.japanese, place: place %>
+  <% end %>
 </div>

@@ -153,6 +153,59 @@ class VisitMissionPhrasesTest < ActiveSupport::TestCase
     assert kept.staff?
   end
 
+  test "keep_place_phrases also copies the user's own added phrases there, and nobody else's" do
+    visit = users(:traveller).visits.create!(place: places(:cafe), mission: true)
+    elsewhere = visits(:konbini_ready).phrases.create!(source: :heard, speaker: :staff, japanese: "温めますか？")
+    theirs = users(:other_traveller).visits.create!(place: places(:cafe))
+                                    .phrases.create!(source: :heard, speaker: :staff, japanese: "お箸はいりますか？")
+    # cafe_hot is a kept copy (prepped), not a phrase the user added
+    own_ids = [phrases(:earlier_cafe_phrase), phrases(:cafe_hot), elsewhere, theirs].map(&:id)
+
+    visit.keep_place_phrases([place_phrases(:cafe_order).id], own_ids)
+
+    assert_equal %w[ラテをください レシートをください], visit.mission_phrases.map(&:japanese)
+    copy = visit.mission_phrases.last
+    assert copy.prepped?
+    assert copy.staff?
+    assert phrases(:earlier_cafe_phrase).reload.heard? # the original stays where it was
+  end
+
+  test "keep_place_phrases with only the user's own phrases chosen keeps just those, no default picks" do
+    visit = users(:traveller).visits.create!(place: places(:cafe), mission: true)
+    visit.keep_place_phrases([], [phrases(:earlier_cafe_phrase).id])
+    assert_equal %w[レシートをください], visit.mission_phrases.map(&:japanese)
+  end
+
+  test "a phrase the user added that's also a starter phrase, ticked in both lists, is kept once" do
+    visit = users(:traveller).visits.create!(place: places(:cafe), mission: true)
+    own = visits(:cafe_earlier).phrases.create!(source: :heard, speaker: :staff, japanese: "いらっしゃいませ",
+                                                english: "Welcome!")
+
+    visit.keep_place_phrases([place_phrases(:cafe_greeting).id], [own.id, phrases(:earlier_cafe_phrase).id])
+    assert_equal %w[いらっしゃいませ レシートをください], visit.mission_phrases.map(&:japanese)
+    assert_equal "Welcome", visit.mission_phrases.first.english # the starter's copy
+
+    visit.change_mission_phrases!([place_phrases(:cafe_greeting).id], [own.id])
+    assert_equal %w[いらっしゃいませ], visit.mission_phrases.map(&:japanese)
+  end
+
+  test "kept_own_phrase_ids: the user's own phrases the mission kept, matched on all their text" do
+    english_only = visits(:cafe_earlier).phrases.create!(source: :manual, english: "Extra hot, please")
+    visit = users(:traveller).start_mission!(places(:cafe), [],
+                                             own_phrase_ids: [phrases(:heard_phrase).id, english_only.id])
+    own = [phrases(:heard_phrase), phrases(:manual_phrase), english_only]
+
+    assert_equal [phrases(:heard_phrase).id, english_only.id], visit.kept_own_phrase_ids(own)
+  end
+
+  test "changing the mission's phrases keeps the user's own ticked phrases too" do
+    visit = users(:traveller).start_mission!(places(:cafe))
+
+    visit.change_mission_phrases!([place_phrases(:cafe_greeting).id], [phrases(:earlier_cafe_phrase).id])
+
+    assert_equal %w[いらっしゃいませ レシートをください], visit.mission_phrases.map(&:japanese)
+  end
+
   test "with no phrases chosen, a place with fewer starter phrases than the count keeps them all" do
     visit = users(:newcomer).visits.create!(place: places(:cafe))
     visit.keep_place_phrases([])

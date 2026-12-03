@@ -20,17 +20,17 @@ class User < ApplicationRecord
   end
 
   # "Choose this place": starts a mission at the place with the chosen starter phrases (PlacePhrase
-  # ids; none for the default picks). Already on a mission: with swap ("Swap to this place"), a
-  # mission still getting ready elsewhere is deleted and replaced; otherwise nothing is started and
-  # it returns nil. The lock stops a double tap starting two.
-  def start_mission!(place, place_phrase_ids = [], swap: false)
+  # ids) and own added phrases there (Phrase ids); none for the default picks. Already on a mission:
+  # with swap ("Swap to this place"), a mission still getting ready elsewhere is deleted and replaced;
+  # otherwise nothing is started and it returns nil. The lock stops a double tap starting two.
+  def start_mission!(place, place_phrase_ids = [], own_phrase_ids: [], swap: false)
     with_lock do
       current = current_mission
       next if current && !(swap && current.swappable_for?(place))
 
       current&.destroy
       visit = visits.create!(place: place, mission: true)
-      visit.keep_place_phrases(place_phrase_ids)
+      visit.keep_place_phrases(place_phrase_ids, own_phrase_ids)
       visit
     end
   end

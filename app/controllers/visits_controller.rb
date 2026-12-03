@@ -3,16 +3,17 @@ class VisitsController < ApplicationController
 
   before_action :set_visit, except: %i[index create]
 
-  # "Choose this place" on the place page: starts the mission with the phrases chosen there
-  # (at least Visit::MISSION_PHRASE_COUNT, or none for the default picks) and stays on the
-  # place page, with the mission now in the mission bar. One mission at a time: "Swap to this
-  # place" (swap=1) replaces a mission that's still getting ready somewhere else.
+  # "Choose this place" on the place page: starts the mission with the phrases chosen there, starter
+  # phrases and the user's own (at least Visit::MISSION_PHRASE_COUNT, or none for the default picks),
+  # and stays on the place page, with the mission now in the mission bar. One mission at a time: "Swap
+  # to this place" (swap=1) replaces a mission that's still getting ready somewhere else.
   def create
     place = Place.find(params[:place_id])
     ids = chosen_place_phrase_ids
-    return too_few_phrases(place) if too_few_place_phrases?(ids)
+    own_ids = chosen_own_phrase_ids
+    return too_few_phrases(place) if too_few_place_phrases?(ids + own_ids)
 
-    visit = current_user.start_mission!(place, ids, swap: params[:swap] == "1")
+    visit = current_user.start_mission!(place, ids, own_phrase_ids: own_ids, swap: params[:swap] == "1")
     if visit
       MissionTitleJob.perform_later(visit)
       PracticeMessageJob.perform_later(visit) # so "Practice with AI" opens on the staff's first line
