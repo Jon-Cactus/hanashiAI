@@ -15,7 +15,7 @@ class VisitsController < ApplicationController
     visit = current_user.start_mission!(place, ids, swap: params[:swap] == "1")
     if visit
       MissionTitleJob.perform_later(visit)
-      PracticeMessageJob.perform_later(visit) # so "Practice with AI" opens on the staff's first line
+      visit.start_practice_later # so "Practice with AI" opens on the staff's first line
     end
     redirect_to place_path(place), status: :see_other
   end
@@ -49,6 +49,8 @@ class VisitsController < ApplicationController
     # Out at the place: show the listening page instead of the practice chat
     return render :listening if @visit.ready?
 
+    # Never an empty chat: one whose first line failed or got lost asks again (it shows the typing bubble)
+    @visit.start_practice_later if @visit.active?
     @messages = @visit.messages.prep.order(:id)
     @choices = @visit.prep["choices"] || []
   end

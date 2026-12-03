@@ -1,0 +1,10 @@
+<%# PracticeMessageJob couldn't get the AI's next line. An empty chat asks for its first line again on the
+    next page view (Visit#start_practice_later), so "Try again" is just the page again. %>
+<% if first_line %>
+  <p class="practice-error">
+    The AI couldn't start the conversation.
+    <%= link_to "Try again", visit_path(visit), class: "try-again-link", data: { turbo_action: "replace" } %>
+  </p>
+<% else %>
+  <p>The AI couldn't answer. Please reload the page and try again.</p>
+<% end %>
