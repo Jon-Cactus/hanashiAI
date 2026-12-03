@@ -2,11 +2,25 @@
 <div class="phrase-card <%= "staff-line" if phrase.staff? %>">
   <div class="phrase-text">
     <div class="speaker"><%= phrase.staff? ? "Staff may say" : "You can say" %></div>
-    <% if phrase.japanese.present? %><div class="japanese"><%= phrase.japanese %></div><% end %>
-    <% if phrase.romaji.present? %><div class="romaji"><%= phrase.romaji %></div><% end %>
-    <% if phrase.english.present? %><div class="english"><%= phrase.english %></div><% end %>
+    <% if phrase.japanese.present? %>
+      <div class="japanese"><%= phrase.japanese %></div>
+    <% end %>
+    <% if phrase.romaji.present? %>
+      <div class="romaji"><%= phrase.romaji %></div>
+    <% end %>
+    <% if phrase.english.present? %>
+      <div class="english"><%= phrase.english %></div>
+    <% end %>
   </div>
-  <% if phrase.japanese.present? %>
-    <%= render "shared/play_button", text: phrase.japanese, place: place %>
-  <% end %>
+  <div class="phrase-actions">
+    <% if phrase.japanese.present? %>
+      <%= render "shared/play_button", text: phrase.japanese, place: place %>
+      <% if local_assigns[:remove_from]  %>
+        <%= button_to phrase_path(phrase, from: remove_from), method: :delete, class:"remove-phrase-btn",
+                  form: { data: {turbo_confirm: "Remove this phrase?"}} do %>
+          <i class="fa-solid fa-xmark"></i>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
 </div>

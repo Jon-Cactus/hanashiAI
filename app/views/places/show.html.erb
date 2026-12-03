@@ -60,7 +60,7 @@
     <h2 class="mt-4">Your phrases</h2>
     <p class="text-muted">Phrases you added on your visits here. Only you can see these.</p>
     <div class="place-phrases">
-      <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase, locals: { place: @place } %>
+      <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase, locals: { place: @place, remove_from: "place" } %>
     </div>
   <% end %>
   <% if choosing %>
