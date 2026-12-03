@@ -26,15 +26,64 @@
   }
 }
 
-.ready-btn, .start-btn {
-  --bs-btn-bg: #{$navy};
-  --bs-btn-color: $white;
-  --bs-btn-hover-bg: #{darken($navy, 10%)};
-  --bs-btn-hover-color: $white;
-  --bs-btn-active-bg: #{darken($navy, 15%)};
-  --bs-btn-active-color: $white;
-  font-weight: 700;
-  border-radius: 8px;
+// SHARED BUTTON STYLES
+.large-navy-btn, .ready-btn, .start-btn, .practise-btn, .done-button {
+  display: inline-block;
+  width: 100%;
   padding: 12px;
-  margin-top: 12px;
+  background-color: $navy;
+  color: $white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+
+  &:hover,
+  &:focus {
+    background-color: $light-navy;
+    color: $white;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    background-color: $navy-dark;
+    transform: translateY(0);
+  }
+}
+
+.outline-navy-btn {
+  display: inline-block;
+  width: 100%;
+  padding: 12px;
+  background-color: $white;
+  color: $navy;
+  border: 2px solid $navy;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease,
+              transform 0.15s ease, box-shadow 0.2s ease;
+
+  &:hover,
+  &:focus {
+    background-color: $navy;
+    color: $white;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    background-color: $navy-dark;
+    border-color: $navy-dark;
+    color: $white;
+    transform: translateY(0);
+  }
 }

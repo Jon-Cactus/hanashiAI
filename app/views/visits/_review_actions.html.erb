@@ -8,12 +8,12 @@
     <p class="text-center fs-5 mb-3">
       <i class="fa-solid fa-circle-check text-warning"></i> Visit saved
     </p>
-    <%= link_to "See this visit", visit_path(visit), class: "btn btn-warning btn-lg w-100 mb-2" %>
-    <%= link_to "Back to #{visit.place.name}", place_path(visit.place), class: "btn btn-outline-warning w-100" %>
+    <%= link_to "See this visit", visit_path(visit), class: "btn large-navy-btn mb-2" %>
+    <%= link_to "Back to #{visit.place.name}", place_path(visit.place), class: "btn outline-navy-btn" %>
   <% else %>
     <%# Outside the rating form (the chat form sits in between), so it points at it by id. %>
     <%# Sticks to the bottom of the screen; saving goes on to the map (places#index) %>
-    <%= button_tag type: :submit, form: "review-form", class: "btn btn-warning btn-lg w-100 done-button",
+    <%= button_tag type: :submit, form: "review-form", class: "btn done-button",
                    data: { turbo_submits_with: "Saving…" } do %>
       Done <i class="fa-solid fa-arrow-right ms-1"></i>
     <% end %>

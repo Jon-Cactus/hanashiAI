@@ -20,9 +20,9 @@
       <div class="card-actions" data-flashcard-target="actions" hidden>
         <% if @index + 1 < @total_count %>
           <%= link_to "Next", study_place_path(@place, card: @index + 1, mode: @mode),
-                      class: "btn btn-warning btn-lg w-100" %>
+                      class: "btn navy-btn" %>
         <% else %>
-          <%= link_to "Finish", place_path(@place), class: "btn btn-warning btn-lg w-100" %>
+          <%= link_to "Finish", place_path(@place), class: "btn navy-btn" %>
         <% end %>
       </div>
     </div>
