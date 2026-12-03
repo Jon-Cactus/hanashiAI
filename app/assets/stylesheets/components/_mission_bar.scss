@@ -11,7 +11,6 @@ $mission-bar-space: calc(150px + env(safe-area-inset-bottom));
 body.has-mission-bar {
   padding-bottom: calc(var(--mission-bar-height, #{$mission-bar-space}) + 16px);
 
-  // Flash messages float above the bar instead of on it
   .alert {
     bottom: calc(var(--mission-bar-height, #{$mission-bar-space}) + 16px);
   }
@@ -22,7 +21,7 @@ body.has-mission-bar {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1020; // over the page, under Bootstrap's dropdowns and modals
+  z-index: 1020;
   background-color: $navy-dark;
   color: $white;
   border-radius: 24px 24px 0 0;
@@ -40,10 +39,17 @@ body.has-mission-bar {
   .mission-handle {
     align-self: center;
   }
+
+  .mission-title, .mission-bar-empty-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
 }
 
-// The handle and the steps. Tappable (opens the mission) everywhere but the review page; reaches up
-// over the bar's top padding so the tap area starts at the bar's edge.
 .mission-bar-top {
   display: flex;
   flex-direction: column;
@@ -62,7 +68,6 @@ body.has-mission-bar {
   gap: 10px;
 }
 
-// The drag-handle look at the top of the bar and the mission page (decoration only)
 .mission-handle {
   display: block;
   width: 36px;
@@ -71,7 +76,6 @@ body.has-mission-bar {
   background-color: $light-navy;
 }
 
-// Get ready → Listen → Feedback: done steps in yellow with a tick, the current one in white
 .mission-steps {
   list-style: none;
   margin: 0;
@@ -87,7 +91,6 @@ body.has-mission-bar {
     gap: 4px;
   }
 
-  // Eased, so the step ticked by "Finish" (mission_bar_controller.js) visibly turns yellow
   .mission-step-bar {
     height: 4px;
     border-radius: 2px;
@@ -105,7 +108,7 @@ body.has-mission-bar {
     transition: color 0.3s ease;
 
     .fa-check {
-      display: none; // every step has its tick; only done steps show it
+      display: none;
     }
   }
 
@@ -121,7 +124,6 @@ body.has-mission-bar {
   }
 }
 
-// Place picture + small line + the mission's line
 .mission-summary {
   display: flex;
   align-items: center;
@@ -149,7 +151,6 @@ body.has-mission-bar {
     object-fit: cover;
   }
 
-  // No mission yet: an empty, dashed slot
   &.empty {
     background-color: transparent;
     border: 2px dashed rgba($white, 0.35);
@@ -172,12 +173,11 @@ body.has-mission-bar {
 
 .mission-title {
   font-family: $headers-font;
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
 }
 
-// The empty bar's two lines: quieter than a real mission's
 .mission-thumb.empty + .mission-text .mission-kicker {
   color: rgba($white, 0.6);
   font-weight: 400;
@@ -187,20 +187,6 @@ body.has-mission-bar {
   font-family: $headers-font;
   font-weight: 700;
   line-height: 1.25;
-}
-
-// In the bar, a long mission line stops at two lines (…) so the bar stays short; the mission
-// page and the listening page show it whole
-.mission-bar {
-  .mission-title,
-  .mission-bar-empty-text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-  }
 }
 
 .mission-bar-expand {
@@ -213,8 +199,7 @@ body.has-mission-bar {
   }
 }
 
-// Open / Finish
-.mission-bar-btn {
+.mission-action-btn {
   flex-shrink: 0;
   background-color: $yellow;
   color: $navy-dark;
@@ -226,11 +211,11 @@ body.has-mission-bar {
   white-space: nowrap;
 
   i {
-    font-size: 12px;
-    margin-left: 4px;
+    font-size: 14px;
+    margin-right: 6px;
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: darken($yellow, 6%);
     color: $navy-dark;
   }
@@ -238,5 +223,26 @@ body.has-mission-bar {
   &:focus-visible {
     outline: 3px solid $white;
     outline-offset: 2px;
+  }
+
+  &:disabled,
+  &.disabled {
+    background-color: rgba($white, 0.15);
+    color: rgba($white, 0.4);
+    cursor: not-allowed;
+  }
+}
+
+.mission-bar-btn {
+  @extend .mission-action-btn;
+}
+
+.mission-sheet-listen-btn {
+  @extend .mission-action-btn;
+
+  padding: 9px 16px;
+
+  i {
+    font-size: 14px;
   }
 }

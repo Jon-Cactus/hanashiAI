@@ -252,9 +252,17 @@
     }
 
     .play-btn {
-      color: $orange;
-      font-size: 24px;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      color: $navy;
+
+      i {
+        font-size: 1.25rem;
+      }
     }
 
     .study-btn {

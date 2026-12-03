@@ -134,9 +134,17 @@
 
   // Same speaker as the place page's phrase cards (_card.scss)
   .play-btn {
-    color: $orange;
-    font-size: 40px;
-    line-height: 1;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: $navy;
+
+    i {
+      font-size: 1.25rem;
+    }
   }
 
   // Listen mode: the speaker is the whole front of the card

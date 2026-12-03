@@ -4,5 +4,5 @@
 <div class="play-btn" role="button" tabindex="0" aria-label="Listen"
      data-controller="tts" data-tts-text-value="<%= text %>" data-tts-url-value="<%= speak_place_path(place) %>"
      data-action="click->tts#play:stop keydown.enter->tts#play:stop">
-  <i class="<%= local_assigns.fetch(:icon, "fa-regular fa-circle-play") %>"></i>
+    <i class="<%= local_assigns.fetch(:icon, "fa-solid fa-volume-high") %> fa-lg"></i>
 </div>
