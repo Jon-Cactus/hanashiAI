@@ -19,8 +19,8 @@
 <% picker = { controller: "phrase-picker", action: "change->phrase-picker#change",
               phrase_picker_min_value: Visit::MISSION_PHRASE_COUNT } %>
 <% if changing %>
-  <% kept_ids = mission.kept_place_phrase_ids %>
-  <% picker.merge!(phrase_picker_kept_value: kept_ids,
+  <% picker.merge!(phrase_picker_kept_value: mission.kept_place_phrase_ids,
+                   phrase_picker_kept_own_value: mission.kept_own_phrase_ids(@my_phrases),
                    phrase_picker_save_url_value: visit_mission_phrases_path(mission)) %>
 <% end %>
 <%= tag.div class: "container", data: (choosing ? picker : {}) do %>
@@ -54,26 +54,34 @@
       </p>
     <% end %>
   </div>
-  <% if @study_count.positive? %>
-    <%= link_to study_place_path(@place), class: "btn practise-btn mt-3" do %>
-      <i class="fa-solid fa-layer-group"></i> Practise these (<%= pluralize(@study_count, "card") %>)
-    <% end %>
-  <% end %>
-  <% if @my_phrases.any? %>
-    <h2 class="mt-4">Your phrases</h2>
-    <p class="text-muted">Phrases you added on your visits here. Only you can see these.</p>
-    <div class="place-phrases">
-      <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase, locals: { place: @place, remove_from: "place" } %>
-    </div>
-  <% end %>
   <% if choosing %>
     <h2 class="mt-4">Choose <%= Visit::MISSION_PHRASE_COUNT %> phrases to take with you</h2>
     <%# While changing: "Saving…", "Saved to your mission.", and how many more the mission needs to start %>
     <%# listening (the phrase-picker controller words it the same way after each save) %>
     <% if changing %>
-      <% needed = Visit::MISSION_PHRASE_COUNT - kept_ids.size %>
+      <% needed = mission.phrases_still_needed %>
       <p class="choose-hint mission-phrases-status" role="status" data-phrase-picker-target="status"><%=
         "Choose #{needed} more before you go." if needed.positive? %></p>
+    <% end %>
+    <% if @my_phrases.any? %>
+      <%# While choosing, they can be ticked for the mission too, alongside the starter phrases below %>
+      <% if choosing %>
+        <p class="choose-hint mt-0 mb-2">You added these phrases.</p>
+      <% end %>
+      <div class="place-phrases my-phrases">
+        <% if @study_count.positive? %>
+          <%= link_to study_place_path(@place), class: "btn practise-btn my-2" do %>
+            <i class="fa-solid fa-layer-group"></i> Practice these (<%= pluralize(@study_count, "card") %>)
+          <% end %>
+        <% end %>
+        <% if choosing %>
+          <%= render partial: "places/phrase_pick", collection: @my_phrases, as: :phrase,
+                     locals: { place: @place, field: :phrase, remove_from: "place" } %>
+        <% else %>
+          <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase,
+                     locals: { place: @place, remove_from: "place" } %>
+        <% end %>
+      </div>
     <% end %>
   <% end %>
   <%# Phrases generated in the background arrive here from PlacePhrasesJob %>

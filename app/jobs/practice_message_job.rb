@@ -79,7 +79,7 @@ class PracticeMessageJob < ApplicationJob
 
       @visit.update!(prep: { "choices" => answer["choices"] }, practice_starting_since: nil)
       @visit.messages.prep.create!(role: "assistant", content: answer["staff_japanese"],
-                                   translation: answer["staff_english"])
+                                   translation: answer["staff_english"], off_topic: answer["off_topic"] == true)
     end
   end
 
@@ -120,6 +120,8 @@ class PracticeMessageJob < ApplicationJob
       assistant_message = save_answer(answer)
       return unless assistant_message # the chat moved on: the answer that got there first is shown
 
+      # The customer's bubble gets its "+" back, unless the AI said it's off topic (Message#refresh_after_answer)
+      @visit.messages.prep.where(role: "user").order(:id).last&.refresh_after_answer(answer["off_topic"])
       broadcast_answer(assistant_message, answer["choices"])
     end
     prepare_audio(answer)

@@ -273,6 +273,83 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # --- The user's own added phrases ---
+
+  test "with no mission, the user's added phrases here can be ticked too" do
+    sign_in users(:traveller)
+    get place_path(@cafe)
+
+    assert_select ".choose-hint", text: "You added these phrases."
+    assert_select ".my-phrases input[type=checkbox][name='phrase_ids[]'][form=choose-place][disabled]", 3
+    assert_select "input#keep_phrase_#{phrases(:earlier_cafe_phrase).id} + label .japanese", text: "レシートをください"
+    # Each has the × to remove it, back to this page; starter phrases don't
+    assert_select ".my-phrases .remove-phrase-btn[aria-label='Remove this phrase']", 3
+    assert_select ".my-phrases form[action='#{phrase_path(phrases(:earlier_cafe_phrase), from: 'place')}']" \
+                  "[data-turbo-confirm] button.remove-phrase-btn"
+    assert_select "#place-phrases .remove-phrase-btn", 0
+  end
+
+  test "a phrase the user added that's also a starter phrase: both checkboxes share a key, to tick as one" do
+    sign_in users(:traveller)
+    own = visits(:cafe_earlier).phrases.create!(source: :heard, speaker: :staff, japanese: "いらっしゃいませ")
+
+    get place_path(@cafe)
+
+    assert_select "input[type=checkbox][data-phrase-key='いらっしゃいませ']", 2
+    assert_select ".my-phrases input#keep_phrase_#{own.id}[data-phrase-key='いらっしゃいませ']"
+    assert_select "#place-phrases input#keep_place_phrase_#{place_phrases(:cafe_greeting).id}" \
+                  "[data-phrase-key='いらっしゃいませ']"
+  end
+
+  test "choosing the user's own phrases starts the mission with copies of them, counted towards the 3" do
+    traveller = users(:traveller)
+    sign_in traveller
+    own_ids = [phrases(:earlier_cafe_phrase), phrases(:heard_phrase)].map(&:id)
+
+    post place_visits_path(@cafe), params: { place_phrase_ids: [@card.id], phrase_ids: own_ids }
+
+    visit = traveller.current_mission
+    assert_redirected_to place_path(@cafe)
+    picks = visit.mission_phrases.map(&:japanese)
+    assert_equal "カードで払えますか？", picks.first # starter phrases first, then the user's own
+    assert_equal %w[レシートをください 袋はご利用ですか？].sort, picks.drop(1).sort
+    assert visit.mission_phrases.all?(&:prepped?)
+
+    follow_redirect!
+    # Ticked again on the place page, and listed once (the mission's copies aren't the user's added phrases)
+    assert_select "[data-phrase-picker-kept-value='#{[@card.id].to_json}']" \
+                  "[data-phrase-picker-kept-own-value='#{own_ids.sort.to_json}']"
+    assert_select ".my-phrases .phrase-card", 3
+    assert_select "[data-phrase-picker-target=status]", text: ""
+  end
+
+  test "fewer than 3 across both lists is turned away" do
+    sign_in users(:traveller)
+    assert_no_difference -> { Visit.count } do
+      post place_visits_path(@cafe), params: { place_phrase_ids: [@card.id],
+                                               phrase_ids: [phrases(:earlier_cafe_phrase).id] }
+    end
+    assert_match(/at least 3/, flash[:alert])
+  end
+
+  test "tapping saves the user's own ticked phrases too, and never another user's" do
+    traveller = users(:traveller)
+    sign_in traveller
+    visit = traveller.start_mission!(@cafe, [place_phrases(:cafe_order), @for_here, @card].map(&:id))
+    theirs = users(:other_traveller).visits.create!(place: @cafe)
+                                    .phrases.create!(source: :heard, speaker: :staff, japanese: "お箸はいりますか？")
+
+    patch visit_mission_phrases_path(visit), as: :turbo_stream,
+          params: { place_phrase_ids: [@card.id], phrase_ids: [phrases(:heard_phrase).id, theirs.id] }
+
+    assert_response :success
+    assert_equal %w[カードで払えますか？ 袋はご利用ですか？], visit.mission_phrases.map(&:japanese)
+
+    get place_path(@cafe)
+    assert_select "[data-phrase-picker-kept-own-value='#{[phrases(:heard_phrase).id].to_json}']"
+    assert_select "[data-phrase-picker-target=status]", text: "Choose 1 more before you go."
+  end
+
   # --- Get ready: the mission page ---
 
   test "Open shows the mission page: practice with AI, the phrases kept, start listening and swap place" do

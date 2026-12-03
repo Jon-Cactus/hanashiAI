@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_012145) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_012145) do
     t.datetime "updated_at", null: false
     t.integer "purpose", default: 0, null: false
     t.text "translation"
+    t.boolean "off_topic", default: false, null: false
     t.index ["visit_id"], name: "index_messages_on_visit_id"
   end
 

@@ -12,7 +12,7 @@ class MissionPhrasesController < ApplicationController
 
   def update
     @visit = current_user.visits.find(params[:visit_id]) # other people's visits are a 404
-    changed = @visit.change_mission_phrases!(chosen_place_phrase_ids)
+    changed = @visit.change_mission_phrases!(chosen_place_phrase_ids, chosen_own_phrase_ids)
     enqueue_jobs_for_new_phrases if changed
     respond_to do |format|
       # Out listening already (from another tab): the page reloads to show the phrases locked

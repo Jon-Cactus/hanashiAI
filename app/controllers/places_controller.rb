@@ -61,11 +61,13 @@ class PlacesController < ApplicationController
 
   private
 
-  # The user's own phrases from their visits here, minus any already in the key phrases (exact Japanese match)
+  # The phrases the user added on their visits here, one per Japanese text (exact match), like their study cards.
+  # Ones that are also starter phrases are listed too, so the list matches "Practice these" (the phrase-picker
+  # ticks both copies as one). A mission's kept phrases (prepped copies) aren't the user's own, so they're left out.
   def my_phrases_here
-    shown = @place.place_phrases.to_set(&:japanese)
-    Phrase.for_user_at(current_user, @place).order(:created_at).to_a
-          .select { |phrase| phrase.japanese.blank? || shown.add?(phrase.japanese) }
+    seen = Set.new
+    Phrase.added.for_user_at(current_user, @place).order(:created_at, :id).to_a
+          .select { |phrase| phrase.japanese.blank? || seen.add?(phrase.japanese) }
   end
 
   # A place query that geocodes wins. A query that doesn't geocode is reported and ignored, so the map stays

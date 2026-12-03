@@ -7,6 +7,8 @@ class Phrase < ApplicationRecord
 
   # A user's own phrases from all their visits to a place: private to them
   scope :for_user_at, ->(user, place) { joins(:visit).where(visits: { user_id: user.id, place_id: place.id }) }
+  # Phrases the user added themselves (heard on a visit, or typed in), not the copies a mission keeps
+  scope :added, -> { where.not(source: :prepped) }
   scope :due, -> { where(due_at: ..Time.current) }
   # Cards answered ✗ last time (new cards are due straight away, so once nothing is due these are the misses)
   scope :missed, -> { where(interval_days: 0) }
