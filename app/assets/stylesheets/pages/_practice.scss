@@ -308,3 +308,57 @@
   50%      { transform: rotate(-5deg); }
   75%      { transform: rotate(15deg); }
 }
+
+.add-phrase-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  .added-phrase {
+    color: $green;
+    font-size: 18px;
+  }
+
+  .added-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 8px;
+
+    white-space: nowrap;
+    background-color: $navy-dark;
+    color: $white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba($cream, 0.2);
+    pointer-events: none;
+    z-index: 10;
+
+    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px;
+      border-style: solid;
+      border-color: $navy-dark transparent transparent transparent;
+    }
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}

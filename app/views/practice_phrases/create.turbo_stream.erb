@@ -1,4 +1,5 @@
 <%# After "+": the button in that bubble becomes a ✓ (no page reload) %>
 <%= turbo_stream.update dom_id(@message, :add) do %>
+  <span class="added-tooltip" data-controller="autohide">added to your phrases</span>
   <span class="added-phrase"><i class="fa-solid fa-check"></i></span>
 <% end %>
