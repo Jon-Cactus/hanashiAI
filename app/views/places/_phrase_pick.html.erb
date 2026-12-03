@@ -1,5 +1,6 @@
 <%# A phrase that can be kept for the mission: tap it to tick it. Locals: phrase, place, and field: :place_phrase
-    (a starter PlacePhrase, the default) or :phrase (one of the user's own, under "Your added phrases").
+    (a starter PlacePhrase, the default) or :phrase (one of the user's own, under "You added these phrases",
+    with remove_from: "place" for its × button).
     Its checkbox belongs to the "Choose this place" form (form="choose-place"). It starts disabled and
     the phrase-picker controller enables it while choosing: the starter list is also broadcast by
     PlacePhrasesJob, which doesn't know whether the viewer already has a mission.
@@ -21,7 +22,17 @@
       <% if phrase.english.present? %><div class="english"><%= phrase.english %></div><% end %>
     </div>
   </label>
-  <% if phrase.japanese.present? %>
-    <%= render "shared/play_button", text: phrase.japanese, place: place %>
-  <% end %>
+  <div class="phrase-actions">
+    <% if phrase.japanese.present? %>
+      <%= render "shared/play_button", text: phrase.japanese, place: place %>
+    <% end %>
+    <%# The user's own phrases (remove_from given): × deletes it, like places/_phrase_card's (PhrasesController) %>
+    <% if local_assigns[:remove_from] %>
+      <%= button_to phrase_path(phrase, from: remove_from), method: :delete, class: "remove-phrase-btn",
+                    aria: { label: "Remove this phrase" },
+                    form: { data: { turbo_confirm: "Remove this phrase?" } } do %>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+  </div>
 </div>

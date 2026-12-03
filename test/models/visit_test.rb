@@ -255,3 +255,60 @@ class VisitMissionPhrasesTest < ActiveSupport::TestCase
     assert_equal "Feedback", visit.mission_step
   end
 end
+
+class VisitPracticeChatTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  setup { @visit = users(:newcomer).visits.create!(place: places(:cafe)) }
+
+  test "an empty chat asks for its first line once, claiming it" do
+    assert_enqueued_jobs 1, only: PracticeMessageJob do
+      @visit.start_practice_later
+      @visit.start_practice_later
+    end
+    assert_enqueued_with(job: PracticeMessageJob, args: [@visit])
+    assert @visit.reload.practice_starting?
+  end
+
+  test "two page views at once start one job" do
+    first = Visit.find(@visit.id)
+    second = Visit.find(@visit.id) # loaded before the first one claimed
+
+    assert_enqueued_jobs 1, only: PracticeMessageJob do
+      first.start_practice_later
+      second.start_practice_later
+    end
+  end
+
+  test "a chat that has started asks for nothing" do
+    @visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ", translation: "Welcome")
+
+    assert_no_enqueued_jobs(only: PracticeMessageJob) { @visit.start_practice_later }
+    assert_nil @visit.reload.practice_starting_since
+  end
+
+  test "a claim let go (the first line failed) or gone stale (its job died) is asked for again" do
+    @visit.start_practice_later
+    @visit.update_column(:practice_starting_since, nil) # as PracticeMessageJob lets go of it
+    assert_enqueued_jobs(1, only: PracticeMessageJob) { @visit.start_practice_later }
+
+    travel PracticeChat::FIRST_LINE_TIMEOUT + 1.second do
+      assert_not @visit.practice_starting?
+      assert_enqueued_jobs(1, only: PracticeMessageJob) { @visit.start_practice_later }
+    end
+  end
+
+  test "restarting the practice empties the chat, keeps what was typed, and claims the first line" do
+    @visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ", translation: "Welcome")
+    @visit.messages.wish.create!(role: "user", content: "I want it iced")
+    @visit.update!(prep: { "choices" => [{ "japanese" => "はい" }] })
+
+    @visit.restart_practice!
+
+    assert_empty @visit.messages.prep
+    assert_equal ["I want it iced"], @visit.messages.wish.pluck(:content)
+    assert_equal({}, @visit.reload.prep)
+    assert @visit.practice_starting?
+    assert_no_enqueued_jobs(only: PracticeMessageJob) { @visit.start_practice_later } # the restart writes it
+  end
+end

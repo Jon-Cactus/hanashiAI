@@ -32,7 +32,7 @@ class PhrasesController < ApplicationController
   # Removing a phrase from the study list deletes it (it also leaves the visit's added phrases)
   def destroy
     @phrase.destroy!
-    redirect_to back_path, notice: "Phrase removed from your study list.", status: :see_other
+    redirect_to back_path, notice: "Phrase removed.", status: :see_other
   end
 
   private
@@ -49,7 +49,15 @@ class PhrasesController < ApplicationController
   # Back to the flashcards when the edit started there, otherwise to the visit details.
   # Only these two fixed places: never a URL from params.
   def back_path
-    params[:from] == "study" ? study_path : visit_path(@phrase.visit)
+    if params[:from] == "study"
+      study_path
+    elsif params[:from] == "mission"
+      mission_visit_path(@phrase.visit)
+    elsif params[:from] == "place"
+      place_path(@phrase.visit.place)
+    else
+      visit_path(@phrase.visit)
+    end
   end
   helper_method :back_path
 

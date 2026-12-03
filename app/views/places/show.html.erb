@@ -73,9 +73,10 @@
         <% end %>
         <% if choosing %>
           <%= render partial: "places/phrase_pick", collection: @my_phrases, as: :phrase,
-                   locals: { place: @place, field: :phrase } %>
+                     locals: { place: @place, field: :phrase, remove_from: "place" } %>
         <% else %>
-          <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase, locals: { place: @place } %>
+          <%= render partial: "places/phrase_card", collection: @my_phrases, as: :phrase,
+                     locals: { place: @place, remove_from: "place" } %>
         <% end %>
       </div>
     <% end %>
