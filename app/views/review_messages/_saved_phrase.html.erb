@@ -1,5 +1,5 @@
 <%# A phrase the AI saved, shown in the chat as a card. Locals: phrase %>
 <div class="saved-phrase">
   <div class="small text-success mb-1"><i class="fa-solid fa-book"></i> Added to your study list</div>
-  <%= render "phrases/phrase", phrase: phrase %>
+  <%= render "phrases/phrase", phrase: phrase, place: phrase.place, visit: phrase.visit, user: phrase.user %>
 </div>

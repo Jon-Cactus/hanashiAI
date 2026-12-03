@@ -1,0 +1,20 @@
+<%# The study button, the same on every phrase in the app (render it with StudyListHelper#study_button): a tap
+    puts the phrase on the study list (PhrasesController#create, with the visit it was seen on, or just its place),
+    and once it's there the button says so (phrases/_on_study_list). Every button for the same Japanese carries
+    its study_key, so adding it from one flips them all.
+    Locals: japanese, romaji, english, speaker ("customer" or "staff"), place, visit (or nil), on_list %>
+<span class="study-slot <%= study_key(japanese) %>">
+  <% if on_list %>
+    <%= render "phrases/on_study_list" %>
+  <% else %>
+    <%= button_to phrases_path, class: "study-btn", title: "Add to your study list",
+                  aria: { label: "Add to your study list" },
+                  params: { place_id: place.id, visit_id: visit&.id }.compact
+                                .merge(phrase: { japanese: japanese, romaji: romaji, english: english,
+                                                 speaker: speaker }.compact),
+                  form: { class: "study-btn-form" } do %>
+      <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+      <i class="fa-solid fa-plus study-btn-badge" aria-hidden="true"></i>
+    <% end %>
+  <% end %>
+</span>

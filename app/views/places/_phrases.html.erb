@@ -1,11 +1,13 @@
-<%# The place's starter conversation, grouped by stage. Locals: place, generating %>
+<%# The place's starter conversation, grouped by stage. Locals: place, generating, user (the viewer, for the study
+    buttons; PlacePhrasesJob broadcasts the list to everyone, without one) %>
 <%# Replaced by PlacePhrasesJob once the phrases are ready (or generation failed). %>
 <div id="place-phrases" class="place-phrases">
   <% phrases = place.place_phrases.to_a %>
   <% if phrases.any? %>
     <% phrases.group_by(&:stage).each do |stage, stage_phrases| %>
       <h5 class="phrase-stage"><%= PlacePhrase::STAGE_LABELS[stage] %></h5>
-      <%= render partial: "places/phrase_pick", collection: stage_phrases, as: :phrase, locals: { place: place } %>
+      <%= render partial: "places/phrase_pick", collection: stage_phrases, as: :phrase,
+                 locals: { place: place, user: local_assigns[:user] } %>
     <% end %>
   <% elsif generating %>
     <%# Same as the review page's "Finding common phrases…" placeholder %>

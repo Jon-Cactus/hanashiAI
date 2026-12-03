@@ -1,13 +1,22 @@
+# A phrase that's private to its user: a mission's copy of a chosen phrase (prepped), or one on their study list
+# (every other source). It belongs to the place it's from, and to the visit it came from, if any: a starter
+# phrase added from the place page has none.
 class Phrase < ApplicationRecord
-  belongs_to :visit
-  delegate :user, :place, to: :visit
+  belongs_to :user
+  belongs_to :place
+  belongs_to :visit, optional: true
 
-  enum :source, { prepped: 0, heard: 1, manual: 2 }
-  enum :speaker, { customer: 0, staff: 1 } # heard phrases are staff lines
+  # prepped: a mission's copy of a chosen phrase. heard: worked out with the review's "what did you hear?"
+  # chat. manual: typed in. saved: added with the study button (phrases/_study_button), wherever a phrase shows.
+  enum :source, { prepped: 0, heard: 1, manual: 2, saved: 3 }
+  enum :speaker, { customer: 0, staff: 1 }
 
-  # A user's own phrases from all their visits to a place: private to them
-  scope :for_user_at, ->(user, place) { joins(:visit).where(visits: { user_id: user.id, place_id: place.id }) }
-  # Phrases the user added themselves (heard on a visit, or typed in), not the copies a mission keeps
+  # A phrase made on a visit belongs to that visit's user and place
+  before_validation :take_user_and_place_from_visit
+
+  # A user's own phrases from a place: private to them
+  scope :for_user_at, ->(user, place) { where(user_id: user.id, place_id: place.id) }
+  # Phrases the user added themselves, all on their study list: not the copies a mission keeps
   scope :added, -> { where.not(source: :prepped) }
   scope :due, -> { where(due_at: ..Time.current) }
   # Cards answered ✗ last time (new cards are due straight away, so once nothing is due these are the misses)
@@ -27,14 +36,19 @@ class Phrase < ApplicationRecord
   MAX_EASE = 3.0
   RELEARN_DELAY = 10.minutes # ✗ shows the card again later in the same session
 
-  # The study list: phrases the user added on their reviews (suggestions and the chat both save
-  # "heard" phrases). The same Japanese added on several visits is one card: the first one added.
+  # The study list: the phrases the user added, from anywhere. The same Japanese added more than once is one
+  # card: the first one added.
   def self.study_list_for(user)
-    firsts = heard.joins(:visit).where(visits: { user_id: user.id })
+    firsts = added.where(user_id: user.id)
                   .select("DISTINCT ON (COALESCE(NULLIF(phrases.japanese, ''), phrases.id::text)) phrases.id")
                   .order(Arel.sql("COALESCE(NULLIF(phrases.japanese, ''), phrases.id::text), phrases.created_at, " \
                                   "phrases.id"))
     where(id: firsts)
+  end
+
+  # Missing a line the AI can fill in from the Japanese (PhraseTranslationJob)
+  def incomplete?
+    japanese.present? && (romaji.blank? || english.blank?)
   end
 
   # Records a flashcard answer, counts it and schedules the next showing (simplified SM-2)
@@ -58,6 +72,13 @@ class Phrase < ApplicationRecord
   end
 
   private
+
+  def take_user_and_place_from_visit
+    return unless visit
+
+    self.user ||= visit.user
+    self.place ||= visit.place
+  end
 
   # A card's interval always grows on a pass, starting at `first` days for a new card
   def grow(factor, first:)

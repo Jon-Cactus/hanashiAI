@@ -1,12 +1,7 @@
-<%# Flip the suggestion's Add button to "Added" (or show why it failed) %>
-<% if @suggestion_index %>
-  <% if @phrase.persisted? %>
-    <%= turbo_stream.replace "suggestion_#{@suggestion_index}", partial: "phrases/suggestion",
-          locals: { visit: @visit, index: @suggestion_index, added: true,
-                    suggestion: { japanese: @phrase.japanese, romaji: @phrase.romaji, english: @phrase.english } } %>
-  <% else %>
-    <%= turbo_stream.append "suggestion_#{@suggestion_index}" do %>
-      <div class="text-danger small"><%= @phrase.errors.full_messages.to_sentence %></div>
-    <% end %>
-  <% end %>
+<%# The study button: every button for this phrase on the page now shows it's on the study list,
+    or the message at the top says why it couldn't be added %>
+<% if @phrase.persisted? %>
+  <%= turbo_stream.update_all ".#{study_key(@phrase.japanese)}", partial: "phrases/on_study_list" %>
+<% else %>
+  <%= turbo_stream.update "flashes", partial: "shared/flashes" %>
 <% end %>

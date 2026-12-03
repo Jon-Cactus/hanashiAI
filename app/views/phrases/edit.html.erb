@@ -4,7 +4,9 @@
     <i class="fa-solid fa-arrow-left"></i> Back
   <% end %>
   <h1 class="page-title">Edit phrase</h1>
-  <p class="page-subtitle">From your visit to <%= @phrase.place.name %>.</p>
+  <p class="page-subtitle">
+    <%= @phrase.visit ? "From your visit to #{@phrase.place.name}." : "From #{@phrase.place.name}." %>
+  </p>
 </section>
 <div class="container phrase-edit my-4">
 
@@ -18,5 +20,5 @@
 
   <%= button_to "Remove from study list", phrase_path(@phrase, from: params[:from]), method: :delete,
                 class: "btn btn-outline-danger w-100 mt-3",
-                form: { data: { turbo_confirm: "Remove this phrase? It will also leave this visit's added phrases." } } %>
+                form: { data: { turbo_confirm: "Remove this phrase from your study list?" } } %>
 </div>

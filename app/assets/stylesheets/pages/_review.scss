@@ -106,12 +106,8 @@
   }
 }
 
-// Suggested staff phrases and the "what did you hear?" chat on the review page
+// The "what did you hear?" chat on the review page
 .review {
-  .suggestion .added {
-    font-weight: bold;
-  }
-
   .chat-messages {
     display: flex;
     flex-direction: column;
@@ -259,6 +255,12 @@
       color: $orange;
       font-size: 24px;
       flex-shrink: 0;
+    }
+
+    .study-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 13px;
     }
   }
 

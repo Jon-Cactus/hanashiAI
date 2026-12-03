@@ -13,13 +13,19 @@
           <div class="romaji"><%= phrase.romaji %></div>
           <div class="english"><%= phrase.english %></div>
         </div>
-        <% if used %>
-          <% if used.include?(phrase.japanese) %>
-            <span class="chosen-badge used"><i class="fa-solid fa-check" aria-hidden="true"></i> Used</span>
-          <% else %>
-            <span class="chosen-badge">Not used</span>
+        <div class="phrase-actions">
+          <% if used %>
+            <% if used.include?(phrase.japanese) %>
+              <span class="chosen-badge used"><i class="fa-solid fa-check" aria-hidden="true"></i> Used</span>
+            <% else %>
+              <span class="chosen-badge">Not used</span>
+            <% end %>
           <% end %>
-        <% end %>
+          <% if phrase.japanese.present? %>
+            <%= render "shared/play_button", text: phrase.japanese, place: visit.place %>
+            <%= study_button phrase, place: visit.place, visit: visit, user: visit.user %>
+          <% end %>
+        </div>
       </div>
     <% end %>
   <% end %>

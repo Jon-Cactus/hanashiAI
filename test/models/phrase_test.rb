@@ -18,8 +18,8 @@ class PhraseTest < ActiveSupport::TestCase
     assert_not phrase.valid?
   end
 
-  test "the study list is the user's heard phrases, due straight away" do
-    expected = [phrases(:earlier_cafe_phrase), phrases(:heard_phrase)].map(&:id).sort
+  test "the study list is every phrase the user added (not a mission's copies), due straight away" do
+    expected = [phrases(:earlier_cafe_phrase), phrases(:heard_phrase), phrases(:manual_phrase)].map(&:id).sort
     assert_equal expected, @user.study_phrases.ids.sort
     assert_equal expected, @user.study_phrases.due.ids.sort
     assert_empty users(:other_traveller).study_phrases

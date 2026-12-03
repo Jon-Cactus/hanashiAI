@@ -14,7 +14,7 @@ class StudyController < ApplicationController
     @due_count = due.count
     @total_count = phrases.count
     @more = params[:more].present?
-    @card = due.includes(visit: :place).order(:due_at, :id).first
+    @card = due.includes(:place).order(:due_at, :id).first
     @card ||= next_extra_card(phrases) if @more
     return if @card
 
@@ -37,7 +37,7 @@ class StudyController < ApplicationController
   # one at a time with a Next button. Doesn't touch the schedule.
   def place
     @place = Place.find(params[:id])
-    cards = current_user.study_phrases_at(@place).includes(visit: :place).to_a
+    cards = current_user.study_phrases_at(@place).includes(:place).to_a
     @total_count = cards.size
     @index = Integer(params[:card], exception: false).to_i.clamp(0, [@total_count - 1, 0].max)
     @card = cards[@index]
@@ -47,7 +47,7 @@ class StudyController < ApplicationController
 
   # Extra practice never shows the card just answered twice in a row, unless it's the only one
   def next_extra_card(phrases)
-    ordered = phrases.includes(visit: :place).extra_practice_order
+    ordered = phrases.includes(:place).extra_practice_order
     last_id = Integer(params[:last], exception: false)
     (last_id && ordered.where.not(id: last_id).first) || ordered.first
   end

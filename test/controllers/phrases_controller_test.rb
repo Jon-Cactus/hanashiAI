@@ -2,6 +2,7 @@ require "test_helper"
 
 class PhrasesControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+  include ActiveJob::TestHelper
 
   setup do
     @user = users(:traveller)
@@ -9,56 +10,94 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  def add_params(index: 0, **overrides)
-    { suggestion: index,
-      phrase: { japanese: "温めますか？", romaji: "Atatamemasu ka?", english: "Shall I heat it up?" }.merge(overrides) }
+  def add_params(visit: @visit, place: nil, **overrides)
+    { visit_id: visit&.id, place_id: place&.id,
+      phrase: { japanese: "温めますか？", romaji: "Atatamemasu ka?", english: "Shall I heat it up?",
+                speaker: "staff" }.merge(overrides) }.compact
   end
 
-  test "adding a suggestion saves it as a heard phrase on the user's study list" do
-    assert_difference "@visit.phrases.heard.count", 1 do
-      post visit_phrases_path(@visit), params: add_params
+  test "the study button on a visit's phrase puts it on the study list, from that visit" do
+    assert_difference "@visit.phrases.saved.count", 1 do
+      post phrases_path, params: add_params
     end
-    assert_includes @user.study_phrases, @visit.phrases.last
-    assert @visit.phrases.last.staff? # suggestions are things staff say
-    assert_redirected_to review_visit_path(@visit)
+    phrase = @visit.phrases.last
+    assert_includes @user.study_phrases, phrase
+    assert phrase.staff?
+    assert_equal places(:konbini), phrase.place
+    assert_redirected_to visit_path(@visit)
   end
 
-  test "works before the visit is reviewed" do
-    assert_not @visit.reviewed?
-    assert_difference("Phrase.count", 1) { post visit_phrases_path(@visit), params: add_params }
+  test "the study button on a starter phrase puts it on the study list with just its place, before any visit" do
+    starter = place_phrases(:cafe_order)
+    assert_difference "@user.study_phrases.count", 1 do
+      post phrases_path, params: add_params(visit: nil, place: places(:cafe), japanese: starter.japanese,
+                                            romaji: starter.romaji, english: starter.english, speaker: "customer")
+    end
+    phrase = @user.phrases.order(:id).last
+    assert_nil phrase.visit
+    assert_equal places(:cafe), phrase.place
+    assert phrase.customer?
+    assert phrase.saved?
+    assert_includes @user.study_phrases_at(places(:cafe)), phrase
   end
 
-  test "Turbo requests flip the suggestion to Added" do
-    post visit_phrases_path(@visit), params: add_params(index: 3), as: :turbo_stream
+  test "Turbo requests flip every study button for that phrase on the page" do
+    post phrases_path, params: add_params, as: :turbo_stream
     assert_response :success
-    assert_match 'action="replace" target="suggestion_3"', response.body
-    assert_match "Added", response.body
+    key = ApplicationController.helpers.study_key("温めますか？")
+    assert_match %(action="update" targets=".#{key}"), response.body
+    assert_match "On your study list", response.body
   end
 
-  test "adding the same suggestion twice doesn't duplicate it" do
-    post visit_phrases_path(@visit), params: add_params
-    assert_no_difference("Phrase.count") { post visit_phrases_path(@visit), params: add_params }
+  test "a phrase already on the study list, from any visit or place, isn't added again" do
+    post phrases_path, params: add_params
+    assert_no_difference("Phrase.count") do
+      post phrases_path, params: add_params(visit: visits(:cafe_ready))
+      post phrases_path, params: add_params(visit: nil, place: places(:cafe))
+    end
   end
 
-  test "one of the visit's chosen phrases can still go on the study list (the feedback suggests ones they struggled with)" do
+  test "one of the visit's chosen phrases can still go on the study list (a mission's copies aren't on it)" do
     chosen = phrases(:konbini_phrase_0)
     chosen.update!(source: :prepped)
 
-    assert_difference "@visit.phrases.heard.count", 1 do
-      post visit_phrases_path(@visit), params: add_params(japanese: chosen.japanese)
+    assert_difference "@visit.phrases.saved.count", 1 do
+      post phrases_path, params: add_params(japanese: chosen.japanese)
     end
     assert_includes @user.study_phrases.pluck(:japanese), chosen.japanese
   end
 
-  test "a suggestion without Japanese is rejected" do
+  test "a line without its romaji (or English) is added with what it has, and the AI fills in the rest after" do
+    assert_enqueued_with(job: PhraseTranslationJob) do
+      post phrases_path, params: add_params(romaji: "", english: "Shall I heat it up?")
+    end
+    phrase = @visit.phrases.last
+    assert_nil phrase.romaji
+    assert_equal "Shall I heat it up?", phrase.english
+  end
+
+  test "a complete phrase doesn't ask the AI" do
+    assert_no_enqueued_jobs(only: PhraseTranslationJob) { post phrases_path, params: add_params }
+  end
+
+  test "a speaker that isn't one of Phrase's is a staff line" do
+    post phrases_path, params: add_params(speaker: "manager")
+    assert @visit.phrases.last.staff?
+  end
+
+  test "a phrase that can't be saved says why at the top of the page" do
     assert_no_difference "Phrase.count" do
-      post visit_phrases_path(@visit), params: add_params(japanese: "", romaji: "", english: ""), as: :turbo_stream
+      post phrases_path, params: add_params(japanese: "", romaji: "", english: ""), as: :turbo_stream
     end
     assert_response :unprocessable_entity
+    assert_match 'action="update" target="flashes"', response.body
+    assert_match "Please enter the phrase", response.body
   end
 
   test "phrases can't be added to another user's visit" do
-    post visit_phrases_path(visits(:other_users_visit)), params: add_params
+    assert_no_difference "Phrase.count" do
+      post phrases_path, params: add_params(visit: visits(:other_users_visit))
+    end
     assert_response :not_found
   end
 
@@ -114,11 +153,19 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
   test "removing a phrase from the place page goes back to the place page" do
     phrase = phrases(:heard_phrase)
     delete phrase_path(phrase, from: "place")
-    assert_redirected_to place_path(phrase.visit.place)
+    assert_redirected_to place_path(phrase.place)
     assert_not Phrase.exists?(phrase.id)
   end
 
-
+  test "a phrase added on the place page, without a visit, goes back to the place page" do
+    phrase = @user.add_to_study_list(japanese: "いらっしゃいませ", english: "Welcome", place: places(:cafe))
+    get edit_phrase_path(phrase)
+    assert_select ".page-subtitle", text: "From Test Cafe."
+    patch phrase_path(phrase), params: { phrase: { english: "Welcome!" } }
+    assert_redirected_to place_path(places(:cafe))
+    delete phrase_path(phrase, from: "mission")
+    assert_redirected_to place_path(places(:cafe))
+  end
 
   test "other users' phrases can't be edited" do
     other = visits(:other_users_visit).phrases.create!(source: :heard, japanese: "他人")

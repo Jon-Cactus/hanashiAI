@@ -78,8 +78,43 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#visit-conversation .conversation-line.from-you .japanese", text: "ホットでお願いします"
     assert_select "#visit-chosen-phrases .chosen-phrase", 1
     assert_select "#visit-chosen-phrases .chosen-phrase .chosen-badge.used", text: /Used/
-    assert_select "#study-picks #suggestion_0 form[action='#{visit_phrases_path(visit)}']"
-    assert_select "#study-picks #suggestion_1 .added" # 袋はご利用ですか？ is already a heard phrase
+    assert_select "#study-picks .phrase-card", 2
+    assert_select "#study-picks p + .phrase-card form.study-btn-form[action='#{phrases_path}']" \
+                  " input[name='phrase[japanese]'][value=?]", "店内でお召し上がりですか？"
+    assert_select "#study-picks .phrase-card:last-child .study-btn.on-list" # 袋はご利用ですか？: heard_phrase
+  end
+
+  # The same study button on every phrase the review shows, each sent from the visit
+  test "every phrase on the review can go on the study list, with the same button" do
+    visit = visits(:cafe_ready)
+    visit.update!(recording: recording_upload)
+    visit.phrases.where(id: phrases(:cafe_hot)).update_all(source: Phrase.sources[:prepped])
+    visit.messages.prep.create!(role: "assistant", content: "ご注文は？", translation: "Your order?")
+    give_feedback(visit)
+
+    get review_visit_path(visit)
+
+    button = "form.study-btn-form[action='#{phrases_path}'] input[name=visit_id][value='#{visit.id}']"
+    assert_select "#visit-conversation .conversation-line.from-staff #{button}" # いらっしゃいませ
+    assert_select "#visit-conversation .conversation-line.from-you input[name='phrase[speaker]'][value=customer]"
+    assert_select "#visit-chosen-phrases .chosen-phrase #{button}" # ホットでお願いします, a mission's copy
+    assert_select "#prep .conversation-line.from-staff #{button}" # the practice chat's line
+    assert_select "#study-picks #{button}"
+    # One phrase, one key: the conversation's ホットでお願いします and the chosen one flip together
+    key = ApplicationController.helpers.study_key("ホットでお願いします")
+    assert_select ".study-slot.#{key}", 2
+  end
+
+  test "the visit details' used and added phrases have the study button too" do
+    visit = visits(:cafe_ready)
+    visit.update!(recording: recording_upload)
+    give_feedback(visit)
+    visit.complete_review!(rating: "great")
+    get visit_path(visit)
+
+    assert_select "#visit-used-phrases .phrase-card form.study-btn-form[action='#{phrases_path}']" # Hot, please
+    assert_select ".added-phrase .phrase-card .study-btn.on-list", 2 # heard_phrase and manual_phrase
+    assert_select "#visit-conversation .study-slot", 2
   end
 
   test "a chosen phrase the recording didn't catch is marked Not used" do
@@ -197,8 +232,8 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#visit-conversation .conversation-line", 2
     assert_select "turbo-cable-stream-source"
     assert_select "#visit-used-phrases h4:contains('Phrases you used') + .phrase-card .english", text: "Hot, please"
-    assert_select ".phrase-card .english", text: "Would you like a bag?" # heard_phrase: added
-    assert_select ".phrase-card .english", text: "Is this seat free?", count: 0 # manual, not used
+    assert_select ".added-phrase .phrase-card .english", text: "Would you like a bag?" # heard_phrase: added
+    assert_select ".added-phrase .phrase-card .english", text: "Is this seat free?" # manual_phrase: added
     assert_select "a[href='#{study_path}']"
     assert_select "a[href='#{visits_path}']"
     assert_select ".added-phrase a[href='#{edit_phrase_path(phrases(:heard_phrase))}']"
@@ -236,7 +271,7 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     visit.complete_review!(rating: "okay")
     get visits_path
 
-    assert_select "a.history-card[href='#{visit_path(visit)}'] .history-summary", text: /2 used · 1 added/
+    assert_select "a.history-card[href='#{visit_path(visit)}'] .history-summary", text: /2 used · 2 added/
     assert_select "a.history-card[href='#{visit_path(visits(:cafe_earlier))}'] .history-summary",
                   text: /0 used · 1 added/
   end
@@ -256,6 +291,31 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     @visit.completed!
     get visit_path(@visit)
     assert_select "a[href='#{review_visit_path(@visit)}']"
+  end
+
+  # --- The study button in the practice chat and on the mission page ---
+
+  test "the practice chat's lines and quick responses have the study button, sent from the visit" do
+    visit = @user.start_mission!(places(:cafe))
+    visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ", translation: "Welcome")
+    visit.messages.prep.create!(role: "user", content: "ラテをください", translation: "A latte, please")
+    visit.messages.prep.create!(role: "user", content: "宇宙の話", translation: "About space", off_topic: true)
+    visit.update!(prep: { "choices" => [{ "japanese" => "ホットで", "romaji" => "Hotto de", "english" => "Hot" }] })
+
+    get visit_path(visit)
+
+    button = "form.study-btn-form[action='#{phrases_path}'] input[name=visit_id][value='#{visit.id}']"
+    assert_select ".bubble-row.staff .bubble-actions #{button}", 1
+    assert_select ".bubble-row.user .bubble-actions #{button}", 1 # not the off-topic line
+    assert_select ".bubble-row.user .bubble-actions input[name='phrase[speaker]'][value=customer]"
+    assert_select "#practice-choices .choice-row #{button}", 1
+    assert_select "#practice-choices .choice-row input[name='phrase[romaji]'][value='Hotto de']"
+  end
+
+  test "the mission page's phrases have the study button, sent from the mission" do
+    visit = @user.start_mission!(places(:cafe), [place_phrases(:cafe_greeting).id, place_phrases(:cafe_order).id])
+    get mission_visit_path(visit)
+    assert_select ".place-phrases .phrase-card form.study-btn-form input[name=visit_id][value='#{visit.id}']", 2
   end
 
   # --- The practice chat is never empty ---

@@ -52,6 +52,17 @@ class PhraseFinderChatTest < ActiveSupport::TestCase
     end
   end
 
+  test "a phrase already on the study list from another visit isn't recorded again" do
+    on_list = phrases(:heard_phrase) # from the cafe
+    stub_replies tool_call(:record_phrase, japanese: on_list.japanese, romaji: on_list.romaji,
+                                           english: on_list.english),
+                 "That's already on your list."
+
+    result = nil
+    assert_no_difference("Phrase.count") { result = reply_to("Something about fukuro") }
+    assert_empty result.phrases
+  end
+
   test "the AI only sees this visit's review chat, not the prep chat" do
     @visit.messages.create!(purpose: :prep, role: "user", content: "Prep question")
     @visit.messages.create!(purpose: :review, role: "user", content: "Earlier review question")

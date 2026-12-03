@@ -5,7 +5,8 @@ class Visit < ApplicationRecord
 
   belongs_to :user
   belongs_to :place
-  # None of these have children of their own, so they can go in one DELETE each
+  # None of these have children of their own, so they can go in one DELETE each. Phrases added to the
+  # study list on the visit stay on it: they keep their place, without the visit (keep_study_list).
   has_many :phrases, dependent: :delete_all
   has_many :used_phrases, dependent: :delete_all
   has_many :messages, dependent: :delete_all
@@ -22,6 +23,8 @@ class Visit < ApplicationRecord
   MISSION_PHRASE_COUNT = 3
   # Shown until MissionTitleJob has written the mission's own line (or if the AI was unavailable)
   DEFAULT_MISSION_TITLE = "Try out your phrases".freeze
+
+  before_destroy :keep_study_list, prepend: true # before has_many's delete_all
 
   scope :reviewed, -> { where.not(reviewed_at: nil) }
   scope :unreviewed, -> { where(reviewed_at: nil) }
@@ -58,9 +61,9 @@ class Visit < ApplicationRecord
     active? && place_id != other_place.id
   end
 
-  # The heard phrases added on the review (suggestions and the chat): also on the study list
+  # The phrases added to the study list from this visit's pages (its practice, mission, review and details)
   def added_phrases
-    phrases.heard.order(:created_at)
+    phrases.added.order(:created_at)
   end
 
   # Saves "How did it go?" and puts the visit in the user's history. The phrases used come from
@@ -76,5 +79,12 @@ class Visit < ApplicationRecord
       self.status = :completed
       save!(context: :review)
     end
+  end
+
+  private
+
+  # "Swap place" deletes a mission still getting ready, but not the study cards added while on it
+  def keep_study_list
+    phrases.added.update_all(visit_id: nil)
   end
 end
