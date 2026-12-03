@@ -60,11 +60,13 @@
 <% else %>
   <%# ===== VISIT DETAILS (after the visit; opened from the visit history): how it went, the AI's feedback,
          the recording, the phrases used (found in the recording) and the phrases added ===== %>
-  <div class="container visit-details my-4">
+  <section class="orange-session">
     <%= link_to visits_path, class: "back-link" do %>
       <i class="fa-solid fa-arrow-left"></i> Visit history
     <% end %>
-    <h2 class="mt-2 mb-1"><%= link_to @visit.place.name, place_path(@visit.place) %></h2>
+    <h1 class="page-title"><%= link_to @visit.place.name, place_path(@visit.place), class: "text-reset text-decoration-none" %></h1>
+  </section>
+  <div class="container visit-details my-4">
     <% if @visit.reviewed? %>
       <div class="rating-saved mb-4">
         <span class="rating-emoji" aria-hidden="true"><%= @visit.rating_emoji %></span>
@@ -95,7 +97,7 @@
           <div class="added-phrase">
             <%= render "phrases/phrase", phrase: phrase %>
             <div class="added-phrase-actions">
-              <%= link_to edit_phrase_path(phrase), class: "btn btn-sm btn-outline-secondary" do %>
+              <%= link_to edit_phrase_path(phrase), class: "btn btn-sm btn-outline-primary" do %>
                 <i class="fa-solid fa-pen"></i> Edit
               <% end %>
               <%= button_to phrase_path(phrase), method: :delete, class: "btn btn-sm btn-outline-danger",
@@ -110,11 +112,11 @@
       <% end %>
       <div class="d-flex justify-content-center">
         <%= link_to "Add phrases you heard", review_visit_path(@visit, anchor: "study"),
-                    class: "btn navy-btn mt-3" %>
+                    class: "navy-btn mt-3" %>
       </div>
     <% else %>
       <p>Been there already? Tell us how it went.</p>
-      <%= link_to "Review my visit", review_visit_path(@visit), class: "btn btn-warning btn-lg w-100" %>
+      <%= link_to "Review my visit", review_visit_path(@visit), class: "large-navy-btn" %>
     <% end %>
   </div>
 <% end %>

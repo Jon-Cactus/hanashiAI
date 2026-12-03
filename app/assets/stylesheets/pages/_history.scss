@@ -7,10 +7,6 @@
     gap: 8px;
   }
 
-  h2 {
-    @extend .heading2;
-  }
-
   .history-card {
     display: flex;
     align-items: center;
@@ -58,11 +54,6 @@
 }
 
 
-.visit-details .back-link {
-  color: $orange;
-  text-decoration: none;
-}
-
 .visit-details {
   .added-phrase {
     margin-bottom: 16px;
@@ -77,9 +68,4 @@
     justify-content: flex-end;
     gap: 8px;
   }
-}
-
-.phrase-edit .back-link {
-  color: $orange;
-  text-decoration: none;
 }

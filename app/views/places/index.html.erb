@@ -1,85 +1,58 @@
 <section class="orange-session">
-  <h3 class="heading3">Let’s choose a place for your Japanese!</h3>
-  <%= form_with url: places_path, method: :get, class: "filter-form" do |f| %>
-    <div class="search-bar">
-      <div class="group">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z"></path>
-        </svg>
+  <h1 class="page-title">Choose where to go</h1>
+  <%= form_with url: places_path, method: :get, class: "search-bar" do |f| %>
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <%= label_tag :query, "Search", class: "visually-hidden" %>
+    <%= search_field_tag :query, params[:query], placeholder: "Search place: Meguro etc." %>
 
-        <%= label_tag :query, "Search", class: "visually-hidden" %>
-        <%= text_field_tag :query, params[:query],
-            class: "input",
-            placeholder: "Search for a location (e.g. Meguro, Shibuya)",
-            type: "search" %>
+    <% if params[:user_lat].present? && params[:user_lng].present? %>
+      <%= hidden_field_tag :user_lat, params[:user_lat], id: nil %>
+      <%= hidden_field_tag :user_lng, params[:user_lng], id: nil %>
+    <% end %>
+  <% end %>
+</section>
 
-        <% if params[:user_lat].present? && params[:user_lng].present? %>
-          <%= hidden_field_tag :user_lat, params[:user_lat], id: nil %>
-          <%= hidden_field_tag :user_lng, params[:user_lng], id: nil %>
+<%# Scrolling the cards highlights their marker, and tapping a marker shows its card: the two controllers %>
+<%# tell each other with events (places-slider:change and google-maps:select) %>
+<div id="map"
+  data-controller="google-maps"
+  data-google-maps-markers-value="<%= @markers.to_json %>"
+  data-google-maps-center-value="<%= (@center || {}).to_json %>"
+  data-google-maps-user-value="<%= (@user_location || {}).to_json %>"
+  data-action="places-slider:change@window->google-maps#select">
+</div>
+
+<% if @places.any? %>
+  <div class="places-slider-wrapper" data-controller="places-slider"
+       data-action="google-maps:select@window->places-slider#show">
+    <div class="places-slider" data-places-slider-target="track" data-action="scroll->places-slider#update">
+      <%= render partial: "places/place_box", collection: @places, as: :place,
+                 locals: { show_distance: params[:query].blank? && params[:user_lat].present? } %>
+    </div>
+
+    <div class="places-slider-controls">
+      <button type="button" class="slider-arrow" aria-label="Previous place"
+              data-action="places-slider#previous" data-places-slider-target="previous">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <div class="slider-dots">
+        <% @places.each_with_index do |place, index| %>
+          <button type="button" class="slider-dot <%= 'active' if index.zero? %>"
+                  aria-label="Go to place <%= index + 1 %>"
+                  data-index="<%= index %>" data-action="places-slider#goTo">
+          </button>
         <% end %>
       </div>
-    </div>
-  <% end %>
 
-  <div class="places-container">
-    <div id="map"
-      data-controller="google-maps"
-      data-google-maps-markers-value="<%= @markers.to_json %>"
-      data-google-maps-center-value="<%= (@center || {}).to_json %>"
-      style="width: 100%; height: 400px; border-radius: 14px;">
+      <button type="button" class="slider-arrow" aria-label="Next place"
+              data-action="places-slider#next" data-places-slider-target="next">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
     </div>
   </div>
-</section>
-
-<section class="container half">
-  <h2 class="category-title mb-0">Nearest Places</h2>
-
-  <% if @places.any? %>
-    <div class="places-slider-wrapper" data-controller="places-slider">
-
-      <div class="places-slider"
-           data-places-slider-target="track"
-           data-action="scroll->places-slider#update">
-
-        <%= render partial: "places/place_box",
-                   collection: @places,
-                   as: :place %>
-
-      </div>
-
-      <div class="places-slider-controls">
-        <button type="button"
-                class="slider-arrow"
-                aria-label="Previous place"
-                data-action="places-slider#previous"
-                data-places-slider-target="previous">
-          <i class="fa-solid fa-chevron-left"></i>
-        </button>
-
-        <div class="slider-dots">
-          <% @places.each_with_index do |place, index| %>
-            <button type="button"
-                    class="slider-dot <%= 'active' if index.zero? %>"
-                    aria-label="Go to place <%= index + 1 %>"
-                    data-index="<%= index %>"
-                    data-action="places-slider#goTo">
-            </button>
-          <% end %>
-        </div>
-
-        <button type="button"
-                class="slider-arrow"
-                aria-label="Next place"
-                data-action="places-slider#next"
-                data-places-slider-target="next">
-          <i class="fa-solid fa-chevron-right"></i>
-        </button>
-      </div>
-
-    </div>
-  <% else %>
-    <p class="text-muted">
-      No places found within 1 km. Try searching another area!
-    </p>
-  <% end %>
-</section>
+<% else %>
+  <p class="text-muted text-center p-4">
+    No places found within 1 km. Try searching another area!
+  </p>
+<% end %>

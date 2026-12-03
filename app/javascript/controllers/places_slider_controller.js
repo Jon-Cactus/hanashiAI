@@ -29,6 +29,11 @@ export default class extends Controller {
     this.goToIndex(index)
   }
 
+  // A marker was tapped on the map (google-maps controller): scroll to its card
+  show(event) {
+    this.goToIndex(event.detail.index)
+  }
+
   goToIndex(index) {
     const card = this.cards[index]
     if (!card) return
@@ -46,7 +51,7 @@ export default class extends Controller {
   update() {
     if (!this.hasTrackTarget) return
 
-    // Tối ưu hiệu năng cuộn bằng requestAnimationFrame (Tránh lag giao diện)
+    // Work out the centred card once per frame, not on every scroll event
     if (this.ticking) return
     this.ticking = true
 
@@ -67,6 +72,10 @@ export default class extends Controller {
         }
       })
 
+      // Tell the map which card is showing, so it can highlight that marker
+      if (this.activeIndex !== closestIndex) {
+        this.dispatch("change", { detail: { index: closestIndex } })
+      }
       this.activeIndex = closestIndex
 
       this.dots.forEach((dot, index) => {

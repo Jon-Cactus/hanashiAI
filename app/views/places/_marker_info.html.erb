@@ -1,8 +1,0 @@
-<div class="map-info-window">
-  <h4 class="info-title"><%= place.name %></h4>
-
-  <div class="info-category">
-    <%= image_tag "categories/#{place.category}.png", class: "info-category-icon", alt: place.category %>
-    <span>Category: <%= place.category == "combini" ? "Convenience store" : place.category.capitalize %></span>
-  </div>
-</div>

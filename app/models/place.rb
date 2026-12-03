@@ -14,6 +14,12 @@ class Place < ApplicationRecord
   # A job that hasn't finished by then is assumed dead, and a new visitor may start another
   PHRASE_GENERATION_TIMEOUT = 5.minutes
 
+  # The line on the place's card on the map page: what the customer orders here
+  # (or their first line), from the starter phrases. Nil until they're generated.
+  def mission_phrase
+    place_phrases.find { |phrase| phrase.customer? && phrase.ordering? } || place_phrases.find(&:customer?)
+  end
+
   def phrases_generating?
     phrases_generating_since.present? && phrases_generating_since > PHRASE_GENERATION_TIMEOUT.ago
   end

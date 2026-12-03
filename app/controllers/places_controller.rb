@@ -25,18 +25,11 @@ class PlacesController < ApplicationController
       @center = { lat: @places.first.lat, lng: @places.first.long } if @places.any?
     end
 
-    @markers = @places.map do |place|
-      {
-        lat: place.lat,
-        lng: place.long,
-        info_window_html: render_to_string(
-          partial: "places/marker_info",
-          locals: { place: place },
-          layout: false
-        ),
-        icon: ActionController::Base.helpers.asset_path("categories/#{place.category}.png")
-      }
-    end
+    # Each card shows a starter phrase, so load them all at once
+    @places = @places.includes(:place_phrases)
+    # Numbered markers, in the same order as the cards under the map
+    @markers = @places.map { |place| { lat: place.lat, lng: place.long, name: place.name } }
+    @user_location = { lat: params[:user_lat].to_f, lng: params[:user_lng].to_f } if user_coordinates
   end
 
   def show

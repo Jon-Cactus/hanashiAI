@@ -1,17 +1,19 @@
 <% content_for :title, "Edit phrase" %>
-<div class="container phrase-edit my-4">
+<section class="orange-session">
   <%= link_to back_path, class: "back-link" do %>
     <i class="fa-solid fa-arrow-left"></i> Back
   <% end %>
-  <h2 class="mt-2 mb-1">Edit phrase</h2>
-  <p class="small text-muted mb-4">From your visit to <%= @phrase.place.name %>.</p>
+  <h1 class="page-title">Edit phrase</h1>
+  <p class="page-subtitle">From your visit to <%= @phrase.place.name %>.</p>
+</section>
+<div class="container phrase-edit my-4">
 
   <%= simple_form_for @phrase, url: phrase_path(@phrase, from: params[:from]), method: :patch do |f| %>
     <%= f.error :base, class: "text-danger small mb-2" %>
     <%= f.input :japanese %>
     <%= f.input :romaji %>
     <%= f.input :english %>
-    <%= f.button :submit, "Save", class: "btn btn-warning w-100" %>
+    <%= f.button :submit, "Save", class: "large-navy-btn" %>
   <% end %>
 
   <%= button_to "Remove from study list", phrase_path(@phrase, from: params[:from]), method: :delete,

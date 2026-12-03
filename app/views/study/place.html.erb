@@ -1,12 +1,14 @@
 <% content_for :title, "Practise: #{@place.name}" %>
-<div class="container study my-4">
+<section class="orange-session">
   <%= link_to place_path(@place), class: "back-link" do %>
     <i class="fa-solid fa-arrow-left"></i> <%= @place.name %>
   <% end %>
-  <h2 class="mt-2 mb-1">Practise before you go</h2>
-  <p class="small text-muted mb-3">
+  <h1 class="page-title">Practise before you go</h1>
+  <p class="page-subtitle">
     Your phrases from <%= @place.name %>. This warm-up doesn't change your study schedule.
   </p>
+</section>
+<div class="container study my-4">
   <%= render "mode_switch", mode: @mode,
                             urls: { "read" => study_place_path(@place, card: @index),
                                     "listen" => study_place_path(@place, card: @index, mode: "listen") } %>
@@ -20,9 +22,9 @@
       <div class="card-actions" data-flashcard-target="actions" hidden>
         <% if @index + 1 < @total_count %>
           <%= link_to "Next", study_place_path(@place, card: @index + 1, mode: @mode),
-                      class: "btn navy-btn" %>
+                      class: "navy-btn" %>
         <% else %>
-          <%= link_to "Finish", place_path(@place), class: "btn navy-btn" %>
+          <%= link_to "Finish", place_path(@place), class: "navy-btn" %>
         <% end %>
       </div>
     </div>

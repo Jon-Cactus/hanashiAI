@@ -1,6 +1,8 @@
 <% content_for :title, "Visit history" %>
+<section class="orange-session">
+  <h1 class="page-title">Visit history</h1>
+</section>
 <div class="container visit-history my-4">
-  <h2 class="mb-4">Visit history</h2>
   <% if @history.any? %>
     <%# One group per place, the most recently visited place first %>
     <% @history.each do |place, visits| %>
@@ -25,6 +27,6 @@
     <% end %>
   <% else %>
     <p class="text-muted">No visits yet. Once you review a visit, it shows up here.</p>
-    <%= link_to "Find a place", places_path, class: "btn btn-warning w-100" %>
+    <%= link_to "Find a place", places_path, class: "large-navy-btn" %>
   <% end %>
 </div>

@@ -1,23 +1,25 @@
-<div class="place-card hover-shadow">
-  <div class="place-image-container">
-    <%= image_tag(place.image_url.presence || "placeholder.png", alt: place.name, class: "place-bg-image") %>
-  </div>
+<%# One card in the slider under the map. Locals: place, show_distance (true when the places were found
+    near the user, so each has a distance in km from Geocoder's .near) %>
+<div class="place-card">
+  <%= image_tag(place.image_url.presence || "categories/#{place.category}.png", alt: place.name, class: "place-bg-image") %>
 
-  <div class="place-details-overlay">
-    <div class="overlay-content">
-      <div>
-        <h4 class="overlay-title"><%= place.name %></h4>
-        <% if place.respond_to?(:address) && place.address.present? %>
-          <p class="overlay-address">📍 <%= place.address %></p>
-        <% end %>
-        <p class="overlay-description"><%= place.description %></p>
-      </div>
-
-      <%= link_to place_path(place) do %>
-        <button type="button" class="large-navy-btn">
-          View
-        </button>
+  <div class="place-card-body">
+    <h4 class="place-card-title"><%= place.name %></h4>
+    <p class="place-card-meta">
+      <%= Place::CATEGORIES.fetch(place.category, place.category) %>
+      <% if show_distance %>
+        <% metres = (place.distance * 1000).round(-1) %>
+        · <%= metres %> m · <%= pluralize([(metres / 80.0).ceil, 1].max, "min") %> walk
       <% end %>
-    </div>
+    </p>
+
+    <% if (phrase = place.mission_phrase) %>
+      <p class="place-card-mission">
+        <i class="fa-regular fa-flag"></i>
+        <span><strong>Mission:</strong> “<%= phrase.english %>”</span>
+      </p>
+    <% end %>
+
+    <%= link_to "Check this out", place_path(place), class: "large-navy-btn mt-auto" %>
   </div>
 </div>

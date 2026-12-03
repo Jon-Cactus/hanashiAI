@@ -1,9 +1,11 @@
 <% content_for :title, "Study" %>
-<div class="container study my-4">
-  <h2 class="mb-1">Study</h2>
-  <p class="small text-muted mb-3">
+<section class="orange-session">
+  <h1 class="page-title">Study</h1>
+  <p class="page-subtitle">
     <%= pluralize(@due_count, "card") %> due · <%= pluralize(@total_count, "phrase") %> on your study list
   </p>
+</section>
+<div class="container study my-4">
   <%= render "mode_switch", mode: @mode,
                             urls: { "read" => study_path(more: (1 if @more)),
                                     "listen" => study_path(mode: "listen", more: (1 if @more)) } %>
@@ -39,7 +41,7 @@
         <p class="text-muted"><%= pluralize(@missed_count, "card") %> you missed will come back soon.</p>
       <% end %>
       <%= link_to study_path(mode: @mode.presence_in(%w[listen]), more: 1),
-                  class: "btn navy-btn keep-studying-btn" do %>
+                  class: "navy-btn keep-studying-btn" do %>
         Keep studying<%= "" if @missed_count.positive? %>
       <% end %>
     </div>
@@ -47,6 +49,6 @@
     <p class="text-muted">
       Your study list is empty. After a visit, add the phrases you heard on the review page and they'll show up here.
     </p>
-    <%= link_to "Find a place", places_path, class: "btn btn-warning w-100" %>
+    <%= link_to "Find a place", places_path, class: "large-navy-btn" %>
   <% end %>
 </div>

@@ -1,23 +1,24 @@
+// The app's buttons. All navy, so every page's actions look the same:
+// - .large-navy-btn: a page's main action, full width ("Check this out", "Done", "Save")
+// - .outline-navy-btn: a second action under it ("Back to …")
+// - .navy-btn: a small pill ("Change", "Next", "Let's start")
+// Bootstrap's .btn-primary / .btn-outline-primary are navy too (config/_bootstrap_variables.scss),
+// for the small buttons inside cards and forms.
+
 .navy-btn {
   display: inline-block;
   padding: 8px 20px;
-  border-radius: 20px;
+  border: none;
+  border-radius: 999px;
   background-color: $navy;
   color: $white;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba($navy, 0.3);
-  transition: all 0.25s ease;
-  user-select: none;
-  border: none;
-  appearance: none;
+  transition: background-color 0.2s ease;
 
   &:hover {
     background-color: $light-navy;
     color: $white;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba($navy, 0.3);
   }
 
   &:focus-visible {
@@ -26,33 +27,51 @@
   }
 }
 
-// SHARED BUTTON STYLES
-.large-navy-btn, .ready-btn, .start-btn, .practise-btn, .done-button {
+// "Choose this place": a pill, grey until enough phrases are ticked (the phrase-picker controller
+// swaps .navy-btn for .inactive-btn)
+.choose-place-btn {
+  @extend .navy-btn;
+}
+
+.navy-btn:disabled,
+.inactive-btn {
+  background-color: rgba($gray, 0.25);
+  color: $gray;
+  cursor: not-allowed;
+
+  &:hover {
+    background-color: rgba($gray, 0.25);
+    color: $gray;
+  }
+}
+
+.large-navy-btn, .ready-btn, .practise-btn, .done-button {
   display: inline-block;
   width: 100%;
-  padding: 12px;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
   background-color: $navy;
   color: $white;
-  border: none;
-  border-radius: 10px;
+  font-size: 1.05rem;
   font-weight: 700;
-  font-size: 0.95rem;
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease;
 
   &:hover,
   &:focus {
     background-color: $light-navy;
     color: $white;
-    text-decoration: none;
-    transform: translateY(-1px);
   }
 
   &:active {
     background-color: $navy-dark;
-    transform: translateY(0);
+  }
+
+  &:disabled {
+    background-color: rgba($gray, 0.25);
+    color: $gray;
   }
 }
 
@@ -60,35 +79,23 @@
   display: inline-block;
   width: 100%;
   padding: 12px;
+  border: 2px solid $navy;
+  border-radius: 14px;
   background-color: $white;
   color: $navy;
-  border: 2px solid $navy;
-  border-radius: 10px;
   font-weight: 700;
-  font-size: 0.95rem;
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease,
-              transform 0.15s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 
   &:hover,
   &:focus {
     background-color: $navy;
     color: $white;
-    text-decoration: none;
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    background-color: $navy-dark;
-    border-color: $navy-dark;
-    color: $white;
-    transform: translateY(0);
   }
 }
 
-// Navy text color
+// A button that looks like a navy link
 .text-action-btn {
   margin-top: 6px;
   padding: 6px 12px;
@@ -101,10 +108,10 @@
 .customize-link {
   @extend .text-action-btn;
 
-  font-size: 16px;
   font-weight: 400;
   color: $gray;
   text-decoration: none;
+
   &:hover, &:focus {
     color: $navy;
   }
@@ -112,47 +119,4 @@
 
 .swap-place-btn {
   @extend .text-action-btn;
-
-  margin-top: 6px;
-}
-
-// disable style
-.choose-place-btn {
-  display: inline-block;
-  padding: 8px 20px;
-  border-radius: 20px;
-  background-color: $navy;
-  color: $white;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba($navy, 0.3);
-  transition: all 0.25s ease;
-  user-select: none;
-  border: 1px solid transparent;
-  appearance: none;
-
-  &:not(:disabled):not(.inactive-btn):hover {
-    background-color: $light-navy;
-    color: $white;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba($navy, 0.3);
-  }
-
-  &:focus-visible {
-    outline: 3px solid $orange;
-    outline-offset: 3px;
-  }
-
-  // Inactive / Disabled Status
-  &.inactive-btn,
-  &:disabled {
-    color: $gray;
-    border-color: $gray;
-    background-color: rgba($gray, 0.15);
-    cursor: not-allowed;
-    opacity: 0.75;
-    transform: none;
-    box-shadow: none;
-  }
 }
