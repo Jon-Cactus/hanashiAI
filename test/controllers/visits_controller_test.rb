@@ -244,6 +244,48 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{review_visit_path(@visit)}']"
   end
 
+  # --- The practice chat is never empty ---
+
+  test "the practice page of an empty chat asks for its first line, once" do
+    visit = @user.visits.create!(place: places(:cafe))
+
+    assert_enqueued_jobs 1, only: PracticeMessageJob do
+      get visit_path(visit)
+      get visit_path(visit) # a reload while it's being written
+    end
+    assert_select "#practice-messages #practice-typing"
+  end
+
+  test "a first line that failed is asked for again by Try again (the page again), then shown" do
+    post place_visits_path(places(:cafe)) # the default picks
+    visit = @user.visits.order(:id).last
+    stub_replies RubyLLM::ServerError.new("down")
+    perform_enqueued_jobs(only: PracticeMessageJob)
+    assert_empty visit.messages.prep
+
+    assert_enqueued_with(job: PracticeMessageJob, args: [visit]) { get visit_path(visit) }
+    assert_select "#practice-typing"
+
+    stub_replies({ staff_japanese: "いらっしゃいませ", staff_english: "Welcome",
+                   choices: [{ japanese: "ラテをください", romaji: "Rate o kudasai", english: "A latte, please" }] }.to_json)
+    perform_enqueued_jobs(only: PracticeMessageJob)
+    assert_no_enqueued_jobs(only: PracticeMessageJob) { get visit_path(visit) }
+    assert_select "#practice-typing", 0
+    assert_select "#practice-messages .bubble", text: /いらっしゃいませ/
+    assert_select "#practice-choices .choice .japanese", text: "ラテをください"
+  end
+
+  test "a chat that has started, or a visit out listening, asks for nothing" do
+    visit = @user.visits.create!(place: places(:cafe))
+    visit.messages.prep.create!(role: "assistant", content: "いらっしゃいませ", translation: "Welcome")
+
+    assert_no_enqueued_jobs only: PracticeMessageJob do
+      get visit_path(visit)
+      get visit_path(@visit) # ready: the listening page
+    end
+    assert_nil visit.reload.practice_starting_since
+  end
+
   test "I'm ready! marks the visit ready and shows the listening page" do
     @visit.active!
     patch ready_visit_path(@visit)
