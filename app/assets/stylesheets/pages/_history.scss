@@ -7,21 +7,17 @@
     gap: 8px;
   }
 
+  h2 {
+    @extend .heading2;
+  }
+
   .history-card {
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 10px 15px;
     margin-bottom: 10px;
-    border: 3px solid $orange;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    color: $black;
-    text-decoration: none;
-
-    &:hover {
-      background-color: $cream;
-    }
+    text-align: left;
 
     .rating-emoji {
       font-size: 32px;
@@ -31,19 +27,36 @@
     .history-text {
       display: flex;
       flex-direction: column;
-      min-width: 0; // lets long text wrap inside the card
+      min-width: 0;
     }
 
     .history-summary {
       font-size: 13px;
-      color: grey;
+      color: rgba($navy, 0.7);
+      transition: color 0.2s ease;
     }
 
     .fa-chevron-right {
-      color: $orange;
+      color: $navy;
+      margin-left: auto;
+      opacity: 0.8;
+      transition: color 0.2s ease;
+    }
+
+    &:hover,
+    &:focus,
+    &:active {
+      .history-summary {
+        color: rgba($white, 0.8);
+      }
+
+      .fa-chevron-right {
+        color: $white;
+      }
     }
   }
 }
+
 
 .visit-details .back-link {
   color: $orange;

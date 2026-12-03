@@ -173,9 +173,12 @@ class MissionBarTest < ActionDispatch::IntegrationTest
       assert visit.active?
       assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
       assert_nil visit.mission_title
-      # A new line for the new phrases, a moment later (only the latest tap's phrases get one)
+      # A new line and a practice chat starting over for the new phrases, a moment later (only the latest
+      # tap's phrases get them)
       assert_enqueued_with(job: MissionTitleJob, args: [visit, visit.mission_phrases.ids],
-                           at: MissionPhrasesController::TITLE_DELAY.from_now)
+                           at: MissionPhrasesController::SETTLE_DELAY.from_now)
+      assert_enqueued_with(job: PracticeMessageJob, args: [visit, { restart_for: visit.mission_phrases.ids }],
+                           at: MissionPhrasesController::SETTLE_DELAY.from_now)
     end
     # The bar, back to the default line and waiting for the new one
     assert_select "turbo-stream[action=replace][target=mission-bar] template" do
@@ -259,7 +262,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     ids = [place_phrases(:cafe_greeting), place_phrases(:cafe_order), @for_here].map(&:id)
     patch visit_mission_phrases_path(visit), as: :turbo_stream, params: { place_phrase_ids: ids }
     assert_response :conflict # the page reloads, showing the phrases locked
-    assert_no_enqueued_jobs only: MissionTitleJob
+    assert_no_enqueued_jobs only: [MissionTitleJob, PracticeMessageJob]
     assert_equal %w[ラテをください 店内でお召し上がりですか？ カードで払えますか？], visit.mission_phrases.map(&:japanese)
   end
 

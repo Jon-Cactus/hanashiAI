@@ -1,0 +1,36 @@
+.dropdown-menu {
+  padding: 8px;
+  background-color: $white;
+  border: 1px solid rgba($navy, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba($navy, 0.1);
+
+  .dropdown-item {
+    padding: 6px;
+    border-radius: 8px;
+    background-color: transparent;
+    color: $navy-dark;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover,
+    &:focus {
+      background-color: rgba($navy, 0.08);
+      color: $navy;
+    }
+  }
+}
+
+.profile-dropdown {
+  min-width: 200px;
+}
+
+.card-dropdown {
+  min-width: 180px;
+  box-shadow: none;
+
+  .dropdown-item {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}

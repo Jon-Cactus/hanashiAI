@@ -1,5 +1,6 @@
 class Visit < ApplicationRecord
   include MissionPhrases # the phrases chosen on the place page
+  include PracticeChat   # "Practice with AI", never left without a first line
   include VisitFeedback  # the listening page's recording and the AI's feedback on the review
 
   belongs_to :user

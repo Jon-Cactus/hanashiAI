@@ -296,6 +296,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_023334) do
     t.integer "feedback_status"
     t.jsonb "feedback"
     t.text "transcript"
+    t.datetime "practice_starting_since"
     t.index ["place_id"], name: "index_visits_on_place_id"
     t.index ["user_id", "reviewed_at"], name: "index_visits_on_user_id_and_reviewed_at"
     t.index ["user_id"], name: "index_visits_on_user_id"

@@ -1,13 +1,13 @@
 .practice {
-  margin:0 auto;
+  margin: 0 auto;
   min-height: 100vh;
 
-  p{
+  p {
     margin: 0;
   }
 
-  .practice-chat{
-    background-color: $orange ;
+  .practice-chat {
+    background-color: $orange;
     padding: 24px 16px;
     min-height: 300px;
     display: flex;
@@ -26,11 +26,11 @@
     }
 
     &.user {
-      justify-content: flex-end ;
+      justify-content: flex-end;
 
       .bubble {
         background-color: $navy;
-        color: white;
+        color: $white;
       }
     }
   }
@@ -41,13 +41,13 @@
     flex-shrink: 0;
 
     img {
-      width: 100%;          // as big as the circle
-      height: 100%;  // round, like the circle    // fill the circle without stretching the logo
+      width: 100%;
+      height: 100%;
     }
   }
 
   .bubble {
-    background-color: white;
+    background-color: $white;
     border-radius: 8px;
     padding: 10px 14px;
     max-width: 75%;
@@ -63,7 +63,7 @@
 
   .choice {
     text-align: left;
-    background-color: transparent; // the card look (border, shadow) is on .choice-row
+    background-color: transparent;
     border: none;
     padding: 0;
     width: 100%;
@@ -73,15 +73,16 @@
       font-weight: bold;
       margin-bottom: 3px;
     }
+
     .english {
       font-size: 14px;
     }
+
     .romaji {
       font-size: 14px;
-      color: grey;
+      color: $gray;
       margin-bottom: 3px;
     }
-
   }
 
   .practice-bottom {
@@ -91,30 +92,32 @@
     gap: 12px;
 
     .choose {
-      color: grey;
-      font-size: 13px;
+      color: $gray;
+      font-size: 16px;
     }
   }
 }
 
-// A reply choice: looks like the place page's .phrase-card (text left, orange ▶ right)
 .choice-row {
+  @extend .hover-shadow;
+
+  background-color: $white;
   border: 3px solid $orange;
   border-radius: 12px;
   padding: 15px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   display: flex;
-  justify-content: space-between;   // text left, ▶ right
+  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
   margin-top: 5px;
-  color: black;
+  margin-bottom: 12px;
+  color: $black;
 
   form {
-    flex: 1;                         // the reply button fills the left side
+    flex: 1;
+    text-align: left;
   }
 
-  .play-btn {                        // the same as the place page (_card.scss)
+  .play-btn {
     color: $orange;
     width: 34px;
     font-size: 40px;
@@ -123,55 +126,53 @@
   }
 }
 
-// The 4th card: the user types what they want (the card look comes from .choice-row)
 .wish-row {
+  @extend .choice-row;
   border-style: dashed;
   margin-top: 0;
+
   .wish-input {
-    flex: 1;                         // the text field fills the left side
+    flex: 1;
     min-width: 0;
-    border: none;                    // no box inside the card
+    border: none;
     background-color: transparent;
-    outline: none;                   // no blue box on focus: the card border changes instead (below)
-    color: black;
-    font-size: 16px;                 // 16px or more: iPhone doesn't zoom in when you tap it
+    outline: none;
+    color: $black;
+    font-size: 16px;
   }
 
   .wish-send {
-    background-color: transparent;   // a <button> has a grey background by default
+    background-color: transparent;
     border: none;
     padding: 0;
     font-size: 24px;
   }
 
   &:focus-within {
-    border-color: $navy;             // while typing, the card turns navy so you see where you are
+    border-color: $navy;
   }
 }
 
-// Only the ▶ next to the staff bubble (navy shows on the orange chat background)
 .bubble-row .play-btn {
   color: $orange;
   font-size: 18px;
   cursor: pointer;
-  text-align: right;   // bottom-right corner of the bubble
+  text-align: right;
   margin-top: 4px;
 }
 
-// The bottom row of a bubble: "+" and the speaker, side by side on the right
 .bubble-actions {
   display: flex;
-  justify-content: flex-end;         // push them to the right
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
   margin-top: 4px;
 
   .play-btn {
-    margin-top: 0;                   // already spaced by the row
+    margin-top: 0;
   }
 }
 
-// "+" in a bubble: a small orange plus, no button box
 .add-phrase-btn {
   background-color: transparent;
   border: none;
@@ -181,35 +182,37 @@
   cursor: pointer;
 }
 
-// The ✓ that replaces the "+" once the line is added
 .added-phrase {
-  color: green;
+  color: $green;
   font-size: 18px;
 }
 
-// The "Speak" bar: looks like one button, holds the mic button + the language toggle
 .speak-bar {
-  display: flex;                     // mic on the left, toggle on the right
+  @extend .navy-btn;
+  display: flex;
   align-items: center;
   gap: 8px;
-  background-color: transparent;     // no fill: just a thin navy outline, like the design
-  border: 1.5px solid $navy;
-  border-radius: 12px;               // the same soft corners as the cards
+  background-color: transparent;
   padding: 14px 10px 14px 16px;
 
-  &.mic-on {                         // while listening (speech_controller.js adds this class)
-    background-color: red;
-    border-color: red;
+  &:hover {
+    .speak-btn {
+      color: $white;
+    }
+  }
+
+  &.mic-on {
+    background-color: $red;
+    border-color: $red;
 
     .speak-btn {
-      color: white;                  // navy text on red is hard to read
+      color: $white;
     }
   }
 }
 
-// The mic part: fills the left side, looks like text (no button box)
 .speak-btn {
-  flex: 1;                           // takes all the space the toggle doesn't use
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -221,15 +224,14 @@
   text-align: left;
 
   i {
-    font-size: 28px;                 // a bigger mic icon
+    font-size: 28px;
   }
 }
 
-// The light pill on the right, with the 2 languages inside
 .lang-toggle {
   display: flex;
-  flex-shrink: 0;                    // never squeezed by the long mic text
-  background-color: #eee;            // light grey, so it shows on the light page
+  flex-shrink: 0;
+  background-color: $light-gray;
   border-radius: 20px;
   padding: 3px;
 }
@@ -237,20 +239,13 @@
 .lang-btn {
   border: none;
   background-color: transparent;
-  color: grey;
+  color: $gray;
   border-radius: 20px;
   padding: 4px 10px;
   font-size: 13px;
 
-  &.active {                         // the chosen language (speech_controller.js#choose)
-    background-color: #555;          // a dark grey pill
-    color: white;
+  &.active {
+    background-color: $black;
+    color: $white;
   }
-}
-// "Customize responses" toggle: small, grey, centered, like the design
-.customize-link{
-  color: grey;
-  font-size: 14px;
-  align-self: center;
-  text-decoration: none;  // .practice-bottom is a flex column: center just this item
 }
