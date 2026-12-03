@@ -168,7 +168,7 @@ class PlaceStudyTest < ActionDispatch::IntegrationTest
 
   test "the place page links to the drill with the number of cards" do
     get place_path(@place)
-    assert_select "a.practise-btn[href='#{study_place_path(@place)}']", text: /Practise these \(2 cards\)/
+    assert_select "a.practise-btn[href='#{study_place_path(@place)}']", text: /Practice these \(2 cards\)/
   end
 
   test "no drill link at a place with no study cards" do

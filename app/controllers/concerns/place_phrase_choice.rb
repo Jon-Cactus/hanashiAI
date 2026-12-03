@@ -1,5 +1,6 @@
-# The starter phrases ticked on a place page (the phrase-picker list): "Choose this place" /
-# "Swap to this place" (VisitsController#create) and each tap once chosen (MissionPhrasesController).
+# The phrases ticked on a place page (the phrase-picker lists: the starter phrases and "Your added phrases"):
+# "Choose this place" / "Swap to this place" (VisitsController#create) and each tap once chosen
+# (MissionPhrasesController).
 module PlacePhraseChoice
   extend ActiveSupport::Concern
 
@@ -10,7 +11,12 @@ module PlacePhraseChoice
     Array(params[:place_phrase_ids]).compact_blank.map(&:to_i)
   end
 
-  # Some, but fewer than Visit::MISSION_PHRASE_COUNT (none is fine: the default picks)
+  # The ticked ids of the user's own phrases there ("Your added phrases")
+  def chosen_own_phrase_ids
+    Array(params[:phrase_ids]).compact_blank.map(&:to_i)
+  end
+
+  # Some, but fewer than Visit::MISSION_PHRASE_COUNT, from both lists (none is fine: the default picks)
   def too_few_place_phrases?(ids)
     ids.size.between?(1, Visit::MISSION_PHRASE_COUNT - 1)
   end
