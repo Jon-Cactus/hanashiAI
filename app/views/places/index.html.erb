@@ -1,5 +1,5 @@
 <section class="orange-session">
-  <h3 class="heading3">Let’s choose somewhere to try speaking Japanese!</h3>
+  <h3 class="heading3">Let’s choose a place for your Japanese!</h3>
   <%= form_with url: places_path, method: :get, class: "filter-form" do |f| %>
     <div class="search-bar">
       <div class="group">
@@ -37,7 +37,7 @@
   <% if @places.any? %>
     <div class="places-slider-wrapper" data-controller="places-slider">
 
-      <div class="places-slider mb-4"
+      <div class="places-slider"
            data-places-slider-target="track"
            data-action="scroll->places-slider#update">
 
