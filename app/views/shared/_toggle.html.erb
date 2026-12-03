@@ -1,0 +1,16 @@
+<%# A collapsible part of a page: a tappable row (label, optional meta, chevron) that shows the block
+    under it. Native <details>, so it needs no JS. Render with a block:
+      render layout: "shared/toggle", locals: { label: "What was said" } do ... end
+    Locals: label, meta (optional, muted after the label) %>
+<details class="toggle-panel">
+  <summary>
+    <span class="toggle-label"><%= label %></span>
+    <% if local_assigns[:meta].present? %>
+      <span class="toggle-meta"><%= meta %></span>
+    <% end %>
+    <span class="toggle-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+  </summary>
+  <div class="toggle-body">
+    <%= yield %>
+  </div>
+</details>

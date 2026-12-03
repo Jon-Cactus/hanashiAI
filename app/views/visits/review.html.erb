@@ -15,17 +15,35 @@
     <h4><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Your feedback</h4>
     <%= render "feedback", visit: @visit %>
   </section>
-  <%# 3. The real conversation: the recording and what was said in it %>
+  <%# 3. The real conversation: the recording, and what was said in it behind a toggle (no recording:
+      just the note saying so). The toggle sits outside the part VisitFeedbackJob replaces, so it
+      stays open or closed when the feedback arrives %>
   <section id="conversation" class="review-card">
     <h4><i class="fa-solid fa-microphone" aria-hidden="true"></i> The real conversation</h4>
-    <%= render "recording", visit: @visit %>
-    <%= render "conversation", visit: @visit %>
+    <% if @visit.recording.attached? %>
+      <%= render "recording", visit: @visit %>
+      <%= render layout: "shared/toggle", locals: { label: "What was said" } do %>
+        <%= render "conversation", visit: @visit %>
+      <% end %>
+    <% else %>
+      <%= render "conversation", visit: @visit %>
+    <% end %>
   </section>
-  <%# 4. How they got ready: the phrases they chose (marked used or not from the recording) and the practice %>
+  <%# 4. How they got ready, behind a toggle: the phrases they chose (marked used or not from the recording)
+      and the practice. Nothing chosen or practised: just the practice's note saying so %>
   <section id="prep" class="review-card">
     <h4><i class="fa-solid fa-list-check" aria-hidden="true"></i> How you got ready</h4>
-    <%= render "chosen_phrases", visit: @visit %>
-    <%= render "practice", visit: @visit %>
+    <% chosen_count = @visit.mission_phrases.count %>
+    <% if chosen_count.positive? || @visit.practice_log.exists? %>
+      <%= render layout: "shared/toggle",
+                 locals: { label: "Your phrases and practice",
+                           meta: (pluralize(chosen_count, "phrase") if chosen_count.positive?) } do %>
+        <%= render "chosen_phrases", visit: @visit %>
+        <%= render "practice", visit: @visit %>
+      <% end %>
+    <% else %>
+      <%= render "practice", visit: @visit %>
+    <% end %>
   </section>
   <%# 5. Phrases from the visit for the study list: the user picks %>
   <section id="study" class="review-card">

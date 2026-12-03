@@ -51,6 +51,7 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#visit-feedback", text: /Looking over your practice/
     assert_select "#visit-conversation", text: /didn't record this visit/
+    assert_select "#conversation details", 0 # nothing to hide without a recording
     assert_select "#study-picks", text: /Picking phrases/
 
     @visit.update!(recording: recording_upload)
@@ -58,6 +59,8 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#visit-feedback", text: /Listening back to your conversation/
     assert_select "#visit-conversation", text: /Writing out what was said/
     assert_select "#conversation audio.visit-recording[src]"
+    assert_select "#conversation details audio", 0 # the recording stays in view
+    assert_select "#conversation details.toggle-panel:not([open]) #visit-conversation" # what was said is hidden
   end
 
   test "the written feedback: how it went, the conversation, the chosen phrases used or not, phrases to add" do
@@ -95,7 +98,18 @@ class VisitsControllerTest < ActionDispatch::IntegrationTest
     get review_visit_path(@visit)
 
     assert_select "#prep .practice-wishes li", text: "“I want it iced”"
-    assert_select "#prep details.practice-log .conversation-line.from-staff .english", text: "Welcome"
+    assert_select "#prep > details.toggle-panel:not([open]) .practice-wishes" # all of the prep is hidden
+    assert_select "#prep details.toggle-panel details.toggle-panel .conversation-line.from-staff .english",
+                  text: "Welcome"
+  end
+
+  test "with nothing chosen or practised, the prep just says so" do
+    @visit.phrases.prepped.destroy_all
+    @visit.messages.where(purpose: %i[prep wish]).destroy_all
+    get review_visit_path(@visit)
+
+    assert_select "#prep details", 0
+    assert_select "#prep", text: /didn't practise with the AI/
   end
 
   test "failed feedback offers Try again" do
