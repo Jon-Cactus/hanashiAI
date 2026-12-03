@@ -104,6 +104,22 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     assert_not Phrase.exists?(phrase.id)
   end
 
+  test "removing a phrase from the mission page goes back to the mission page" do
+    phrase = phrases(:heard_phrase)
+    delete phrase_path(phrase, from: "mission")
+    assert_redirected_to mission_visit_path(phrase.visit)
+    assert_not Phrase.exists?(phrase.id)
+  end
+
+  test "removing a phrase from the place page goes back to the place page" do
+    phrase = phrases(:heard_phrase)
+    delete phrase_path(phrase, from: "place")
+    assert_redirected_to place_path(phrase.visit.place)
+    assert_not Phrase.exists?(phrase.id)
+  end
+
+
+
   test "other users' phrases can't be edited" do
     other = visits(:other_users_visit).phrases.create!(source: :heard, japanese: "他人")
     get edit_phrase_path(other)

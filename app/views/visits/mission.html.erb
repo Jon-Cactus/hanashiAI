@@ -15,13 +15,11 @@
     <%= render "shared/mission_summary", visit: @visit, kicker: @visit.place.name %>
     <%= render "shared/mission_steps", visit: @visit %>
   </header>
-
   <div class="mission-sheet-body">
     <%= link_to visit_path(@visit), class: "practice-ai-btn" do %>
       <span class="practice-ai-icon"><i class="fa-solid fa-person-walking" aria-hidden="true"></i></span>
       Practice with AI
     <% end %>
-
     <div class="mission-phrases-head">
       <h2 class="mission-phrases-title"><%= @phrases.size == 3 ? "Your three phrases" : "Your phrases" %></h2>
       <%# Back to the place page, where the phrases come ticked and each tap saves a new choice %>
@@ -32,13 +30,12 @@
     </div>
     <div class="place-phrases">
       <% if @phrases.any? %>
-        <%= render partial: "places/phrase_card", collection: @phrases, as: :phrase, locals: { place: @visit.place } %>
+        <%= render partial: "places/phrase_card", collection: @phrases, as: :phrase, locals: { place: @visit.place, remove_from: "mission" } %>
       <% else %>
         <p class="text-muted">No phrases chosen yet.</p>
       <% end %>
     </div>
   </div>
-
   <footer class="mission-sheet-footer">
     <%# Phrases can be taken off freely, but the mission needs enough of them to go out and listen %>
     <% needed = @visit.phrases_still_needed %>
