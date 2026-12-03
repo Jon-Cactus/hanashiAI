@@ -40,8 +40,11 @@
                     data: (swapping ? { turbo_confirm: "Swap to #{@place.name}? Your mission at " \
                                                        "#{mission.place.name} and its phrases will be cleared." } : {}) do |f| %>
         <%= hidden_field_tag :swap, "1", id: nil if swapping %>
-        <%= f.button swapping ? "Swap to this place" : "Choose this place", type: :submit, class: "navy-btn mt-3",
-                                                                            data: { phrase_picker_target: "submit" } %>
+         <%= f.button swapping ? "Swap to this place" : "Choose this place",
+             type: :submit,
+             class: "choose-place-btn mt-3 #{swapping ? 'navy-btn' : 'inactive-btn'}",
+             data: { phrase_picker_target: "submit" },
+             disabled: !swapping %>
       <% end %>
     <% elsif mission.place_id != @place.id %>
       <%# Out at the mission's place, or giving feedback: too late to swap %>
