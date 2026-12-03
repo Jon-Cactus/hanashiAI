@@ -29,6 +29,14 @@ class PracticePhrasesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @visit.mission_phrases.where(japanese: "いらっしゃいませ。").count
   end
 
+  test "an off-topic line can't be added" do
+    @message.update!(off_topic: true)
+
+    post visit_practice_phrases_path(@visit), params: { message_id: @message.id }, as: :turbo_stream
+
+    assert_not @visit.mission_phrases.exists?(japanese: "いらっしゃいませ。")
+  end
+
   test "someone else's visit is a 404" do
     sign_in users(:other_traveller)
 
