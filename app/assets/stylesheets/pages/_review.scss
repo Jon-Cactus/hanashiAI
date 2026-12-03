@@ -37,12 +37,12 @@
       border-radius: 999px;
       font-weight: 600;
       letter-spacing: 0.02em;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 24px rgba($black, 0.3);
       transition: transform 0.1s ease, box-shadow 0.1s ease;
 
       &:active {
         transform: scale(0.98);
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 3px 8px rgba($black, 0.18);
       }
     }
   }
@@ -101,7 +101,7 @@
     padding: 16px;
     border: 3px solid $orange;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 8px rgba($black, 0.3);
 
     .rating-emoji {
       font-size: 48px;
@@ -134,7 +134,7 @@
     &.from-user {
       align-self: flex-end;
       background-color: $orange;
-      color: white;
+      color: $white;
     }
 
     &.from-assistant {
@@ -162,7 +162,7 @@
     border: 3px solid $orange;
     border-radius: 12px;
     background-color: $white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba($black, 0.15);
   }
 
   .feedback-summary {

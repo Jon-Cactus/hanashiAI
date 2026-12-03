@@ -56,7 +56,7 @@
   }
 }
 
-.outline-navy-btn {
+.outline-navy-btn, .history-card {
   display: inline-block;
   width: 100%;
   padding: 12px;
@@ -86,4 +86,32 @@
     color: $white;
     transform: translateY(0);
   }
+}
+
+// Navy text color
+.text-action-btn {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  color: $navy;
+  font-weight: 700;
+}
+
+.customize-link {
+  @extend .text-action-btn;
+
+  font-size: 16px;
+  font-weight: 400;
+  color: $gray;
+  text-decoration: none;
+  &:hover, &:focus {
+    color: $navy;
+  }
+}
+
+.swap-place-btn {
+  @extend .text-action-btn;
+
+  margin-top: 6px;
 }
