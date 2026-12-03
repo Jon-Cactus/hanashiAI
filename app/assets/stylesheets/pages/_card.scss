@@ -7,6 +7,7 @@
  display: flex;
  justify-content: space-between;
  align-items: center;
+ position: relative;
 
   .japanese {
     font-size: 16px;
@@ -125,4 +126,23 @@
 // On a place page while the mission is somewhere else
 .mission-elsewhere {
   color: $navy;
+}
+
+// The right side of a phrase card: ▶ and 🗑 side by side
+.phrase-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-phrase-btn {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  color: grey;
+  font-size: 15px;
+  cursor:pointer;
 }
