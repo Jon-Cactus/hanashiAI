@@ -22,7 +22,8 @@ class PracticePhrasesController < ApplicationController
     phrase.visit = @visit
     phrase.speaker = @message.role == "assistant" ? :staff : :customer
 
-    # The AI fills in the missing lines (romaji, and English or Japanese) in the background
-    PhraseTranslationJob.perform_later(phrase) if phrase.save
+    # The AI fills in the missing lines (romaji, and English or Japanese) right away,
+    # so the phrase is complete on the mission page
+    PhraseTranslationJob.perform_now(phrase) if phrase.save
   end
 end
