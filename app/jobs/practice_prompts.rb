@@ -28,6 +28,7 @@ module PracticePrompts
 
     Always answer with JSON only (no Markdown, no ```), in this exact format:
     {
+      "off_topic": false,
       "staff_japanese": "your next line in Japanese",
       "staff_english": "its English meaning",
       "choices": [
@@ -38,6 +39,8 @@ module PracticePrompts
     }
     The 3 choices are short, simple replies the traveller could say next, all different.
     If fewer than 3 phrases from the lists below fit, write your own for the rest.
+    "off_topic" is true when the customer's last message asks for something this shop doesn't sell
+    (like a burger in a coffee shop), otherwise false.
   PROMPT
 
   # Before the mission's goal (Visit#mission_title) and chosen phrases (Visit#mission_phrases)

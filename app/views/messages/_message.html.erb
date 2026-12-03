@@ -1,13 +1,13 @@
 <% if message.role == "assistant" %>
   <%# Staff (AI) message: left, white %>
-  <div class="bubble-row staff" data-chat-scroll-target="message">
+  <div class="bubble-row staff" id="<%= dom_id(message) %>"  data-chat-scroll-target="message">
     <div class="avatar"><%= image_tag "Hana-talking.png", alt: "hana" %></div>
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
       <%# Bottom-right of the bubble: "+" (add to my phrases) and the speaker (listen to the line) %>
       <div class="bubble-actions">
-        <%= render "messages/add_button", message: message %>
+        <%= render "messages/add_button", message: message unless message.off_topic? %>
         <%= render "shared/play_button", text: message.content, place: message.visit.place,
                                          icon: "fa-solid fa-volume-high" %>
       </div>
@@ -15,13 +15,13 @@
   </div>
 <% else %>
   <%# User message: right, blue %>
-  <div class="bubble-row user" data-chat-scroll-target="message">
+  <div class="bubble-row user" id="<%= dom_id(message) %>" data-chat-scroll-target="message">
     <div class="bubble">
       <p class="japanese"><%= message.content %></p>
       <p class="english"><%= message.translation %></p>
       <%# Bottom-right of the bubble: "+" (add to my phrases) %>
       <div class="bubble-actions">
-        <%= render "messages/add_button", message: message %>
+        <%= render "messages/add_button", message: message unless message.off_topic? || local_assigns[:waiting] %>
       </div>
     </div>
   </div>
