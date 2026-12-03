@@ -90,6 +90,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    position: relative;
 
     .choose {
       color: $gray;
@@ -248,4 +249,36 @@
     background-color: $black;
     color: $white;
   }
+}
+
+// Hana: stuck on the top-right corner of .practice-bottom (its "frame": position: relative)
+.mascot {
+  position: absolute;
+  top: -50px;            // negative = goes UP, over the edge of the card
+  right: 16px;
+  width: 80px;
+  z-index: 2;            // in front of the chat bubbles
+}
+
+// Hana's body (the logo)
+.mascot-body {
+  width: 100%;
+}
+
+// Hana's hand (Hana-hand.svg) on her left side, waving
+.mascot-hand {
+  position: absolute;
+  left: -32px;           // sticks out on Hana's left (the palm stays against her body)
+  bottom: 0;
+  width: 40px;
+  transform-origin: bottom right;     // the "wrist": the corner touching Hana
+  animation: wave 1.5s ease-in-out infinite;
+}
+
+// The hand (already turned outward in Hana-hand.svg) swings back and forth twice, like a real wave
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(20deg); }
+  50%      { transform: rotate(-5deg); }
+  75%      { transform: rotate(15deg); }
 }
