@@ -23,7 +23,10 @@
     <div class="mission-phrases-head">
       <h2 class="mission-phrases-title"><%= @phrases.size == 3 ? "Your three phrases" : "Your phrases" %></h2>
       <%# Back to the place page, where the phrases come ticked and each tap saves a new choice %>
-      <%= link_to "Change", place_path(@visit.place), class: "mission-phrases-change" %>
+      <%= link_to place_path(@visit.place), class: "navy-btn" do %>
+        <i class="fa-solid fa-pen-to-square"></i>
+        Change
+      <% end %>
     </div>
     <div class="place-phrases">
       <% if @phrases.any? %>
@@ -42,7 +45,7 @@
         <%= link_to "Choose phrases", place_path(@visit.place) %>
       </p>
     <% end %>
-    <%= button_to "I'm here: start listening", ready_visit_path(@visit), method: :patch, class: "btn ready-btn w-100",
+    <%= button_to "I'm here: start listening", ready_visit_path(@visit), method: :patch, class: "btn ready-btn",
                                                                          disabled: needed.positive? %>
     <%= button_to visit_path(@visit), method: :delete, class: "swap-place-btn",
                   form: { data: { turbo_confirm: "Swap place? Your mission at #{@visit.place.name} " \

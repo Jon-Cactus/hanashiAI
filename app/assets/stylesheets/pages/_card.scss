@@ -1,26 +1,30 @@
 .phrase-card {
- border: 3px solid $orange;
- border-radius: 12px;
- padding: 15px;
- margin-bottom: 12px;
- box-shadow: 0 2px 8px rgba(0,0,0,0.5);
- display: flex;
- justify-content: space-between;
- align-items: center;
- position: relative;
+  background-color: $white;
+  border: 2px solid $orange;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.25s ease;
+  position: relative;
 
   .japanese {
     font-size: 16px;
     font-weight: bold;
     margin-bottom: 3px;
   }
-  .romaji{
+
+  .romaji {
     font-size: 14px;
-    color: grey;
+    color: $gray;
     margin-bottom: 3px;
   }
-  .english{
+
+  .english {
     font-size: 14px;
+    color: $black;
   }
 
   .play-btn {
@@ -30,6 +34,9 @@
     flex-shrink: 0;
   }
 
+  &.staff-line {
+    border-style: dashed;
+  }
 }
 
 // Every speaker button (shared/_play_button) is tappable; size and colour depend on where it sits
@@ -55,21 +62,21 @@
  .speaker {
    font-size: 12px;
    text-transform: uppercase;
-   color: grey;
+   color: $gray;
    margin-bottom: 2px;
  }
 
  // Lines staff say: lighter, so the traveller's own lines stand out
  .staff-line {
    border-style: dashed;
-   box-shadow: none;
+  //  box-shadow: none;
  }
 }
 
 // Starter phrases on the place page, tapped to keep them for the mission (places/_phrase_pick).
 // Only tickable once the phrase-picker controller enables the checkbox (no mission yet).
 .phrase-pick {
-  position: relative; // holds Bootstrap's hidden .btn-check, so ticking a card doesn't scroll the page
+  position: relative;
   gap: 10px;
 
   .phrase-pick-label {
@@ -106,14 +113,16 @@
   }
 
   &.kept {
-    background-color: lighten($yellow, 20%);
+    background-color: $white;
+    border-color: $navy;
+    transform: translateY(-1px);
   }
 }
 
 // "Choose 3 or more phrases…" under "Choose this place" and the phrase list's heading
 .choose-hint {
   margin: 8px 0 0;
-  color: grey;
+  color: $gray;
   font-size: 0.9rem;
 }
 
