@@ -1,0 +1,86 @@
+// A collapsible part of a page (shared/_toggle): a white row with a chevron that turns as it opens,
+// and what it hides under it
+.toggle-panel {
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 12px 12px 16px;
+    border: 1px solid rgba($black, 0.1);
+    border-radius: 14px;
+    background-color: $white;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none; // no ▸ marker
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &::-webkit-details-marker {
+      display: none; // no ▸ marker (Safari)
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: $orange;
+      }
+    }
+
+    &:active {
+      background-color: $light-gray;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $blue;
+      outline-offset: 2px;
+    }
+  }
+
+  .toggle-meta {
+    font-size: 14px;
+    font-weight: 400;
+    color: grey;
+  }
+
+  .toggle-chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border-radius: 50%;
+    background-color: $cream;
+    color: $orange;
+    font-size: 12px;
+    transition: transform 0.2s ease;
+  }
+
+  &[open] > summary .toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  > .toggle-body {
+    padding-top: 12px;
+  }
+}
+
+// Opening and closing slide where the browser can animate to height: auto (elsewhere they just snap)
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .toggle-panel {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+}
