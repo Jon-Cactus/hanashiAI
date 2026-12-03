@@ -1,5 +1,5 @@
 <%= turbo_stream.append "practice-messages" do %>
-  <%= render "messages/message", message: @message %>
+  <%= render "messages/message", message: @message, waiting: true %>
   <%= render "messages/typing" %>
 <% end %>
 <%= turbo_stream.update "practice-choices" do %>

@@ -24,6 +24,7 @@ module PracticePrompts
 
     Always answer with JSON only (no Markdown, no ```), in this exact format:
     {
+      "off_topic": false,
       "staff_japanese": "your next line in Japanese",
       "staff_english": "its English meaning",
       "choices": [
@@ -33,6 +34,7 @@ module PracticePrompts
       ]
     }
     The 3 choices are short, simple replies the traveller could say next.
+    "off_topic" is true when the customer's last message ask for something this shop doesn't sell(like a burger in a coffee shop), otherwise false
   PROMPT
 
   PHRASES_RULES = <<~RULES

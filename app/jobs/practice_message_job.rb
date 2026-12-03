@@ -41,7 +41,8 @@ class PracticeMessageJob < ApplicationJob
   def save_answer(answer)
     @visit.update(prep: { "choices" => answer["choices"] })
     Message.create(role: "assistant", content: answer["staff_japanese"],
-                   translation: answer["staff_english"], purpose: :prep, visit: @visit)
+                   translation: answer["staff_english"], off_topic: answer["off_topic"] == true,
+                   purpose: :prep, visit: @visit)
   end
 
   def broadcast_answer(assistant_message, choices)
@@ -86,6 +87,7 @@ class PracticeMessageJob < ApplicationJob
     if @wish
       update_choices(answer["choices"])
     else
+      refresh_customer_bubble(answer["off_topic"])
       assistant_message = save_answer(answer)
       broadcast_answer(assistant_message, answer["choices"])
     end
@@ -97,6 +99,17 @@ class PracticeMessageJob < ApplicationJob
     Turbo::StreamsChannel.broadcast_update_to(
       [@visit, :practice_chat], target: "practice-choices",
                                 partial: "messages/choices", locals: { visit: @visit, choices: choices }
+    )
+  end
+
+  def refresh_customer_bubble(off_topic)
+    message = @visit.messages.prep.where(role: "user").order(:id).last
+    return if message.nil?
+
+    message.update(off_topic: true) if off_topic
+    Turbo::StreamsChannel.broadcast_replace_to(
+      [@visit, :practice_chat], target: "message_#{message.id}",
+                                partial: "messages/message", locals: { message: message }
     )
   end
 end

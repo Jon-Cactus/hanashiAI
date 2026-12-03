@@ -5,9 +5,9 @@ class PracticePhrasesController < ApplicationController
     @visit = current_user.visits.find(params[:visit_id]) # other people's visits are a 404
     @message = @visit.messages.find(params[:message_id])
 
-    # Tapping + twice on the same line doesn't add it twice
+    # Not twice (tapping + again), and never a line that's off topic for this shop
     already_added = @visit.phrases.prepped.exists?(japanese: @message.content)
-    add_phrase unless already_added
+    add_phrase unless already_added || @message.off_topic?
 
     respond_to do |format|
       format.turbo_stream # renders app/views/practice_phrases/create.turbo_stream.erb (+ becomes ✓)
