@@ -229,7 +229,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select ".mission-phrases-needed", text: /Add 1 more phrase to start\./ do
       assert_select "a[href='#{place_path(@cafe)}']", text: "Choose phrases"
     end
-    assert_select "form[action='#{ready_visit_path(visit)}'] button[disabled]", text: "I'm here: start listening"
+    assert_select "form[action='#{ready_visit_path(visit)}'] button[disabled]", text: /Start listening/
 
     patch ready_visit_path(visit) # e.g. from another tab, or the practice page's "I'm ready!"
     assert_redirected_to mission_visit_path(visit)
@@ -239,7 +239,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     visit.change_mission_phrases!([place_phrases(:cafe_order), @for_here, @card].map(&:id))
     get mission_visit_path(visit)
     assert_select ".mission-phrases-needed", 0
-    assert_select "form[action='#{ready_visit_path(visit)}'] button:not([disabled])", text: "I'm here: start listening"
+    assert_select "form[action='#{ready_visit_path(visit)}'] button:not([disabled])", text: /Start listening/
   end
 
   test "with no phrases chosen the mission page says so" do
@@ -365,7 +365,7 @@ class MissionBarTest < ActionDispatch::IntegrationTest
     assert_select ".mission-phrases-title", text: "Your three phrases"
     assert_select ".mission-phrases-head a[href='#{place_path(@cafe)}']", text: "Change"
     assert_select ".mission-sheet .phrase-card .japanese", 3
-    assert_select "form[action='#{ready_visit_path(visit)}'] button", text: "I'm here: start listening"
+    assert_select "form[action='#{ready_visit_path(visit)}'] button", text: /Start listening/
     assert_select "form[action='#{visit_path(visit)}'][data-turbo-confirm] input[name=_method][value=delete]"
     assert_select "form[action='#{visit_path(visit)}'] button", text: /Swap place/
   end
