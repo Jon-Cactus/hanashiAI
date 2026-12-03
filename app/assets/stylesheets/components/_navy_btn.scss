@@ -115,3 +115,44 @@
 
   margin-top: 6px;
 }
+
+// disable style
+.choose-place-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 20px;
+  background-color: $navy;
+  color: $white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba($navy, 0.3);
+  transition: all 0.25s ease;
+  user-select: none;
+  border: 1px solid transparent;
+  appearance: none;
+
+  &:not(:disabled):not(.inactive-btn):hover {
+    background-color: $light-navy;
+    color: $white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba($navy, 0.3);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $orange;
+    outline-offset: 3px;
+  }
+
+  // Inactive / Disabled Status
+  &.inactive-btn,
+  &:disabled {
+    color: $gray;
+    border-color: $gray;
+    background-color: rgba($gray, 0.15);
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+    box-shadow: none;
+  }
+}

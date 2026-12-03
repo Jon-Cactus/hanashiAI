@@ -52,13 +52,20 @@ export default class extends Controller {
   }
 
   update() {
-    const chosen = this.chosenCount()
+    const chosen = this.chosen().length
+    const isNotEnough = chosen < this.minValue
     const tooFew = chosen > 0 && chosen < this.minValue
 
     this.checkboxTargets.forEach((checkbox) => {
       checkbox.closest(".phrase-pick")?.classList.toggle("kept", checkbox.checked)
     })
-    if (this.hasSubmitTarget) this.submitTarget.disabled = tooFew
+
+    if (this.hasSubmitTarget) {
+      this.submitTarget.disabled = isNotEnough
+      this.submitTarget.classList.toggle("inactive-btn", isNotEnough)
+      this.submitTarget.classList.toggle("navy-btn", !isNotEnough)
+    }
+
     this.countTargets.forEach((count) => { count.textContent = this.message(chosen, tooFew) })
   }
 

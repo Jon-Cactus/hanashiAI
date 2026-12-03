@@ -25,7 +25,7 @@
 
       .input {
         width: 100%;
-        height: 48px;
+        height: 32px;
         padding: 0 16px 0 48px;
         border-radius: 24px;
         border: none;
@@ -38,6 +38,16 @@
           box-shadow: 0 4px 16px rgba($black, 0.2);
         }
       }
+
+      .input::placeholder {
+        color: $gray;
+        opacity: 1;
+      }
+
+      .input:focus::placeholder {
+        color: $gray;
+        opacity: 1;
+      }
     }
   }
 
@@ -47,7 +57,13 @@
     box-shadow: 0 8px 24px rgba($black, 0.15);
     border-radius: 14px;
     overflow: hidden;
+    height: 25vh;
   }
+}
+
+.half {
+  margin-top: 6px;
+  height: 30vh;
 }
 
 .category-title {
@@ -90,7 +106,7 @@
   .place-image-container {
     position: relative;
     width: 100%;
-    height: 180px;
+    height: 120px;
     overflow: hidden;
 
     .place-bg-image {
@@ -123,7 +139,7 @@
   }
 
   .place-details-overlay {
-    padding: 16px;
+    padding: 6px;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -144,7 +160,7 @@
 
       .overlay-address {
         font-size: 0.85rem;
-        color: #666;
+        color: $navy-dark;
         margin-bottom: 8px;
         display: -webkit-box;
         -webkit-line-clamp: 1;
@@ -155,8 +171,8 @@
 
       .overlay-description {
         font-size: 0.88rem;
-        color: #444;
-        margin-bottom: 16px;
+        color: $navy-dark;
+        margin-bottom: 3px;
         line-height: 1.4;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -191,14 +207,14 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 14px;
+  margin-top: 6px;
 
   .slider-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background-color: $white;
     border: 1px solid $light-gray;
@@ -229,7 +245,7 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background-color: $gray;
+      background-color: $navy-dark;
       border: none;
       padding: 0;
       cursor: pointer;
@@ -307,6 +323,6 @@
   }
 
   .place-card {
-    flex: 0 0 84%;
+    flex: 0 0 90%;
   }
 }
