@@ -28,10 +28,17 @@
   }
 
   .play-btn {
-    color: $orange;
-    width: 34px;
-    font-size: 40px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    color: $navy;
+
+    i {
+      font-size: 1.25rem;
+    }
   }
 
   &.staff-line {
