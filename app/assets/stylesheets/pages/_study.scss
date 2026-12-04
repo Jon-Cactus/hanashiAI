@@ -163,6 +163,8 @@
 
   .card-actions {
     margin-top: 16px;
+    display: flex;
+    justify-content: center;
 
     &[hidden] {
       display: none;
