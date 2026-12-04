@@ -120,3 +120,14 @@
 .swap-place-btn {
   @extend .text-action-btn;
 }
+
+// "← Visit history" and the like, above a page's title
+.back-link {
+  @extend .outline-navy-btn;
+  text-align: left;
+  display: inline-block;
+  margin-bottom: 4px;
+  width: auto;
+  padding: 6px 12px;
+  background-color: $cream;
+}

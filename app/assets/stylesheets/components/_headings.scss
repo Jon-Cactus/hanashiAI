@@ -9,28 +9,17 @@
     padding-left: calc(50% - 320px);
     padding-right: calc(50% - 320px);
   }
-
-  .back-link {
-    color: $navy;
-  }
 }
 
 .page-title {
-  margin: 0 0 12px;
+  margin: 12px;
   font-size: 2rem;
   line-height: 1.15;
+  text-align: center;
 }
 
 // A small line under the page title
 .page-subtitle {
   margin: -4px 0 0;
   color: $navy;
-}
-
-// "← Visit history" and the like, above a page's title
-.back-link {
-  display: inline-block;
-  margin-bottom: 4px;
-  font-weight: 700;
-  text-decoration: none;
 }

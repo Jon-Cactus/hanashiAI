@@ -10,7 +10,7 @@
           <i class="fa-solid fa-layer-group"></i> Study
           <% due = current_user.study_phrases.due.count %>
           <% if due.positive? %>
-            <span class="badge rounded-pill text-dark highlight"><%= due %></span>
+            <span class="badge rounded-pill highlight"><%= due %></span>
           <% end %>
         <% end %>
         <div class="dropdown">
